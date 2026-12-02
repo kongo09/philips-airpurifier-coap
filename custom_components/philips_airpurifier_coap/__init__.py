@@ -187,7 +187,19 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
 
 async def _async_update_listener(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """Reload the config entry when options change."""
+    """Reload only when the effective device configuration changes."""
+    config_entry_data = hass.data.get(DOMAIN, {}).get(entry.entry_id)
+    if config_entry_data is not None:
+        device = config_entry_data.device_information
+        # Metadata updates must not tear down the device's single CoAP observer.
+        if (
+            entry.options.get(CONF_HOST, entry.data[CONF_HOST]),
+            entry.data[CONF_MODEL],
+            entry.data[CONF_NAME],
+            entry.data[CONF_DEVICE_ID],
+        ) == (device.host, device.model, device.name, device.device_id):
+            return
+
     await hass.config_entries.async_reload(entry.entry_id)
 
 

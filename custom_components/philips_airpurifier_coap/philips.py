@@ -1904,6 +1904,17 @@ class PhilipsAMF870(PhilipsAMFxxx):
     AVAILABLE_NUMBERS: ClassVar = [PhilipsApi.NEW2_TARGET_TEMP]
 
 
+class PhilipsAMF970(PhilipsAMFxxx):
+    """AMF970 four-in-one purifier, fan, heater and humidifier."""
+
+    AVAILABLE_SELECTS: ClassVar = [
+        PhilipsApi.NEW2_GAS_PREFERRED_INDEX,
+        PhilipsApi.NEW2_FUNCTION_AMF970,
+    ]
+    AVAILABLE_NUMBERS: ClassVar = [PhilipsApi.NEW2_TARGET_TEMP]
+    AVAILABLE_HUMIDIFIERS: ClassVar = [PhilipsApi.NEW2_HUMIDITY_TARGET_AMF970]
+
+
 class PhilipsCX3120(PhilipsNew2GenericFan):
     """CX3120."""
 
@@ -2271,6 +2282,7 @@ model_to_class = {
     FanModel.AC5660: PhilipsAC5660,
     FanModel.AMF765: PhilipsAMF765,
     FanModel.AMF870: PhilipsAMF870,
+    FanModel.AMF970: PhilipsAMF970,
     FanModel.CX3120: PhilipsCX3120,
     FanModel.CX5120: PhilipsCX5120,
     FanModel.CX3550: PhilipsCX3550,

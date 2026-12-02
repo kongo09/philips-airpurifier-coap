@@ -117,6 +117,7 @@ Note: Some of these models seem to have a newer firmware that does not allow loc
 - AC5659
 - AMF765
 - AMF870
+- AMF970 (tested with AMF970/10)
 - CX3120
 - CX5120
 - CX3550

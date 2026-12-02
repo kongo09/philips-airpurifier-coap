@@ -16,7 +16,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity import Entity
 
 from .config_entry_data import ConfigEntryData
-from .const import DOMAIN, HUMIDIFIER_TYPES, FanAttributes, FanFunction
+from .const import DOMAIN, HUMIDIFIER_TYPES, FanAttributes, FanFunction, PhilipsApi
 from .philips import PhilipsGenericControlBase, model_to_class
 
 _LOGGER = logging.getLogger(__name__)
@@ -48,7 +48,9 @@ async def async_setup_entry(
             available_preset_modes.update(cls_available_preset_modes)
 
         humidifiers = [
-            PhilipsHumidifier(hass, entry, config_entry_data, humidifier, available_preset_modes)
+            (PhilipsAMF970Humidifier if humidifier == PhilipsApi.NEW2_HUMIDITY_TARGET_AMF970 else PhilipsHumidifier)(
+                hass, entry, config_entry_data, humidifier, available_preset_modes
+            )
             for humidifier in HUMIDIFIER_TYPES
             if humidifier in available_humidifiers
         ]
@@ -228,3 +230,54 @@ class PhilipsHumidifier(PhilipsGenericControlBase, HumidifierEntity):
         await self.coordinator.client.set_control_value(self._humidity_target_key, target)
         self._device_status[self._humidity_target_key] = humidity
         self._handle_coordinator_update()
+
+
+class PhilipsAMF970Humidifier(PhilipsHumidifier):
+    """Control humidification without powering off the other AMF970 functions."""
+
+    @property
+    def is_on(self) -> bool:
+        """Only report on when the powered device is in humidification mode."""
+        return (
+            self._device_status.get(self._power_key) == self._description[FanAttributes.ON]
+            and self._device_status.get(self._function_key) == self._description[FanAttributes.HUMIDIFYING]
+        )
+
+    @property
+    def action(self) -> str | None:
+        """Do not infer the humidifier motor state from the selected function."""
+        return None
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        """Power on and select humidification; a power command alone is insufficient."""
+        data = {
+            self._power_key: self._description[FanAttributes.ON],
+            self._function_key: self._description[FanAttributes.HUMIDIFYING],
+        }
+        if await self.coordinator.client.set_control_values(data=data):
+            self._device_status.update(data)
+            self._handle_coordinator_update()
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        """Return to circulation only if humidifying; leave fan/heater operation alone."""
+        if not self.is_on:
+            return
+        data = {self._function_key: self._description[FanAttributes.IDLE]}
+        if await self.coordinator.client.set_control_values(data=data):
+            self._device_status.update(data)
+            self._handle_coordinator_update()
+
+    async def async_set_humidity(self, humidity: int) -> None:
+        """Set and report the same clamped, quantized humidity target."""
+        step = self._description[FanAttributes.STEP]
+        target = int(humidity)
+        current = self.target_humidity
+        if current is not None and abs(target - current) == 1:
+            target = current + (step if target > current else -step)
+        target = max(
+            self._attr_min_humidity,
+            min(round(target / step) * step, self._attr_max_humidity),
+        )
+        if await self.coordinator.client.set_control_value(self._humidity_target_key, target):
+            self._device_status[self._humidity_target_key] = target
+            self._handle_coordinator_update()

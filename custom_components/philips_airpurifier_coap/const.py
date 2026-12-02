@@ -166,6 +166,7 @@ class FanModel(StrEnum):
     AC5660 = "AC5660"
     AMF765 = "AMF765"
     AMF870 = "AMF870"
+    AMF970 = "AMF970"
     CX3120 = "CX3120"
     CX3550 = "CX3550"
     CX5120 = "CX5120"
@@ -472,6 +473,7 @@ class PhilipsApi:
     NEW2_ERROR_CODE = "D03240"
     NEW2_HUMIDITY_TARGET = "D03128#1"
     NEW2_HUMIDITY_TARGET2 = "D03128#2"
+    NEW2_HUMIDITY_TARGET_AMF970 = "D03128#3"
     NEW2_HUMIDIFYING = "D0312B"
     NEW2_FILTER_NANOPROTECT_PREFILTER = "D0520D"
     NEW2_FILTER_NANOPROTECT = "D0540E"
@@ -481,6 +483,7 @@ class PhilipsApi:
     NEW2_SWING = "D0320F"
     NEW2_CIRCULATION = "D0310A#1"
     NEW2_HEATING = "D0310A#2"
+    NEW2_FUNCTION_AMF970 = "D0310A#3"
     NEW2_OSCILLATION = "D0320F"
     NEW2_MODE_A = "D0310A"
     NEW2_MODE_B = "D0310C"
@@ -709,9 +712,7 @@ SENSOR_TYPES: dict[str, SensorDescription] = {
     PhilipsApi.WATER_LEVEL: {
         FanAttributes.ICON_MAP: {0: ICON.WATER_REFILL, 10: "mdi:water"},
         FanAttributes.LABEL: FanAttributes.WATER_LEVEL,
-        FanAttributes.VALUE: lambda value, status: (
-            0 if status.get("err") in [32768, 49408] else value
-        ),
+        FanAttributes.VALUE: lambda value, status: 0 if status.get("err") in [32768, 49408] else value,
         ATTR_STATE_CLASS: SensorStateClass.MEASUREMENT,
         FanAttributes.UNIT: PERCENTAGE,
         CONF_ENTITY_CATEGORY: EntityCategory.DIAGNOSTIC,
@@ -995,6 +996,11 @@ SELECT_TYPES: dict[str, SelectDescription] = {
         CONF_ENTITY_CATEGORY: EntityCategory.CONFIG,
         OPTIONS: PhilipsApi.HEATING_MAP,
     },
+    PhilipsApi.NEW2_FUNCTION_AMF970: {
+        FanAttributes.LABEL: FanAttributes.FUNCTION,
+        CONF_ENTITY_CATEGORY: EntityCategory.CONFIG,
+        OPTIONS: {**PhilipsApi.HEATING_MAP, 4: FanFunction.PURIFICATION_HUMIDIFICATION},
+    },
     PhilipsApi.NEW2_TIMER: {
         FanAttributes.LABEL: FanAttributes.TIMER,
         CONF_ENTITY_CATEGORY: EntityCategory.CONFIG,
@@ -1039,6 +1045,20 @@ NUMBER_TYPES: dict[str, NumberDescription] = {
 }
 
 HUMIDIFIER_TYPES: dict[str, HumidifierDescription] = {
+    PhilipsApi.NEW2_HUMIDITY_TARGET_AMF970: {
+        FanAttributes.LABEL: FanAttributes.HUMIDIFIER,
+        FanAttributes.HUMIDITY: PhilipsApi.NEW2_HUMIDITY,
+        FanAttributes.POWER: PhilipsApi.NEW2_POWER,
+        FanAttributes.ON: 1,
+        FanAttributes.OFF: 0,
+        FanAttributes.FUNCTION: PhilipsApi.NEW2_MODE_A,
+        FanAttributes.HUMIDIFYING: 4,
+        FanAttributes.IDLE: 2,
+        FanAttributes.SWITCH: False,
+        FanAttributes.MAX_HUMIDITY: 70,
+        FanAttributes.MIN_HUMIDITY: 40,
+        FanAttributes.STEP: 10,
+    },
     PhilipsApi.HUMIDITY_TARGET: {
         FanAttributes.LABEL: FanAttributes.HUMIDIFIER,
         FanAttributes.HUMIDITY: PhilipsApi.HUMIDITY,

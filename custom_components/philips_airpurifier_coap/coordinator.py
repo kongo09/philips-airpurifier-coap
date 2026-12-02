@@ -57,8 +57,20 @@ class Coordinator:
         if self._timer_disconnected is not None:
             self._timer_disconnected.cancel()
 
+        await self._stop_observing()
+        if self._reconnect_task is not None:
+            await asyncio.gather(self._reconnect_task, return_exceptions=True)
+            self._reconnect_task = None
+
         if self.client is not None:
             await self.client.shutdown()
+
+    async def _stop_observing(self) -> None:
+        """Let observation cancellation finish before closing its CoAP context."""
+        if self._task is not None:
+            self._task.cancel()
+            await asyncio.gather(self._task, return_exceptions=True)
+            self._task = None
 
     async def reconnect(self):
         """Reconnect to the API connection."""
@@ -77,6 +89,7 @@ class Coordinator:
         """Reconnect to the API connection."""
 
         try:
+            await self._stop_observing()
             with contextlib.suppress(Exception):
                 await self.client.shutdown()
             self.client = await CoAPClient.create(self.host)
@@ -129,7 +142,7 @@ class Coordinator:
 
         if not self._listeners and self._task:
             self._task.cancel()
-            self._task = None
+            # Keep the task so shutdown can await its cancellation cleanup.
 
     async def _async_observe_status(self) -> None:
         """Observe the status of the device."""

@@ -1251,6 +1251,26 @@ class PhilipsAC3259(PhilipsGenericFan):
 class PhilipsAC3420(PhilipsNew2GenericFan):
     """AC3420."""
 
+    @property
+    def preset_mode(self) -> str | None:
+        """Return the selected preset mode.
+
+        NEW2_MODE_C is also the humidifier's function value, so the device changes it on its
+        own while humidifying and the full pattern never matches (preset_mode stays None).
+        The preset is read from power and NEW2_MODE_B only, which are unique per preset.
+        """
+        for preset_mode, status_pattern in self._available_preset_modes.items():
+            for k, v in status_pattern.items():
+                if k == PhilipsApi.NEW2_MODE_C:
+                    continue
+                if self.REPLACE_PRESET is not None and k == self.REPLACE_PRESET[0]:
+                    k = self.REPLACE_PRESET[1]
+                if self._device_status.get(k) != v:
+                    break
+            else:
+                return preset_mode
+        return None
+
     AVAILABLE_PRESET_MODES: ClassVar = {
         PresetMode.AUTO: {
             PhilipsApi.NEW2_POWER: 1,

@@ -101,7 +101,7 @@ class PhilipsHeater(PhilipsGenericControlBase, ClimateEntity):
     """Define a Philips AirPurifier heater."""
 
     _attr_is_on: bool | None = False
-    _attr_temperature_unit: str = UnitOfTemperature.CELSIUS
+    _attr_native_temperature_unit: str = UnitOfTemperature.CELSIUS
     _attr_hvac_modes: ClassVar[list[HVACMode]] = [
         HVACMode.OFF,
         HVACMode.HEAT,
@@ -142,7 +142,7 @@ class PhilipsHeater(PhilipsGenericControlBase, ClimateEntity):
 
         self._attr_min_temp = self._description[FanAttributes.MIN_TEMPERATURE]
         self._attr_max_temp = self._description[FanAttributes.MAX_TEMPERATURE]
-        self._attr_target_temperature = latest_status.get(self._temperature_target_key)
+        self._attr_native_target_temperature = latest_status.get(self._temperature_target_key)
         self._attr_current_temperature = latest_status.get(self._description[FanAttributes.TEMPERATURE])
 
         self._attr_supported_features = (
@@ -165,7 +165,7 @@ class PhilipsHeater(PhilipsGenericControlBase, ClimateEntity):
             self._heating_action_map = available_heating_actions[self._heating_action_key]
 
     @property
-    def target_temperature(self) -> float | None:
+    def native_target_temperature(self) -> float | None:
         """Return the target temperature."""
         value = self._device_status.get(self._temperature_target_key)
         if value is None:

@@ -265,3 +265,8 @@ The integration also provides the original Philips icons for your use in the fro
 | ![Preview](./custom_components/philips_airpurifier_coap/icons/pap/temp_low.svg)                | temp_low                |
 
 Note: you might have to clear your browser cache after installation to see the icons.
+
+
+### Dashboard card
+
+The [Philips Air Purifier Card](https://github.com/kongo09/philips-airpurifier-card) shows a device of this integration on a dashboard the way its own display does: a ring in the colour of the air quality, the preferred index as a large number, the other readings below it, and an icon for each filter and for the water. It finds the device's sensors by itself and uses the icons above. You can [try it in your browser](https://kongo09.github.io/philips-airpurifier-card/).

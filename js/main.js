@@ -14,50 +14,43 @@ const PATH_CLASSES = {
 };
 
 const preProcessIcon = async (iconSet, iconName) => {
-  const [icon, format] = iconName.split("#");
+  // Ignore an old "#format" suffix (e.g. "pap:power_button#fullcolor").
+  const [icon] = iconName.split("#");
   const data = await fetch(`/${DOMAIN}/icons/${iconSet}/${icon}.svg`);
+  if (!data.ok) return { path: "" };
   const text = await data.text();
   const parser = new DOMParser();
   const doc = parser.parseFromString(text, "text/html");
+  const svg = doc.querySelector("svg");
+  if (!svg) return { path: "" };
 
-  if (!doc || !doc.querySelector("svg")) return {};
-
-  const viewBox = doc.querySelector("svg").getAttribute("viewBox");
-  const _paths = doc.querySelectorAll("path");
-  const paths = {};
+  const viewBox = svg.getAttribute("viewBox") || undefined;
   let path = "";
-  for (const pth of _paths) {
-    path = path + pth.getAttribute("d");
-    const cls = pth.classList[0];
-    if (PATH_CLASSES[cls]) {
-      paths[PATH_CLASSES[cls]] = pth.getAttribute("d");
-    }
+  const paths = {};
+  for (const pth of doc.querySelectorAll("path")) {
+    const d = pth.getAttribute("d") || "";
+    path += d;
+    const cls = PATH_CLASSES[pth.classList[0]];
+    if (cls) paths[cls] = (paths[cls] || "") + d;
   }
 
-  // Don't allow full code to be used if the svg may contain javascript
-  let fullCode = null;
-  const svgEl = doc.querySelector("svg");
-  const hasOn = Array.from(svgEl.attributes).some((a) =>
-    a.name.startsWith("on")
-  );
-  if (!hasOn) {
-    if (!svgEl.getElementsByTagName("script").length) {
-      fullCode = svgEl;
-    }
+  // Duotone icons: Home Assistant draws `secondaryPath` itself
+  // (--icon-secondary-color, --icon-secondary-opacity).
+  if (paths.primary && paths.secondary) {
+    return { path: paths.primary, secondaryPath: paths.secondary, viewBox };
   }
-
-  return { viewBox, path, paths, format, fullCode };
+  return { path, viewBox };
 };
 
 const getIcon = (iconSet, iconName) => {
-  return new Promise(async (resolve, reject) => {
-    const icon = `${iconSet}:${iconName}`;
-    if (ICON_STORE[icon]) resolve(ICON_STORE[icon]);
-
-    ICON_STORE[icon] = preProcessIcon(iconSet, iconName);
-
-    resolve(ICON_STORE[icon]);
-  });
+  const key = `${iconSet}:${iconName.split("#")[0]}`;
+  if (!ICON_STORE[key]) {
+    ICON_STORE[key] = preProcessIcon(iconSet, iconName).catch(() => {
+      delete ICON_STORE[key];
+      return { path: "" };
+    });
+  }
+  return ICON_STORE[key];
 };
 
 const getIconList = async (iconSet) => {
@@ -66,118 +59,11 @@ const getIconList = async (iconSet) => {
   return JSON.parse(text);
 };
 
-// window.getIconList = getIconList;
-// window.getIcon = getIcon;
-
-if (!("customIconsets" in window)) {
-  window.customIconsets = {};
-}
-if (!("customIcons" in window)) {
-  window.customIcons = {};
-}
-
-window.customIcons["pap"] = {
-  getIcon: (iconName) => getIcon("pap", iconName),
-  getIconList: () => getIconList("pap"),
+// Register through Home Assistant's custom icon API only. Earlier versions also
+// replaced ha-icon._setCustomPath and patched ha-svg-icon; that replacement never
+// set _secondaryPath, so every other custom icon set lost its second path.
+window.customIcons = window.customIcons || {};
+window.customIcons[PREFIXES.pap] = {
+  getIcon: (iconName) => getIcon(PREFIXES.pap, iconName),
+  getIconList: () => getIconList(PREFIXES.pap),
 };
-
-// Duotone patches
-customElements.whenDefined("ha-icon").then(() => {
-  const HaIcon = customElements.get("ha-icon");
-  HaIcon.prototype._setCustomPath = async function (promise, requestedIcon) {
-    const icon = await promise;
-    if (requestedIcon !== this.icon) return;
-    this._path = icon.path;
-    this._viewBox = icon.viewBox;
-
-    await this.UpdateComplete;
-
-    const el = this.shadowRoot.querySelector("ha-svg-icon");
-    if (!el || !el.setPaths) {
-      return;
-    }
-    el.clearPaths();
-
-    if (icon.fullCode && icon.format === "fullcolor") {
-      await el.updateComplete;
-      const root = el.shadowRoot.querySelector("svg");
-      const styleEl = document.createElement("style");
-      styleEl.innerHTML = `
-        svg:first-child>g:first-of-type>path {
-          display: none;
-        }
-      `;
-      root.appendChild(styleEl);
-      root.appendChild(icon.fullCode.cloneNode(true));
-    } else {
-      el.setPaths(icon.paths);
-      if (icon.format) {
-        el.classList.add(...icon.format.split("-"));
-      }
-    }
-  };
-});
-
-customElements.whenDefined("ha-svg-icon").then(() => {
-  const HaSvgIcon = customElements.get("ha-svg-icon");
-
-  HaSvgIcon.prototype.clearPaths = async function () {
-    await this.updateComplete;
-
-    const svgRoot = this.shadowRoot.querySelector("svg");
-    while (svgRoot && svgRoot.children.length > 1)
-      svgRoot.removeChild(svgRoot.lastChild);
-
-    const svgGroup = this.shadowRoot.querySelector("g");
-    while (svgGroup && svgGroup.children.length > 1)
-      svgGroup.removeChild(svgGroup.lastChild);
-
-    while (this.shadowRoot.querySelector("style.pap")) {
-      const el = this.shadowRoot.querySelector("style.pap");
-      el.parentNode.removeChild(el);
-    }
-  };
-
-  HaSvgIcon.prototype.setPaths = async function (paths) {
-    await this.updateComplete;
-    if (paths == undefined || Object.keys(paths).length === 0) return;
-    const styleEl =
-      this.shadowRoot.querySelector("style.pap") ||
-      document.createElement("style");
-    styleEl.classList.add("pap");
-    styleEl.innerHTML = `
-      .secondary {
-        opacity: 0.4;
-      }
-      :host(.invert) .secondary {
-        opacity: 1;
-      }
-      :host(.invert) .primary {
-        opacity: 0.4;
-      }
-      :host(.color) .primary {
-        opacity: 1;
-      }
-      :host(.color) .secondary {
-        opacity: 1;
-      }
-      :host(.color:not(.invert)) .secondary {
-        fill: var(--icon-secondary-color, var(--disabled-text-color));
-      }
-      :host(.color.invert) .primary {
-        fill: var(--icon-secondary-color, var(--disabled-text-color));
-      }
-      path:not(.primary):not(.secondary) {
-        opacity: 0;
-      }
-      `;
-    this.shadowRoot.appendChild(styleEl);
-    const root = this.shadowRoot.querySelector("g");
-    for (const k in paths) {
-      const el = document.createElementNS("http://www.w3.org/2000/svg", "path");
-      el.setAttribute("d", paths[k]);
-      el.classList.add(k);
-      root.appendChild(el);
-    }
-  };
-});

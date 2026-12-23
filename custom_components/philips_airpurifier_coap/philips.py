@@ -109,6 +109,9 @@ class PhilipsGenericControlBase(PhilipsEntity):
 
     _attr_name = None
     _attr_translation_key = PAP
+    # Changes with every status update, so recording it stores a new copy of all
+    # attributes each time.
+    _unrecorded_attributes = frozenset({FanAttributes.RUNTIME})
 
     def __init__(
         self,

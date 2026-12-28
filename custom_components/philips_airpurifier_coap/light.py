@@ -29,6 +29,8 @@ from .const import (
     SWITCH_OFF,
     SWITCH_ON,
     FanAttributes,
+    FanModel,
+    PhilipsApi,
 )
 from .philips import PhilipsEntity, model_to_class
 
@@ -54,9 +56,14 @@ async def async_setup_entry(
             cls_available_lights = getattr(cls, "AVAILABLE_LIGHTS", [])
             available_lights.extend(cls_available_lights)
 
-        lights = [
-            PhilipsLight(hass, entry, config_entry_data, light) for light in LIGHT_TYPES if light in available_lights
-        ]
+        lights = []
+        for light in LIGHT_TYPES:
+            if light not in available_lights:
+                continue
+            light_class = PhilipsLight
+            if model == FanModel.AMF970 and light == PhilipsApi.NEW2_DISPLAY_BACKLIGHT:
+                light_class = PhilipsAMF970Light
+            lights.append(light_class(hass, entry, config_entry_data, light))
 
         async_add_entities(lights, update_before_add=False)
 
@@ -188,3 +195,61 @@ class PhilipsLight(PhilipsEntity, LightEntity):
         await self.coordinator.client.set_control_value(self.kind, self._off)
         self._device_status[self.kind] = self._off
         self._handle_coordinator_update()
+
+
+class PhilipsAMF970Light(PhilipsLight):
+    """Display backlight with the three settings observed on AMF970/10."""
+
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        config: ConfigEntry,
+        config_entry_data: ConfigEntryData,
+        light: str,
+    ) -> None:
+        """Keep the original entity ID while using the AMF970 control field."""
+        super().__init__(hass, config, config_entry_data, light)
+        self.kind = PhilipsApi.NEW2_DISPLAY_BACKLIGHT2
+        self._on = 123
+        self._off = 0
+        self._auto = 101
+        self._dimmable = False
+        self._attr_color_mode = ColorMode.ONOFF
+        self._attr_supported_color_modes = {ColorMode.ONOFF}
+        self._attr_effect_list = [EFFECT_OFF, SWITCH_AUTO]
+        self._attr_supported_features = LightEntityFeature.EFFECT
+
+    @property
+    def available(self) -> bool:
+        """Do not report an available light if the display field is missing."""
+        return super().available and self._device_status.get(self.kind) in (0, 101, 123)
+
+    @property
+    def is_on(self) -> bool:
+        """Both bright and automatic modes enable the display."""
+        return (self._device_status or {}).get(self.kind) in (101, 123)
+
+    @property
+    def effect(self) -> str | None:
+        """Reflect changes made in the official app as well as HA commands."""
+        if not self.available:
+            return None
+        return SWITCH_AUTO if self._device_status[self.kind] == self._auto else EFFECT_OFF
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        """Choose automatic or bright mode, never an unverified dim value."""
+        effect = kwargs.get(ATTR_EFFECT, EFFECT_OFF)
+        if effect not in (EFFECT_OFF, SWITCH_AUTO):
+            raise ValueError(effect)
+        value = self._auto if effect == SWITCH_AUTO else self._on
+        await self._set_display_mode(value)
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        """Turn off the display without changing appliance power."""
+        await self._set_display_mode(self._off)
+
+    async def _set_display_mode(self, value: int) -> None:
+        """Send the observed command and update only after success."""
+        if await self.coordinator.client.set_control_value(self.kind, value) and self._device_status is not None:
+            self._device_status[self.kind] = value
+            self._handle_coordinator_update()

@@ -175,6 +175,9 @@
       }
     },
     "select": {
+      "display_backlight": {
+        "default": "pap:light_dimming_button"
+      },
       "function": {
         "default": "pap:mode",
         "state": {

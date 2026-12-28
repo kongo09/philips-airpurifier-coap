@@ -1908,6 +1908,7 @@ class PhilipsAMF970(PhilipsAMFxxx):
     """AMF970 four-in-one purifier, fan, heater and humidifier."""
 
     AVAILABLE_SELECTS: ClassVar = [
+        PhilipsApi.NEW2_DISPLAY_BACKLIGHT2,
         PhilipsApi.NEW2_GAS_PREFERRED_INDEX,
         PhilipsApi.NEW2_FUNCTION_AMF970,
     ]

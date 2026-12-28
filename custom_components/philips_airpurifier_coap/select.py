@@ -13,7 +13,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity import Entity
 
 from .config_entry_data import ConfigEntryData
-from .const import DOMAIN, OPTIONS, SELECT_TYPES, FanAttributes
+from .const import DOMAIN, OPTIONS, SELECT_TYPES, FanAttributes, PhilipsApi
 from .philips import PhilipsEntity, model_to_class
 
 _LOGGER = logging.getLogger(__name__)
@@ -39,7 +39,9 @@ async def async_setup_entry(
             available_selects.extend(cls_available_selects)
 
         selects = [
-            PhilipsSelect(hass, entry, config_entry_data, select)
+            (PhilipsDisplayBacklightSelect if select == PhilipsApi.NEW2_DISPLAY_BACKLIGHT2 else PhilipsSelect)(
+                hass, entry, config_entry_data, select
+            )
             for select in SELECT_TYPES
             if select in available_selects
         ]
@@ -87,7 +89,7 @@ class PhilipsSelect(PhilipsEntity, SelectEntity):
         self.kind = select.partition("#")[0]
 
     @property
-    def current_option(self) -> str:
+    def current_option(self) -> str | None:
         """Return the currently selected option."""
         option = self._device_status.get(self.kind)
         current_option = str(self._options.get(option))
@@ -115,3 +117,26 @@ class PhilipsSelect(PhilipsEntity, SelectEntity):
             _LOGGER.exception("Invalid option key: '%s'", option)
         except ValueError:
             _LOGGER.exception("Invalid value for option: '%s'", option)
+
+
+class PhilipsDisplayBacklightSelect(PhilipsSelect):
+    """Three discrete AMF970 display backlight modes."""
+
+    @property
+    def available(self) -> bool:
+        """Only report availability for recognized device values."""
+        return super().available and self.current_option is not None
+
+    @property
+    def current_option(self) -> str | None:
+        """Read the actual control field, including changes from the Philips app."""
+        return self._options.get((self._device_status or {}).get(self.kind))
+
+    async def async_select_option(self, option: str) -> None:
+        """Write the selected mode and update state only after a successful command."""
+        value = next((key for key, name in self._options.items() if name == option), None)
+        if value is None:
+            raise ValueError(option)
+        if await self.coordinator.client.set_control_value(self.kind, value) and self._device_status is not None:
+            self._device_status[self.kind] = value
+            self._handle_coordinator_update()

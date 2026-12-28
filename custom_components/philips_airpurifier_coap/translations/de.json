@@ -221,6 +221,14 @@
       }
     },
     "select": {
+      "display_backlight": {
+        "name": "Hintergrundbeleuchtung",
+        "state": {
+          "off": "Aus",
+          "bright": "Hell",
+          "auto": "Auto"
+        }
+      },
       "function": {
         "name": "Funktion",
         "state": {

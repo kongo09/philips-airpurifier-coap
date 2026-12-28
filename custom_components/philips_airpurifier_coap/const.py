@@ -931,6 +931,11 @@ LIGHT_TYPES: dict[str, LightDescription] = {
 }
 
 SELECT_TYPES: dict[str, SelectDescription] = {
+    PhilipsApi.NEW2_DISPLAY_BACKLIGHT2: {
+        FanAttributes.LABEL: FanAttributes.DISPLAY_BACKLIGHT,
+        CONF_ENTITY_CATEGORY: EntityCategory.CONFIG,
+        OPTIONS: {0: "off", 123: "bright", 101: "auto"},
+    },
     PhilipsApi.FUNCTION: {
         FanAttributes.LABEL: FanAttributes.FUNCTION,
         CONF_ENTITY_CATEGORY: EntityCategory.CONFIG,

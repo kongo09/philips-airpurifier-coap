@@ -171,7 +171,7 @@
       "pm25": {
         "name": "PM2.5"
       },
-      "gas": {
+      "gas_level": {
         "name": "Gas"
       },
       "total_volatile_organic_compounds": {
@@ -274,7 +274,6 @@
       "ambient_light_mode": {
         "name": "Ambient light mode",
         "state": {
-          "off": "Off",
           "warm": "Warm",
           "dawn": "Dawn",
           "calm": "Calm",
@@ -286,7 +285,7 @@
         "state": {
           "indoor_allergen_index": "Indoor allergen index",
           "pm25": "PM2.5",
-          "gas": "Gas"
+          "gas_level": "Gas"
         }
       },
       "timer": {

@@ -155,7 +155,7 @@
       "pm25": {
         "name": "PM2.5"
       },
-      "gas": {
+      "gas_level": {
         "name": "Газ"
       },
       "total_volatile_organic_compounds": {
@@ -243,7 +243,6 @@
       "ambient_light_mode": {
         "name": "Амбиентна светлина",
         "state": {
-          "off": "Изключен",
           "warm": "Топъл",
           "dawn": "Зазоряване",
           "calm": "Спокоен",
@@ -255,7 +254,7 @@
         "state": {
           "indoor_allergen_index": "Индекс на вътрешни алергени",
           "pm25": "PM2.5",
-          "gas": "Газ"
+          "gas_level": "Газ"
         }
       },
       "timer": {

@@ -131,7 +131,7 @@
       "pm25": {
         "default": "pap:pm25b"
       },
-      "gas": {
+      "gas_level": {
         "default": "pap:gas"
       },
       "total_volatile_organic_compounds": {
@@ -227,7 +227,6 @@
       "ambient_light_mode": {
         "default": "pap:ambient_light",
         "state": {
-          "off": "pap:ambient_light",
           "warm": "pap:ambient_light",
           "dawn": "pap:ambient_light",
           "calm": "pap:ambient_light",
@@ -238,7 +237,7 @@
         "state": {
           "indoor_allergen_index": "pap:iai",
           "pm25": "pap:pm25b",
-          "gas": "pap:gas"
+          "gas_level": "pap:gas"
         },
         "default": "mdi:chart-box-outline"
       },

@@ -258,8 +258,7 @@
           "9h": "mdi:clock-time-nine",
           "10h": "mdi:clock-time-ten",
           "11h": "mdi:clock-time-eleven",
-          "12h": "mdi:clock-time-twelve",
-          "Off": "mdi:timer-off-outline"
+          "12h": "mdi:clock-time-twelve"
         }
       }
     },

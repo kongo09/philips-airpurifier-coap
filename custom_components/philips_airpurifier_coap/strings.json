@@ -287,21 +287,7 @@
         "name": "Timer",
         "state": {
           "off": "Off",
-          "on": "On",
-          "Off": "Off",
-          "30min": "30 minutes",
-          "1h": "1 hour",
-          "2h": "2 hours",
-          "3h": "3 hours",
-          "4h": "4 hours",
-          "5h": "5 hours",
-          "6h": "6 hours",
-          "7h": "7 hours",
-          "8h": "8 hours",
-          "9h": "9 hours",
-          "10h": "10 hours",
-          "11h": "11 hours",
-          "12h": "12 hours"
+          "on": "On"
         }
       }
     },

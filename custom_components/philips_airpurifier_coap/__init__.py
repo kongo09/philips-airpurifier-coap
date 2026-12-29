@@ -20,6 +20,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.http import HomeAssistantView
+from homeassistant.loader import async_get_integration
 
 from .config_entry_data import ConfigEntryData
 from .const import (
@@ -95,7 +96,11 @@ async def async_setup(hass: HomeAssistant, config) -> bool:
     _LOGGER.debug("async_setup called")
 
     await hass.http.async_register_static_paths([StaticPathConfig(LOADER_URL, hass.config.path(LOADER_PATH), True)])
-    add_extra_js_url(hass, LOADER_URL)
+
+    # Browsers cache the loader for a month. The version in the URL makes them
+    # load the new file after an update.
+    integration = await async_get_integration(hass, DOMAIN)
+    add_extra_js_url(hass, f"{LOADER_URL}?v={integration.version}")
 
     iset = PAP
     iconpath = hass.config.path(ICONS_PATH + "/" + iset)

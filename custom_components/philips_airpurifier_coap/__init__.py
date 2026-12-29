@@ -79,11 +79,16 @@ class ListingView(HomeAssistantView):
 
     def get_icons_list(self, iconpath):
         """Handle GET request to provide a JSON list of the used icons."""
+        # Optional search words for the icon picker
+        keywords = json.loads(Path(iconpath).with_name("keywords.json").read_text(encoding="utf-8"))
         icons = []
         for dirpath, _dirnames, filenames in walk(iconpath):
             icons.extend(
                 [
-                    {"name": (Path(dirpath[len(self.iconpath) :]) / fn[:-4]).as_posix()}
+                    {
+                        "name": (Path(dirpath[len(self.iconpath) :]) / fn[:-4]).as_posix(),
+                        "keywords": keywords.get(fn[:-4], []),
+                    }
                     for fn in filenames
                     if fn.endswith(".svg")
                 ]

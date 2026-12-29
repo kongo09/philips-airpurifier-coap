@@ -1,1 +1,72 @@
-const DOMAIN="philips_airpurifier_coap",ICON_STORE={},PREFIXES={pap:"pap"},PATH_CLASSES={"fa-primary":"primary","fa-secondary":"secondary",primary:"primary",secondary:"secondary"},preProcessIcon=async(t,e)=>{const[r]=e.split("#"),o=await fetch(`/${DOMAIN}/icons/${t}/${r}.svg`);if(!o.ok)return{path:""};const s=await o.text(),a=(new DOMParser).parseFromString(s,"text/html"),c=a.querySelector("svg");if(!c)return{path:""};const n=c.getAttribute("viewBox")||void 0;let i="";const p={};for(const t of a.querySelectorAll("path")){const e=t.getAttribute("d")||"";i+=e;const r=PATH_CLASSES[t.classList[0]];r&&(p[r]=(p[r]||"")+e)}return p.primary&&p.secondary?{path:p.primary,secondaryPath:p.secondary,viewBox:n}:{path:i,viewBox:n}},getIcon=(t,e)=>{const r=`${t}:${e.split("#")[0]}`;return ICON_STORE[r]||(ICON_STORE[r]=preProcessIcon(t,e).catch(()=>(delete ICON_STORE[r],{path:""}))),ICON_STORE[r]},getIconList=async t=>{const e=await fetch(`/${DOMAIN}/list/${t}`),r=await e.text();return JSON.parse(r)};window.customIcons=window.customIcons||{},window.customIcons[PREFIXES.pap]={getIcon:t=>getIcon(PREFIXES.pap,t),getIconList:()=>getIconList(PREFIXES.pap)};
+const DOMAIN = "philips_airpurifier_coap";
+
+const ICON_STORE = {};
+
+const PREFIXES = {
+  pap: "pap",
+};
+
+const PATH_CLASSES = {
+  "fa-primary": "primary",
+  "fa-secondary": "secondary",
+  primary: "primary",
+  secondary: "secondary",
+};
+
+const preProcessIcon = async (iconSet, iconName) => {
+  // Ignore an old "#format" suffix (e.g. "pap:power_button#fullcolor").
+  const [icon] = iconName.split("#");
+  const data = await fetch(`/${DOMAIN}/icons/${iconSet}/${icon}.svg`);
+  if (!data.ok) {
+    console.warn(`${DOMAIN}: unknown icon "${iconSet}:${icon}"`);
+    return { path: "" };
+  }
+  const text = await data.text();
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(text, "text/html");
+  const svg = doc.querySelector("svg");
+  if (!svg) return { path: "" };
+
+  const viewBox = svg.getAttribute("viewBox") || undefined;
+  let path = "";
+  const paths = {};
+  for (const pth of doc.querySelectorAll("path")) {
+    const d = pth.getAttribute("d") || "";
+    path += d;
+    const cls = PATH_CLASSES[pth.classList[0]];
+    if (cls) paths[cls] = (paths[cls] || "") + d;
+  }
+
+  // Duotone icons: Home Assistant draws `secondaryPath` itself
+  // (--icon-secondary-color, --icon-secondary-opacity).
+  if (paths.primary && paths.secondary) {
+    return { path: paths.primary, secondaryPath: paths.secondary, viewBox };
+  }
+  return { path, viewBox };
+};
+
+const getIcon = (iconSet, iconName) => {
+  const key = `${iconSet}:${iconName.split("#")[0]}`;
+  if (!ICON_STORE[key]) {
+    ICON_STORE[key] = preProcessIcon(iconSet, iconName).catch(() => {
+      delete ICON_STORE[key];
+      return { path: "" };
+    });
+  }
+  return ICON_STORE[key];
+};
+
+const getIconList = async (iconSet) => {
+  const data = await fetch(`/${DOMAIN}/list/${iconSet}`);
+  const text = await data.text();
+  return JSON.parse(text);
+};
+
+// Register through Home Assistant's custom icon API only. Earlier versions also
+// replaced ha-icon._setCustomPath and patched ha-svg-icon; that replacement never
+// set _secondaryPath, so every other custom icon set lost its second path.
+window.customIcons = window.customIcons || {};
+window.customIcons[PREFIXES.pap] = {
+  getIcon: (iconName) => getIcon(PREFIXES.pap, iconName),
+  getIconList: () => getIconList(PREFIXES.pap),
+};

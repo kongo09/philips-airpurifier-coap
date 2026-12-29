@@ -8,10 +8,14 @@ on:
     branches: [master]
     paths:
       - "**.py"
+      - "custom_components/**/icons/**"
+      - "custom_components/**/icons.json"
       - "requirements_test.txt"
   pull_request:
     paths:
       - "**.py"
+      - "custom_components/**/icons/**"
+      - "custom_components/**/icons.json"
       - "requirements_test.txt"
 
 jobs:

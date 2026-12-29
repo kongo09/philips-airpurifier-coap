@@ -217,7 +217,7 @@ The `fan` entity has some additional attributes not captured with sensors. Speci
 
 ### Icons
 
-The integration also provides the original Philips icons for your use in the frontend. The icons can be accessed with the prefix `pap:` and should be visible in the icon picker. Credit for this part of the code goes to @thomasloven
+The integration also provides the original Philips icons for your use in the frontend. The icons can be accessed with the prefix `pap:` and are listed in the icon picker, which also finds them by English and German search words. Credit for this part of the code goes to @thomasloven
 
 | icon                                                                                           | name                    |
 |------------------------------------------------------------------------------------------------|-------------------------|

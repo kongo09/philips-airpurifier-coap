@@ -268,7 +268,7 @@
           "off": "Aus",
           "air_quality": "Luftqualität",
           "ambient_light_mode": "Umgebungslichtmodus",
-          "humidity": "Lufteuchtigkeit"
+          "humidity": "Luftfeuchtigkeit"
         }
       },
       "ambient_light_mode": {

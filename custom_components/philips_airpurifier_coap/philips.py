@@ -585,6 +585,27 @@ class PhilipsAC085085(PhilipsAC085011):
 class PhilipsAC0950(PhilipsNew2GenericFan):
     """AC0950."""
 
+    @property
+    def preset_mode(self) -> str | None:
+        """Return the selected preset mode.
+
+        NEW2_MODE_C is also NEW2_FAN_SPEED (D0310D). In auto the device changes the fan speed
+        on its own, so the full pattern only matches at speed 1 and preset_mode is None at
+        any other speed. The preset is read from power and NEW2_MODE_B only, which are
+        unique per preset: auto 0, sleep 17, turbo 18, medium 19.
+        """
+        for preset_mode, status_pattern in self._available_preset_modes.items():
+            for k, v in status_pattern.items():
+                if k == PhilipsApi.NEW2_MODE_C:
+                    continue
+                if self.REPLACE_PRESET is not None and k == self.REPLACE_PRESET[0]:
+                    k = self.REPLACE_PRESET[1]
+                if self._device_status.get(k) != v:
+                    break
+            else:
+                return preset_mode
+        return None
+
     AVAILABLE_PRESET_MODES: ClassVar = {
         PresetMode.AUTO: {
             PhilipsApi.NEW2_POWER: 1,

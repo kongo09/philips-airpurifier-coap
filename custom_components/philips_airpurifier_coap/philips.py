@@ -1138,56 +1138,8 @@ class PhilipsAC3039(PhilipsAC303x):
     """AC3039."""
 
 
-class PhilipsAC305x(PhilipsGenericFan):
+class PhilipsAC305x(PhilipsAC303x):
     """AC305x family."""
-
-    AVAILABLE_PRESET_MODES: ClassVar = {
-        PresetMode.AUTO: {PhilipsApi.POWER: "1", PhilipsApi.MODE: "AG"},
-        # make speeds available as preset
-        PresetMode.SLEEP: {
-            PhilipsApi.POWER: "1",
-            PhilipsApi.MODE: "S",
-            PhilipsApi.SPEED: "s",
-        },
-        PresetMode.SPEED_1: {
-            PhilipsApi.POWER: "1",
-            PhilipsApi.MODE: "M",
-            PhilipsApi.SPEED: "1",
-        },
-        PresetMode.SPEED_2: {
-            PhilipsApi.POWER: "1",
-            PhilipsApi.MODE: "M",
-            PhilipsApi.SPEED: "2",
-        },
-        PresetMode.TURBO: {
-            PhilipsApi.POWER: "1",
-            PhilipsApi.MODE: "T",
-            PhilipsApi.SPEED: "t",
-        },
-    }
-    AVAILABLE_SPEEDS: ClassVar = {
-        PresetMode.SLEEP: {
-            PhilipsApi.POWER: "1",
-            PhilipsApi.MODE: "S",
-            PhilipsApi.SPEED: "s",
-        },
-        PresetMode.SPEED_1: {
-            PhilipsApi.POWER: "1",
-            PhilipsApi.MODE: "M",
-            PhilipsApi.SPEED: "1",
-        },
-        PresetMode.SPEED_2: {
-            PhilipsApi.POWER: "1",
-            PhilipsApi.MODE: "M",
-            PhilipsApi.SPEED: "2",
-        },
-        PresetMode.TURBO: {
-            PhilipsApi.POWER: "1",
-            PhilipsApi.MODE: "T",
-            PhilipsApi.SPEED: "t",
-        },
-    }
-    AVAILABLE_SELECTS: ClassVar = [PhilipsApi.GAS_PREFERRED_INDEX]
 
 
 class PhilipsAC3055(PhilipsAC305x):

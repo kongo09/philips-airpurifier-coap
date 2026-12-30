@@ -110,8 +110,26 @@ Philips may use a different series name in your country, so look for the model n
 
 ### Models that don't work
 
-The AC0650 and AC0651 only talk to the Philips cloud and don't answer on the local network. This integration can't support them. [Philips HomeID](https://github.com/renaudallard/homeassistant_philips_homeid) is another integration that uses the cloud and lists both models.
+This integration needs a device that answers on the local network with encrypted CoAP. Owners have confirmed that these devices don't do that:
 
+| Type | Philips series | Models | Why it doesn't work |
+|---|---|---|---|
+| Air purifier | 600 and 600i Series | AC0650, AC0651 | Only works through the Philips cloud ([#101](https://github.com/kongo09/philips-airpurifier-coap/issues/101), [#180](https://github.com/kongo09/philips-airpurifier-coap/issues/180)) |
+| | 1000i Series | AC1214/10 (older devices) | Uses HTTP ([#86](https://github.com/kongo09/philips-airpurifier-coap/issues/86)) |
+| | 2000i Series | AC2889/10 (older devices) | Uses HTTP ([#130](https://github.com/kongo09/philips-airpurifier-coap/issues/130)) |
+| | 3000i Series | AC3259/10 (older devices) | Uses HTTP ([py-air-control #100](https://github.com/rgerganov/py-air-control/issues/100)) |
+| | 4500i Series | AC4558/31 (older devices) | Uses CoAP without encryption ([py-air-control #50](https://github.com/rgerganov/py-air-control/issues/50)) |
+| | 5000i Series | AC5659/10 (older devices) | Uses HTTP ([#90](https://github.com/kongo09/philips-airpurifier-coap/issues/90)) |
+| Air purifier and humidifier | 2000i Series | AC2729/10 (older devices) | Uses HTTP ([py-air-control #43](https://github.com/rgerganov/py-air-control/issues/43)) |
+| | 3000i Series | AC3829/10 (older devices) | Uses HTTP ([#86](https://github.com/kongo09/philips-airpurifier-coap/issues/86)) |
+
+The older devices have the same model numbers as devices in the list of supported models, but they run different firmware. On the AC2889/10, you can see the difference in the Philips app: the WiFi firmware is `14` on the older devices and starts with `AWS_Philips_AIR` on the newer ones. Two owners of older devices reported that they didn't get an update.
+
+These projects may help you instead:
+
+- Devices that use HTTP: [Philips AirPurifier HTTP](https://github.com/GeorgeSG/philips_airpurifier_http) for Home Assistant
+- Devices that use CoAP without encryption: [py-air-control](https://github.com/rgerganov/py-air-control) on the command line
+- AC0650 and AC0651: [Philips HomeID](https://github.com/renaudallard/homeassistant_philips_homeid) for Home Assistant, which uses the cloud
 
 ## Is your model not supported yet?
 

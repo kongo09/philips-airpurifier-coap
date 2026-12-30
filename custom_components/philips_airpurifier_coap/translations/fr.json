@@ -63,6 +63,8 @@
               "high": "Élevé",
               "ventilation": "Ventilation",
               "natural": "Brise naturelle",
+              "eco": "Eco",
+              "fur_capture_boost": "Boost poils d'animaux",
               "speed_1": "Vitesse 1",
               "gentle_speed_1": "Doux/Vitesse 1",
               "speed_2": "Vitesse 2",
@@ -268,7 +270,9 @@
           "off": "Arrêt",
           "air_quality": "Qualité de l'air",
           "ambient_light_mode": "Éclairage d'ambiance",
-          "humidity": "Humidité"
+          "humidity": "Humidité",
+          "fire": "Feu",
+          "fun_purification": "Fun"
         }
       },
       "ambient_light_mode": {

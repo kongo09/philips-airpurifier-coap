@@ -94,6 +94,10 @@ Platform `async_setup_entry` functions:
 Custom PAP icons are served via HTTP at `/api/philips_airpurifier_coap/icons/`.
 The `ICON` enum maps icon names to filenames.
 
+To add an icon, put an SVG into `icons/pap/` and restart Home Assistant. It needs
+`viewBox="0 0 24 24"` and only filled paths; `tests/test_icons.py` checks this.
+Search words for the icon picker are optional and go into `icons/keywords.json`.
+
 ## Key Patterns
 
 - **ConfigEntryData:** dataclass on `entry.runtime_data` holding client,

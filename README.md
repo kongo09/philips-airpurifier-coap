@@ -1,9 +1,9 @@
-[![HACS Default][hacs_shield]][hacs]
+[![Home Assistant Marketplace][marketplace_shield]][marketplace]
 [![GitHub Latest Release][releases_shield]][latest_release]
 [![Community Forum][community_forum_shield]][community_forum]
 
-[hacs_shield]: https://img.shields.io/static/v1.svg?label=HACS&message=Default&style=popout&color=green&labelColor=41bdf5&logo=HomeAssistantCommunityStore&logoColor=white
-[hacs]: https://hacs.xyz/docs/default_repositories
+[marketplace_shield]: https://img.shields.io/static/v1.svg?label=Marketplace&message=Listed&style=popout&color=green&labelColor=41bdf5&logo=HomeAssistant&logoColor=white
+[marketplace]: https://www.home-assistant.io/integrations/marketplace/
 
 [latest_release]: https://github.com/kongo09/philips-airpurifier-coap/releases/latest
 [releases_shield]: https://img.shields.io/github/release/kongo09/philips-airpurifier-coap.svg?style=popout
@@ -37,7 +37,23 @@ Philips has recently introduced a proper API to remote control the devices. Howe
 
 ## Install
 
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=kongo09&repository=philips-airpurifier-coap&category=integration)
+You find this integration in the Marketplace of Home Assistant. This button opens it there:
+
+[![Open this integration in the Marketplace of your Home Assistant.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=kongo09&repository=philips-airpurifier-coap&category=integration)
+
+* Or go to Settings > Marketplace and search for `Philips AirPurifier`
+* Select `Install`
+* Restart Home Assistant, if it asks you to
+
+Before Home Assistant 2026.11, there is no Marketplace. There, you need [HACS](https://hacs.xyz), and the same button opens the integration in HACS.
+
+### Install a beta version
+
+* Open the integration in the Marketplace
+* Select `Install another version` in the menu with the three dots
+* Select the beta version and restart Home Assistant
+
+In HACS, the menu entry is called `Redownload`.
 
 ## Configuration
 

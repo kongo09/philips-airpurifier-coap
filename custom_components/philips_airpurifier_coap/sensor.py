@@ -25,6 +25,7 @@ from .config_entry_data import ConfigEntryData
 from .const import (
     DOMAIN,
     EXTRA_SENSOR_TYPES,
+    FILTER_HOURS_LOW,
     FILTER_TYPES,
     SENSOR_TYPES,
     FanAttributes,
@@ -74,8 +75,11 @@ async def async_setup_entry(
         ]
         + [
             PhilipsFilterSensor(hass, entry, config_entry_data, _filter)
-            for _filter in FILTER_TYPES
-            if _filter in status and _filter not in unavailable_filters
+            for _filter, description in FILTER_TYPES.items()
+            if _filter in status
+            and _filter not in unavailable_filters
+            # the device reports the type "none" for a filter it doesn't have
+            and status.get(description[FanAttributes.TYPE]) != "none"
         ]
     )
 
@@ -163,7 +167,6 @@ class PhilipsFilterSensor(PhilipsEntity, SensorEntity):
 
         self._description = FILTER_TYPES[kind]
         self._icon_map = self._description.get(FanAttributes.ICON_MAP)
-        self._norm_icon = next(iter(self._icon_map.items()))[1] if self._icon_map is not None else None
         self._attr_entity_category = EntityCategory.DIAGNOSTIC
         self._attr_state_class = SensorStateClass.MEASUREMENT
 
@@ -229,16 +232,8 @@ class PhilipsFilterSensor(PhilipsEntity, SensorEntity):
 
     @property
     def icon(self) -> str:
-        """Return the icon of the sensor."""
-
-        # if the sensor has an icon map, use it to determine the icon
-        # otherwise, we return the default icon, which might be None and then uses icon translation
-        icon = self._norm_icon
-        if not self._icon_map:
-            return icon
-
-        value = int(self.native_value)
-        for level_value, level_icon in self._icon_map.items():
-            if value >= level_value:
-                icon = level_icon
-        return icon
+        """Return the warning icon if the filter is almost due, otherwise the normal icon."""
+        (_, low_icon), (limit, normal_icon) = self._icon_map.items()
+        if not self._has_total:
+            limit = FILTER_HOURS_LOW
+        return low_icon if int(self.native_value) < limit else normal_icon

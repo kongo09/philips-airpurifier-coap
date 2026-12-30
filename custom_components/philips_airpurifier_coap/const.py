@@ -176,6 +176,7 @@ class FanModel(StrEnum):
     AC5660 = "AC5660"
     AMF765 = "AMF765"
     AMF870 = "AMF870"
+    AMF970 = "AMF970"
     CX3120 = "CX3120"
     CX3550 = "CX3550"
     CX5120 = "CX5120"
@@ -510,15 +511,19 @@ class PhilipsApi:
     NEW2_ERROR_CODE = "D03240"
     NEW2_HUMIDITY_TARGET = "D03128#1"
     NEW2_HUMIDITY_TARGET2 = "D03128#2"
+    NEW2_HUMIDITY_TARGET3 = "D03128#3"
     NEW2_HUMIDIFYING = "D0312B"
     NEW2_FILTER_NANOPROTECT_PREFILTER = "D0520D"
     NEW2_FILTER_NANOPROTECT = "D0540E"
     NEW2_FILTER_NANOPROTECT_PREFILTER_TOTAL = "D05207"
     NEW2_FILTER_NANOPROTECT_TOTAL = "D05408"
+    NEW2_FILTER_WICK = "D05213"
+    NEW2_FILTER_WICK_TOTAL = "D05212"
     NEW2_FAN_SPEED = "D0310D"
     NEW2_SWING = "D0320F"
     NEW2_CIRCULATION = "D0310A#1"
     NEW2_HEATING = "D0310A#2"
+    NEW2_HEATING2 = "D0310A#3"
     NEW2_OSCILLATION = "D0320F"
     NEW2_MODE_A = "D0310A"
     NEW2_MODE_B = "D0310C"
@@ -592,6 +597,12 @@ class PhilipsApi:
         1: FanFunction.FAN,
         2: FanFunction.CIRCULATION,
         3: FanFunction.HEATING,
+    }
+    HEATING_MAP2: ClassVar = {
+        1: FanFunction.FAN,
+        2: FanFunction.CIRCULATION,
+        3: FanFunction.HEATING,
+        4: FanFunction.PURIFICATION_HUMIDIFICATION,
     }
     HEATING_ACTION_MAP: ClassVar = {
         65: HVACAction.HEATING,
@@ -815,27 +826,30 @@ BINARY_SENSOR_TYPES: dict[str, SensorDescription] = {
     },
 }
 
+# The icon limits are in percent. Filters that only report hours use FILTER_HOURS_LOW instead.
+FILTER_HOURS_LOW = 72
+
 FILTER_TYPES: dict[str, FilterDescription] = {
     PhilipsApi.FILTER_PRE: {
-        FanAttributes.ICON_MAP: {0: ICON.FILTER_REPLACEMENT, 72: "mdi:dots-grid"},
+        FanAttributes.ICON_MAP: {0: ICON.PREFILTER_CLEANING, 10: "mdi:dots-grid"},
         FanAttributes.LABEL: FanAttributes.FILTER_PRE,
         FanAttributes.TOTAL: PhilipsApi.FILTER_PRE_TOTAL,
         FanAttributes.TYPE: PhilipsApi.FILTER_PRE_TYPE,
     },
     PhilipsApi.FILTER_HEPA: {
-        FanAttributes.ICON_MAP: {0: ICON.FILTER_REPLACEMENT, 72: "mdi:dots-grid"},
+        FanAttributes.ICON_MAP: {0: ICON.FILTER_REPLACEMENT, 10: "mdi:dots-grid"},
         FanAttributes.LABEL: FanAttributes.FILTER_HEPA,
         FanAttributes.TOTAL: PhilipsApi.FILTER_HEPA_TOTAL,
         FanAttributes.TYPE: PhilipsApi.FILTER_HEPA_TYPE,
     },
     PhilipsApi.FILTER_ACTIVE_CARBON: {
-        FanAttributes.ICON_MAP: {0: ICON.FILTER_REPLACEMENT, 72: "mdi:dots-grid"},
+        FanAttributes.ICON_MAP: {0: ICON.FILTER_REPLACEMENT, 10: "mdi:dots-grid"},
         FanAttributes.LABEL: FanAttributes.FILTER_ACTIVE_CARBON,
         FanAttributes.TOTAL: PhilipsApi.FILTER_ACTIVE_CARBON_TOTAL,
         FanAttributes.TYPE: PhilipsApi.FILTER_ACTIVE_CARBON_TYPE,
     },
     PhilipsApi.FILTER_WICK: {
-        FanAttributes.ICON_MAP: {0: ICON.PREFILTER_WICK_CLEANING, 72: "mdi:dots-grid"},
+        FanAttributes.ICON_MAP: {0: ICON.FILTER_REPLACEMENT, 10: "mdi:dots-grid"},
         FanAttributes.LABEL: FanAttributes.FILTER_WICK,
         FanAttributes.TOTAL: PhilipsApi.FILTER_WICK_TOTAL,
         FanAttributes.TYPE: PhilipsApi.FILTER_WICK_TYPE,
@@ -874,6 +888,12 @@ FILTER_TYPES: dict[str, FilterDescription] = {
         },
         FanAttributes.LABEL: FanAttributes.FILTER_NANOPROTECT_CLEAN,
         FanAttributes.TOTAL: PhilipsApi.NEW2_FILTER_NANOPROTECT_PREFILTER_TOTAL,
+        FanAttributes.TYPE: "",
+    },
+    PhilipsApi.NEW2_FILTER_WICK: {
+        FanAttributes.ICON_MAP: {0: ICON.FILTER_REPLACEMENT, 10: "mdi:dots-grid"},
+        FanAttributes.LABEL: FanAttributes.FILTER_WICK,
+        FanAttributes.TOTAL: PhilipsApi.NEW2_FILTER_WICK_TOTAL,
         FanAttributes.TYPE: "",
     },
 }
@@ -993,6 +1013,11 @@ LIGHT_TYPES: dict[str, LightDescription] = {
 }
 
 SELECT_TYPES: dict[str, SelectDescription] = {
+    PhilipsApi.NEW2_DISPLAY_BACKLIGHT2: {
+        FanAttributes.LABEL: FanAttributes.DISPLAY_BACKLIGHT,
+        CONF_ENTITY_CATEGORY: EntityCategory.CONFIG,
+        OPTIONS: {0: "off", 123: "bright", 101: "auto"},
+    },
     PhilipsApi.FUNCTION: {
         FanAttributes.LABEL: FanAttributes.FUNCTION,
         CONF_ENTITY_CATEGORY: EntityCategory.CONFIG,
@@ -1062,6 +1087,11 @@ SELECT_TYPES: dict[str, SelectDescription] = {
         FanAttributes.LABEL: FanAttributes.FUNCTION,
         CONF_ENTITY_CATEGORY: EntityCategory.CONFIG,
         OPTIONS: PhilipsApi.HEATING_MAP,
+    },
+    PhilipsApi.NEW2_HEATING2: {
+        FanAttributes.LABEL: FanAttributes.FUNCTION,
+        CONF_ENTITY_CATEGORY: EntityCategory.CONFIG,
+        OPTIONS: PhilipsApi.HEATING_MAP2,
     },
     PhilipsApi.NEW2_TIMER: {
         FanAttributes.LABEL: FanAttributes.TIMER,
@@ -1153,6 +1183,20 @@ HUMIDIFIER_TYPES: dict[str, HumidifierDescription] = {
         FanAttributes.MAX_HUMIDITY: 70,
         FanAttributes.MIN_HUMIDITY: 30,
         FanAttributes.STEP: 5,
+    },
+    PhilipsApi.NEW2_HUMIDITY_TARGET3: {
+        FanAttributes.LABEL: FanAttributes.HUMIDIFIER,
+        FanAttributes.HUMIDITY: PhilipsApi.NEW2_HUMIDITY,
+        FanAttributes.POWER: PhilipsApi.NEW2_POWER,
+        FanAttributes.ON: 1,
+        FanAttributes.OFF: 0,
+        FanAttributes.FUNCTION: PhilipsApi.NEW2_MODE_A,
+        FanAttributes.HUMIDIFYING: 4,
+        FanAttributes.IDLE: 2,
+        FanAttributes.SWITCH: False,
+        FanAttributes.MAX_HUMIDITY: 70,
+        FanAttributes.MIN_HUMIDITY: 30,
+        FanAttributes.STEP: 10,
     },
 }
 

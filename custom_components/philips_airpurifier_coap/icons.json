@@ -124,6 +124,14 @@
         "default": "mdi:water-percent"
       }
     },
+    "button": {
+      "reset_pre_filter": {
+        "default": "pap:prefilter_cleaning"
+      },
+      "reset_nanoprotect_filter": {
+        "default": "pap:filter_replacement"
+      }
+    },
     "sensor": {
       "indoor_allergen_index": {
         "default": "pap:iai"
@@ -205,6 +213,9 @@
       }
     },
     "select": {
+      "display_backlight": {
+        "default": "pap:light_dimming_button"
+      },
       "function": {
         "default": "pap:mode",
         "state": {

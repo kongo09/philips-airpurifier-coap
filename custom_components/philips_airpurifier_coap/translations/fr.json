@@ -166,6 +166,14 @@
         }
       }
     },
+    "button": {
+      "reset_pre_filter": {
+        "name": "Réinitialiser le préfiltre"
+      },
+      "reset_nanoprotect_filter": {
+        "name": "Réinitialiser le filtre NanoProtect"
+      }
+    },
     "sensor": {
       "indoor_allergen_index": {
         "name": "Indice d'allergènes intérieurs"
@@ -254,6 +262,14 @@
       }
     },
     "select": {
+      "display_backlight": {
+        "name": "Rétroéclairage de l'écran",
+        "state": {
+          "off": "Arrêt",
+          "bright": "Lumineux",
+          "auto": "Auto"
+        }
+      },
       "function": {
         "name": "Fonction",
         "state": {

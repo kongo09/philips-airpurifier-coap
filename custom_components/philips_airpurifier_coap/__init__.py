@@ -44,6 +44,7 @@ _LOGGER = logging.getLogger(__name__)
 
 PLATFORMS = [
     "binary_sensor",
+    "button",
     "climate",
     "fan",
     "humidifier",

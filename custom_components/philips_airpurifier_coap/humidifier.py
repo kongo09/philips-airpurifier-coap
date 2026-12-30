@@ -16,7 +16,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity import Entity
 
 from .config_entry_data import ConfigEntryData
-from .const import DOMAIN, HUMIDIFIER_TYPES, FanAttributes, FanFunction
+from .const import BINARY_SENSOR_TYPES, DOMAIN, HUMIDIFIER_TYPES, FanAttributes, FanFunction, FanModel, PhilipsApi
 from .philips import PhilipsGenericControlBase, model_to_class
 
 _LOGGER = logging.getLogger(__name__)
@@ -112,14 +112,38 @@ class PhilipsHumidifier(PhilipsGenericControlBase, HumidifierEntity):
             self._attr_available_modes = list(self._available_preset_modes.keys())
 
     @property
-    def action(self) -> str:
+    def action(self) -> HumidifierAction | None:
         """Return the current action."""
+        if self._model == FanModel.AC3737:
+            return self._ac3737_action()
+
         function_status = self._device_status.get(self._function_key)
 
         if function_status == self._description[FanAttributes.HUMIDIFYING]:
             return HumidifierAction.HUMIDIFYING
 
         return HumidifierAction.IDLE
+
+    def _ac3737_action(self) -> HumidifierAction | None:
+        """Infer demand because D0310D reports fan speed on the AC3737."""
+        power = self._device_status.get(self._power_key)
+        if power == self._description[FanAttributes.OFF]:
+            return HumidifierAction.OFF
+        if power != self._description[FanAttributes.ON]:
+            return None
+
+        for key in (PhilipsApi.NEW2_MODE_A, PhilipsApi.NEW2_ERROR_CODE):
+            value = self._device_status.get(key)
+            if value is None:
+                return None
+            if not BINARY_SENSOR_TYPES[key][FanAttributes.VALUE](value):
+                return HumidifierAction.IDLE
+
+        current = self.current_humidity
+        target = self.target_humidity
+        if current is None or target is None:
+            return None
+        return HumidifierAction.HUMIDIFYING if current < target else HumidifierAction.IDLE
 
     @property
     def current_humidity(self) -> int | None:

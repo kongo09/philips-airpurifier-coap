@@ -686,12 +686,13 @@ SENSOR_TYPES: dict[str, SensorDescription] = {
         ATTR_STATE_CLASS: SensorStateClass.MEASUREMENT,
     },
     PhilipsApi.NEW2_GAS: {
-        # unitless level, as shown on the device and in the Philips app
+        # A level from 1 to 4. Keep it without a unit: Philips writes "L2", but Home Assistant
+        # reads "L" as litres. See #116, #261 and #271 before changing it again.
         FanAttributes.LABEL: FanAttributes.GAS,
         ATTR_STATE_CLASS: SensorStateClass.MEASUREMENT,
     },
     PhilipsApi.TOTAL_VOLATILE_ORGANIC_COMPOUNDS: {
-        # unitless level, as shown on the device and in the Philips app
+        # a level from 1 to 4 without a unit, see the gas level above
         FanAttributes.LABEL: FanAttributes.TOTAL_VOLATILE_ORGANIC_COMPOUNDS,
         ATTR_STATE_CLASS: SensorStateClass.MEASUREMENT,
     },

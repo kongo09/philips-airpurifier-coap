@@ -817,27 +817,30 @@ BINARY_SENSOR_TYPES: dict[str, SensorDescription] = {
     },
 }
 
+# The icon limits are in percent. Filters that only report hours use FILTER_HOURS_LOW instead.
+FILTER_HOURS_LOW = 72
+
 FILTER_TYPES: dict[str, FilterDescription] = {
     PhilipsApi.FILTER_PRE: {
-        FanAttributes.ICON_MAP: {0: ICON.FILTER_REPLACEMENT, 72: "mdi:dots-grid"},
+        FanAttributes.ICON_MAP: {0: ICON.PREFILTER_CLEANING, 10: "mdi:dots-grid"},
         FanAttributes.LABEL: FanAttributes.FILTER_PRE,
         FanAttributes.TOTAL: PhilipsApi.FILTER_PRE_TOTAL,
         FanAttributes.TYPE: PhilipsApi.FILTER_PRE_TYPE,
     },
     PhilipsApi.FILTER_HEPA: {
-        FanAttributes.ICON_MAP: {0: ICON.FILTER_REPLACEMENT, 72: "mdi:dots-grid"},
+        FanAttributes.ICON_MAP: {0: ICON.FILTER_REPLACEMENT, 10: "mdi:dots-grid"},
         FanAttributes.LABEL: FanAttributes.FILTER_HEPA,
         FanAttributes.TOTAL: PhilipsApi.FILTER_HEPA_TOTAL,
         FanAttributes.TYPE: PhilipsApi.FILTER_HEPA_TYPE,
     },
     PhilipsApi.FILTER_ACTIVE_CARBON: {
-        FanAttributes.ICON_MAP: {0: ICON.FILTER_REPLACEMENT, 72: "mdi:dots-grid"},
+        FanAttributes.ICON_MAP: {0: ICON.FILTER_REPLACEMENT, 10: "mdi:dots-grid"},
         FanAttributes.LABEL: FanAttributes.FILTER_ACTIVE_CARBON,
         FanAttributes.TOTAL: PhilipsApi.FILTER_ACTIVE_CARBON_TOTAL,
         FanAttributes.TYPE: PhilipsApi.FILTER_ACTIVE_CARBON_TYPE,
     },
     PhilipsApi.FILTER_WICK: {
-        FanAttributes.ICON_MAP: {0: ICON.PREFILTER_WICK_CLEANING, 72: "mdi:dots-grid"},
+        FanAttributes.ICON_MAP: {0: ICON.FILTER_REPLACEMENT, 10: "mdi:dots-grid"},
         FanAttributes.LABEL: FanAttributes.FILTER_WICK,
         FanAttributes.TOTAL: PhilipsApi.FILTER_WICK_TOTAL,
         FanAttributes.TYPE: PhilipsApi.FILTER_WICK_TYPE,

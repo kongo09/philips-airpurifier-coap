@@ -1336,8 +1336,8 @@ class PhilipsAC3420(PhilipsNew2GenericFan):
     def preset_mode(self) -> str | None:
         """Return the selected preset mode.
 
-        NEW2_MODE_C is also the humidifier's function value, so the device changes it on its
-        own while humidifying and the full pattern never matches (preset_mode stays None).
+        NEW2_MODE_C is the actual fan speed, so the device changes it on its own and the
+        full pattern never matches (preset_mode stays None).
         The preset is read from power and NEW2_MODE_B only, which are unique per preset.
         """
         for preset_mode, status_pattern in self._available_preset_modes.items():

@@ -16,7 +16,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity import Entity
 
 from .config_entry_data import ConfigEntryData
-from .const import DOMAIN, HUMIDIFIER_TYPES, FanAttributes, FanFunction
+from .const import BINARY_SENSOR_TYPES, DOMAIN, HUMIDIFIER_TYPES, FanAttributes, FanFunction, PhilipsApi
 from .philips import PhilipsGenericControlBase, model_to_class
 
 _LOGGER = logging.getLogger(__name__)
@@ -115,9 +115,18 @@ class PhilipsHumidifier(PhilipsGenericControlBase, HumidifierEntity):
     @property
     def action(self) -> str:
         """Return the current action."""
-        function_status = self._device_status.get(self._function_key)
+        # nothing to humidify with if the water tank is empty
+        for key in (PhilipsApi.ERROR_CODE, PhilipsApi.NEW2_ERROR_CODE):
+            if key in self._device_status and not BINARY_SENSOR_TYPES[key][FanAttributes.VALUE](
+                self._device_status[key]
+            ):
+                return HumidifierAction.IDLE
 
-        if function_status == self._description[FanAttributes.HUMIDIFYING]:
+        # some models share a description but use different values
+        humidifying = self._description[FanAttributes.HUMIDIFYING]
+        if not isinstance(humidifying, tuple):
+            humidifying = (humidifying,)
+        if self._device_status.get(self._function_key) in humidifying:
             return HumidifierAction.HUMIDIFYING
 
         return HumidifierAction.IDLE

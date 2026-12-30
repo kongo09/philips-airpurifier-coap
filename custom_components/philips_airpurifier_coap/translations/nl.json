@@ -123,10 +123,10 @@
         "name": "PM2.5"
       },
       "gas_level": {
-        "name": "Gas"
+        "name": "Gasniveau"
       },
       "total_volatile_organic_compounds": {
-        "name": "Totaal vluchtige organische stoffen"
+        "name": "Niveau vluchtige organische stoffen"
       },
       "humidity": {
         "name": "Luchtvochtigheid"

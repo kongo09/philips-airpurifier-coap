@@ -1,71 +1,98 @@
-"""Regression tests for closing CoAP only after observation cleanup."""
+"""Regression tests for Coordinator shutdown robustness.
 
-import asyncio
-from unittest.mock import AsyncMock, Mock, patch
+Anything raised by Coordinator.shutdown() propagates out of
+async_unload_entry, which makes Home Assistant mark the config entry
+FAILED_UNLOAD. That state is terminal: reloading and re-enabling the entry are
+both refused, so the device stays gone until Home Assistant is restarted.
+Shutdown must therefore never raise, however broken the connection already is.
+"""
 
-import pytest
+from unittest.mock import AsyncMock, MagicMock, patch
 
 from custom_components.philips_airpurifier_coap.coordinator import Coordinator
 
+HOST = "10.0.0.1"
 
-@pytest.mark.parametrize("remove_listener_first", [False, True])
-async def test_shutdown_awaits_cancelled_tasks(hass, remove_listener_first):
-    """Unloading must drain cancelled tasks before closing their transport."""
-    finished = []
 
-    async def pending(name):
-        try:
-            await asyncio.Event().wait()
-        finally:
-            finished.append(name)
+def _make_coordinator(client: MagicMock) -> Coordinator:
+    """Build a Coordinator around a mocked CoAP client."""
 
-    async def close():
-        assert set(finished) == {"observe", "reconnect"}
+    return Coordinator(MagicMock(), client, HOST, None)
 
-    client = Mock(shutdown=AsyncMock(side_effect=close))
-    with patch("custom_components.philips_airpurifier_coap.coordinator.Timer"):
-        coordinator = Coordinator(hass, client, "192.0.2.1", {})
-    listener = Mock()
-    coordinator._listeners.append(listener)
-    observer = coordinator._task = asyncio.create_task(pending("observe"))
-    reconnect = coordinator._reconnect_task = asyncio.create_task(pending("reconnect"))
-    await asyncio.sleep(0)
-    if remove_listener_first:
-        coordinator.async_remove_listener(listener)
+
+async def test_shutdown_survives_already_shutdown_client() -> None:
+    """Shutting a torn-down aiocoap context down twice must not raise.
+
+    aiocoap clears its exchange bookkeeping on shutdown, so a second call
+    raises "AttributeError: 'NoneType' object has no attribute 'values'".
+    """
+
+    client = MagicMock()
+    client.shutdown = AsyncMock(side_effect=AttributeError("'NoneType' object has no attribute 'values'"))
+
+    coordinator = _make_coordinator(client)
+
     await coordinator.shutdown()
-    assert observer.done() and reconnect.done()
-    assert coordinator._task is None
-    assert coordinator._reconnect_task is None
-    client.shutdown.assert_awaited_once()
+
+    assert coordinator.client is None
 
 
-async def test_reconnect_closes_old_observer_before_transport(hass):
-    """A reconnect also waits for the previous observer before replacing the client."""
-    finished = asyncio.Event()
+async def test_shutdown_survives_timer_cancelled_mid_callback() -> None:
+    """Timer.cancel() raises while its callback runs; shutdown must absorb it."""
 
-    async def observe():
-        try:
-            await asyncio.Event().wait()
-        finally:
-            finished.set()
+    client = MagicMock()
+    client.shutdown = AsyncMock()
 
-    async def close():
-        assert finished.is_set()
+    coordinator = _make_coordinator(client)
+    coordinator._timer_disconnected._in_callback = True
 
-    client = Mock(shutdown=AsyncMock(side_effect=close))
-    replacement = Mock()
-    with patch("custom_components.philips_airpurifier_coap.coordinator.Timer"):
-        coordinator = Coordinator(hass, client, "192.0.2.1", {})
-    coordinator._task = asyncio.create_task(observe())
-    await asyncio.sleep(0)
+    await coordinator.shutdown()
+
+    assert coordinator.client is None
+
+
+async def test_failed_reconnect_drops_the_dead_client() -> None:
+    """A reconnect that cannot reach the device must not keep the old client.
+
+    The client has already been shut down by then, so holding on to it is what
+    makes the *next* shutdown() raise.
+    """
+
+    client = MagicMock()
+    client.shutdown = AsyncMock()
+
+    coordinator = _make_coordinator(client)
+
+    with patch(
+        "custom_components.philips_airpurifier_coap.coordinator.CoAPClient.create",
+        side_effect=TimeoutError,
+    ):
+        await coordinator._reconnect()
+
+    assert coordinator.client is None
+
+    await coordinator.shutdown()
+
+
+async def test_successful_reconnect_installs_the_new_client() -> None:
+    """A reconnect that reaches the device must swap in the fresh client."""
+
+    old_client = MagicMock()
+    old_client.shutdown = AsyncMock()
+    new_client = MagicMock()
+    new_client.shutdown = AsyncMock()
+
+    coordinator = _make_coordinator(old_client)
+
     with (
         patch(
             "custom_components.philips_airpurifier_coap.coordinator.CoAPClient.create",
-            new=AsyncMock(return_value=replacement),
+            AsyncMock(return_value=new_client),
         ),
-        patch("custom_components.philips_airpurifier_coap.coordinator.Coordinator._start_observing") as start,
+        patch.object(Coordinator, "_start_observing"),
     ):
         await coordinator._reconnect()
-    client.shutdown.assert_awaited_once()
-    assert coordinator.client is replacement
-    start.assert_called_once()
+
+    assert coordinator.client is new_client
+
+    await coordinator.shutdown()

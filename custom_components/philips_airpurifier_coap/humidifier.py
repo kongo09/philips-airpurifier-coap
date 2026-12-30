@@ -97,6 +97,7 @@ class PhilipsHumidifier(PhilipsGenericControlBase, HumidifierEntity):
 
         self._attr_min_humidity = self._description[FanAttributes.MIN_HUMIDITY]
         self._attr_max_humidity = self._description[FanAttributes.MAX_HUMIDITY]
+        self._attr_target_humidity_step = self._description[FanAttributes.STEP]
         self._attr_target_humidity = latest_status.get(self._humidity_target_key)
         self._attr_current_humidity = latest_status.get(self._description[FanAttributes.HUMIDITY])
 
@@ -228,7 +229,7 @@ class PhilipsHumidifier(PhilipsGenericControlBase, HumidifierEntity):
         target = round(humidity / step) * step
         target = max(self._attr_min_humidity, min(target, self._attr_max_humidity))
         await self.coordinator.client.set_control_value(self._humidity_target_key, target)
-        self._device_status[self._humidity_target_key] = humidity
+        self._device_status[self._humidity_target_key] = target
         self._handle_coordinator_update()
 
 

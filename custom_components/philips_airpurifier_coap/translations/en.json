@@ -14,7 +14,7 @@
         }
       },
       "confirm": {
-        "description": "Do you want to setup {model} {name}?"
+        "description": "Do you want to set up {model} {name}?"
       }
     },
     "error": {
@@ -63,6 +63,8 @@
               "high": "High",
               "ventilation": "Ventilation",
               "natural": "Natural",
+              "eco": "Eco",
+              "fur_capture_boost": "Fur capture boost",
               "speed_1": "Speed 1",
               "gentle_speed_1": "Gentle/Speed 1",
               "speed_2": "Speed 2",
@@ -89,7 +91,7 @@
           "mode": {
             "state": {
               "purification": "Purification",
-              "purification_humidification": "Purification and Humidification",
+              "purification_humidification": "Purification and humidification",
               "auto": "Auto",
               "allergen": "Allergen",
               "sleep": "Sleep",
@@ -105,7 +107,7 @@
           "action": {
             "state": {
               "off": "Off",
-              "humidifying": "humidifying",
+              "humidifying": "Humidifying",
               "idle": "Idle"
             }
           },
@@ -164,6 +166,14 @@
         }
       }
     },
+    "button": {
+      "reset_pre_filter": {
+        "name": "Reset pre-filter"
+      },
+      "reset_nanoprotect_filter": {
+        "name": "Reset NanoProtect filter"
+      }
+    },
     "sensor": {
       "indoor_allergen_index": {
         "name": "Indoor allergen index"
@@ -171,11 +181,11 @@
       "pm25": {
         "name": "PM2.5"
       },
-      "gas": {
-        "name": "Gas"
+      "gas_level": {
+        "name": "Gas level"
       },
       "total_volatile_organic_compounds": {
-        "name": "Total volatile organic compounds"
+        "name": "Volatile organic compounds level"
       },
       "humidity": {
         "name": "Humidity"
@@ -226,11 +236,26 @@
       },
       "quickdry_mode": {
         "name": "Quickdry mode"
+      },
+      "temp_color": {
+        "name": "Show temperature colour"
+      },
+      "temp_in_standby": {
+        "name": "Show temperature in standby"
       }
     },
     "light": {
       "display_backlight": {
-        "name": "Display backlight"
+        "name": "Display backlight",
+        "state_attributes": {
+          "effect": {
+            "name": "Effect",
+            "state": {
+              "auto": "Auto",
+              "off": "Off"
+            }
+          }
+        }
       },
       "light_brightness": {
         "name": "Light brightness"
@@ -261,13 +286,14 @@
           "off": "Off",
           "air_quality": "Air quality",
           "ambient_light_mode": "Ambient",
-          "humidity": "Humidity"
+          "humidity": "Humidity",
+          "fire": "Fire",
+          "fun_purification": "Fun purification"
         }
       },
       "ambient_light_mode": {
         "name": "Ambient light mode",
         "state": {
-          "off": "Off",
           "warm": "Warm",
           "dawn": "Dawn",
           "calm": "Calm",
@@ -279,7 +305,7 @@
         "state": {
           "indoor_allergen_index": "Indoor allergen index",
           "pm25": "PM2.5",
-          "gas": "Gas"
+          "gas_level": "Gas"
         }
       },
       "timer": {
@@ -288,13 +314,20 @@
           "off": "Off",
           "on": "On"
         }
+      },
+      "display_indicator": {
+        "name": "Display indicator",
+        "state": {
+          "temperature": "Temperature (always)",
+          "fan_speed": "Fan speed (manual)"
+        }
       }
     },
     "number": {
-      "oscillaton": {
+      "oscillation": {
         "name": "Oscillation"
       },
-      "target_temp": {
+      "target_temperature": {
         "name": "Target temperature"
       }
     }

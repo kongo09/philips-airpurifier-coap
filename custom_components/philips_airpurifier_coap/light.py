@@ -29,8 +29,6 @@ from .const import (
     SWITCH_OFF,
     SWITCH_ON,
     FanAttributes,
-    FanModel,
-    PhilipsApi,
 )
 from .philips import PhilipsEntity, model_to_class
 
@@ -56,14 +54,9 @@ async def async_setup_entry(
             cls_available_lights = getattr(cls, "AVAILABLE_LIGHTS", [])
             available_lights.extend(cls_available_lights)
 
-        lights = []
-        for light in LIGHT_TYPES:
-            if light not in available_lights:
-                continue
-            # AMF970 exposes its three display modes through the select platform.
-            if model == FanModel.AMF970 and light == PhilipsApi.NEW2_DISPLAY_BACKLIGHT:
-                continue
-            lights.append(PhilipsLight(hass, entry, config_entry_data, light))
+        lights = [
+            PhilipsLight(hass, entry, config_entry_data, light) for light in LIGHT_TYPES if light in available_lights
+        ]
 
         async_add_entities(lights, update_before_add=False)
 

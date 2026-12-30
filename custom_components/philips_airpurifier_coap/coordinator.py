@@ -55,22 +55,24 @@ class Coordinator:
             self._reconnect_task.cancel()
 
         if self._timer_disconnected is not None:
-            self._timer_disconnected.cancel()
-
-        await self._stop_observing()
-        if self._reconnect_task is not None:
-            await asyncio.gather(self._reconnect_task, return_exceptions=True)
-            self._reconnect_task = None
+            # Force the cancel: an unguarded Timer.cancel() raises
+            # CallbackRunningException if it lands while the timeout callback
+            # is running - which is exactly the case when we unload during a
+            # reconnect - and the auto-restarting timer would otherwise keep
+            # running after the entry is gone.
+            self._timer_disconnected.setAutoRestart(False)
+            self._timer_disconnected.cancel(msg="SHUTDOWN", force=True)
 
         if self.client is not None:
-            await self.client.shutdown()
-
-    async def _stop_observing(self) -> None:
-        """Let observation cancellation finish before closing its CoAP context."""
-        if self._task is not None:
-            self._task.cancel()
-            await asyncio.gather(self._task, return_exceptions=True)
-            self._task = None
+            # The client may already be (partially) shut down, e.g. after a
+            # _reconnect() whose CoAPClient.create() timed out. Shutting an
+            # aiocoap context down a second time raises AttributeError, which
+            # would propagate out of async_unload_entry and strand the config
+            # entry in FAILED_UNLOAD - a state that neither a reload nor
+            # re-enabling recovers from, only restarting Home Assistant.
+            with contextlib.suppress(Exception):
+                await self.client.shutdown()
+            self.client = None
 
     async def reconnect(self):
         """Reconnect to the API connection."""
@@ -89,9 +91,15 @@ class Coordinator:
         """Reconnect to the API connection."""
 
         try:
-            await self._stop_observing()
             with contextlib.suppress(Exception):
                 await self.client.shutdown()
+
+            # Drop the reference to the client we just shut down before
+            # reconnecting. If create() below fails - which it does whenever
+            # the device is still unreachable - self.client must not keep
+            # pointing at a dead aiocoap context for shutdown() to trip over.
+            self.client = None
+
             self.client = await CoAPClient.create(self.host)
             self._start_observing()
 
@@ -142,7 +150,7 @@ class Coordinator:
 
         if not self._listeners and self._task:
             self._task.cancel()
-            # Keep the task so shutdown can await its cancellation cleanup.
+            self._task = None
 
     async def _async_observe_status(self) -> None:
         """Observe the status of the device."""

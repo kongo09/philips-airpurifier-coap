@@ -174,10 +174,10 @@
         "name": "PM2.5"
       },
       "gas_level": {
-        "name": "Gaz"
+        "name": "Niveau de gaz"
       },
       "total_volatile_organic_compounds": {
-        "name": "Composés organiques volatils totaux"
+        "name": "Niveau de composés organiques volatils"
       },
       "humidity": {
         "name": "Humidité"

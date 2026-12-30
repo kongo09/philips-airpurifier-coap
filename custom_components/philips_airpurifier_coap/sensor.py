@@ -75,8 +75,11 @@ async def async_setup_entry(
         ]
         + [
             PhilipsFilterSensor(hass, entry, config_entry_data, _filter)
-            for _filter in FILTER_TYPES
-            if _filter in status and _filter not in unavailable_filters
+            for _filter, description in FILTER_TYPES.items()
+            if _filter in status
+            and _filter not in unavailable_filters
+            # the device reports the type "none" for a filter it doesn't have
+            and status.get(description[FanAttributes.TYPE]) != "none"
         ]
     )
 

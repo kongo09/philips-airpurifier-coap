@@ -50,7 +50,7 @@
               "auto_plus": "Auto+",
               "bacteria": "Bactéries",
               "allergen": "Allergènes",
-              "gentle": "Doux",
+              "gentle": "Calme",
               "night": "Nuit",
               "sleep": "Veille",
               "sleep_allergy": "Veille anti-allergie",
@@ -64,9 +64,9 @@
               "ventilation": "Ventilation",
               "natural": "Brise naturelle",
               "eco": "Eco",
-              "fur_capture_boost": "Boost poils d'animaux",
+              "fur_capture_boost": "Mode renforcé pour poils d'animaux",
               "speed_1": "Vitesse 1",
-              "gentle_speed_1": "Doux/Vitesse 1",
+              "gentle_speed_1": "Calme/Vitesse 1",
               "speed_2": "Vitesse 2",
               "speed_3": "Vitesse 3",
               "speed_4": "Vitesse 4",
@@ -185,7 +185,7 @@
         "name": "Niveau de gaz"
       },
       "total_volatile_organic_compounds": {
-        "name": "Niveau de composés organiques volatils"
+        "name": "Niveau de composés organiques volatils totaux (COVT)"
       },
       "humidity": {
         "name": "Humidité"
@@ -226,7 +226,7 @@
         "name": "Bip"
       },
       "standby_sensors": {
-        "name": "Capteurs en veille"
+        "name": "Capteurs actifs en veille"
       },
       "auto_plus": {
         "name": "Auto+"
@@ -276,7 +276,7 @@
           "purification": "Purification",
           "purification_humidification": "Purification et humidification",
           "fan": "Ventilateur",
-          "circulation": "Ventilation",
+          "circulation": "Circulation de l'air",
           "heating": "Chauffage"
         }
       },
@@ -316,7 +316,7 @@
         }
       },
       "display_indicator": {
-        "name": "Indicateur de l'écran",
+        "name": "Information affichée",
         "state": {
           "temperature": "Température (toujours)",
           "fan_speed": "Vitesse du ventilateur (manuel)"

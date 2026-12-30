@@ -95,6 +95,7 @@ Note: Some of these models seem to have a newer firmware that does not allow loc
 - AC3210
 - AC3220
 - AC3221
+- AC3360
 - AC3420
 - AC3421
 - AC3259
@@ -120,6 +121,7 @@ Note: Some of these models seem to have a newer firmware that does not allow loc
 - CX3120
 - CX5120
 - CX3550
+- CX7550
 - HU1509
 - HU1510
 - HU4209
@@ -217,7 +219,7 @@ The `fan` entity has some additional attributes not captured with sensors. Speci
 
 ### Icons
 
-The integration also provides the original Philips icons for your use in the frontend. The icons can be accessed with the prefix `pap:` and should be visible in the icon picker. Credit for this part of the code goes to @thomasloven
+The integration also provides the original Philips icons for your use in the frontend. The icons can be accessed with the prefix `pap:` and are listed in the icon picker, which also finds them by English and German search words. Credit for this part of the code goes to @thomasloven
 
 | icon                                                                                           | name                    |
 |------------------------------------------------------------------------------------------------|-------------------------|

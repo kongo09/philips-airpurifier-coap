@@ -155,11 +155,11 @@
       "pm25": {
         "name": "PM2.5"
       },
-      "gas": {
-        "name": "Газ"
+      "gas_level": {
+        "name": "Ниво на газ"
       },
       "total_volatile_organic_compounds": {
-        "name": "Общо количество летливи органични съединения"
+        "name": "Ниво на летливи органични съединения"
       },
       "humidity": {
         "name": "Влажност"
@@ -243,7 +243,6 @@
       "ambient_light_mode": {
         "name": "Амбиентна светлина",
         "state": {
-          "off": "Изключен",
           "warm": "Топъл",
           "dawn": "Зазоряване",
           "calm": "Спокоен",
@@ -255,7 +254,7 @@
         "state": {
           "indoor_allergen_index": "Индекс на вътрешни алергени",
           "pm25": "PM2.5",
-          "gas": "Газ"
+          "gas_level": "Газ"
         }
       },
       "timer": {
@@ -267,10 +266,10 @@
       }
     },
     "number": {
-      "oscillaton": {
+      "oscillation": {
         "name": "Осцилация"
       },
-      "target_temp": {
+      "target_temperature": {
         "name": "Целева температура"
       }
     }

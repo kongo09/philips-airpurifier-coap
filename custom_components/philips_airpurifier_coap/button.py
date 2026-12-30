@@ -81,8 +81,10 @@ class PhilipsFilterResetButton(PhilipsEntity, ButtonEntity):
         self._total_key = self._description[FanAttributes.TOTAL]
 
     async def async_press(self) -> None:
-        """Reset the filter counter to the filter's total lifetime."""
+        """Reset the filter counter to the filter's total lifetime.
+
+        The status is not changed here: a device can confirm the command and still ignore it.
+        If it does the reset, it reports the new value on its own.
+        """
         total = int(self._device_status[self._total_key])
         await self.coordinator.client.set_control_value(self._value_key, total)
-        self._device_status[self._value_key] = total
-        self._handle_coordinator_update()

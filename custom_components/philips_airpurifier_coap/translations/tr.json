@@ -166,6 +166,14 @@
         }
       }
     },
+    "button": {
+      "reset_pre_filter": {
+        "name": "Ön filtreyi sıfırla"
+      },
+      "reset_nanoprotect_filter": {
+        "name": "NanoProtect filtreyi sıfırla"
+      }
+    },
     "sensor": {
       "indoor_allergen_index": {
         "name": "İç ortam alerjen indeksi"

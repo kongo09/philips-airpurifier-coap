@@ -74,13 +74,12 @@ async def test_no_buttons_for_other_models(hass: HomeAssistant) -> None:
 
 
 async def test_press_resets_counter_to_total(hass: HomeAssistant) -> None:
-    """Pressing the button writes the filter total into the filter counter."""
+    """Pressing the button sends the filter total, but only the device changes the counter."""
     status = dict(AC0951_STATUS)
     buttons = await _setup_buttons(hass, "AC0951", status)
     button = next(b for b in buttons if b.translation_key == "reset_nanoprotect_filter")
-    button.async_write_ha_state = MagicMock()
 
     await button.async_press()
 
     button.coordinator.client.set_control_value.assert_awaited_once_with("D0540E", 9600)
-    assert status["D0540E"] == 9600
+    assert status["D0540E"] == 0

@@ -1320,7 +1320,6 @@ class PhilipsAC3360(PhilipsNew2GenericFan):
     AVAILABLE_SWITCHES: ClassVar = [PhilipsApi.NEW2_CHILD_LOCK, PhilipsApi.NEW2_BEEP]
     AVAILABLE_LIGHTS: ClassVar = [PhilipsApi.NEW2_LIGHT_BRIGHTNESS]
     AVAILABLE_SELECTS: ClassVar = [PhilipsApi.NEW2_LAMP_MODE3]
-    AVAILABLE_BINARY_SENSORS: ClassVar = [PhilipsApi.NEW2_ERROR_CODE]
 
 
 class PhilipsAC3420(PhilipsNew2GenericFan):

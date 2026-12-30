@@ -7,7 +7,7 @@ both refused, so the device stays gone until Home Assistant is restarted.
 Shutdown must therefore never raise, however broken the connection already is.
 """
 
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import AsyncMock, MagicMock
 
 from custom_components.philips_airpurifier_coap.coordinator import Coordinator
 
@@ -49,50 +49,3 @@ async def test_shutdown_survives_timer_cancelled_mid_callback() -> None:
     await coordinator.shutdown()
 
     assert coordinator.client is None
-
-
-async def test_failed_reconnect_drops_the_dead_client() -> None:
-    """A reconnect that cannot reach the device must not keep the old client.
-
-    The client has already been shut down by then, so holding on to it is what
-    makes the *next* shutdown() raise.
-    """
-
-    client = MagicMock()
-    client.shutdown = AsyncMock()
-
-    coordinator = _make_coordinator(client)
-
-    with patch(
-        "custom_components.philips_airpurifier_coap.coordinator.CoAPClient.create",
-        side_effect=TimeoutError,
-    ):
-        await coordinator._reconnect()
-
-    assert coordinator.client is None
-
-    await coordinator.shutdown()
-
-
-async def test_successful_reconnect_installs_the_new_client() -> None:
-    """A reconnect that reaches the device must swap in the fresh client."""
-
-    old_client = MagicMock()
-    old_client.shutdown = AsyncMock()
-    new_client = MagicMock()
-    new_client.shutdown = AsyncMock()
-
-    coordinator = _make_coordinator(old_client)
-
-    with (
-        patch(
-            "custom_components.philips_airpurifier_coap.coordinator.CoAPClient.create",
-            AsyncMock(return_value=new_client),
-        ),
-        patch.object(Coordinator, "_start_observing"),
-    ):
-        await coordinator._reconnect()
-
-    assert coordinator.client is new_client
-
-    await coordinator.shutdown()

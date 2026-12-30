@@ -8,9 +8,15 @@ from typing import Any
 import voluptuous as vol
 from aioairctrl import CoAPClient
 from homeassistant import config_entries, exceptions
-from homeassistant.config_entries import ConfigEntry, ConfigEntryState, ConfigFlowResult
+from homeassistant.config_entries import (
+    SOURCE_IGNORE,
+    ConfigEntry,
+    ConfigEntryState,
+    ConfigFlowResult,
+)
 from homeassistant.const import CONF_HOST, CONF_NAME
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.data_entry_flow import AbortFlow
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.service_info.dhcp import DhcpServiceInfo
@@ -103,6 +109,9 @@ class PhilipsAirPurifierConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     entry.title,
                     discovery_info.ip,
                 )
+            elif entry.state is ConfigEntryState.SETUP_RETRY:
+                # The device is online again, so don't wait for the next retry.
+                self.hass.config_entries.async_schedule_reload(entry.entry_id)
             return self.async_abort(reason="already_configured")
 
         self._host = discovery_info.ip
@@ -185,8 +194,7 @@ class PhilipsAirPurifierConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         _LOGGER.debug("async_step_user: unique_id=%s", unique_id)
 
         # set the unique id for the entry, abort if it already exists
-        await self.async_set_unique_id(unique_id)
-        self._abort_if_unique_id_configured(updates={CONF_HOST: self._host})
+        await self._async_abort_if_configured(unique_id, self._host)
 
         # store the data for the next step to get confirmation
         self.context.update(
@@ -204,31 +212,35 @@ class PhilipsAirPurifierConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     @callback
     def _async_known_entry(self, discovery_info: DhcpServiceInfo) -> ConfigEntry | None:
         """Find the configured entry for a discovered device, by MAC first, then by host."""
-        entries = self._async_current_entries(include_ignore=False)
+        mac = normalize_connection_mac(discovery_info.macaddress)
         device_registry = dr.async_get(self.hass)
+        mac_matches = []
+        host_matches = []
 
-        if mac := normalize_connection_mac(discovery_info.macaddress):
-            device = device_registry.async_get_device(connections={(dr.CONNECTION_NETWORK_MAC, mac)})
-            if device is not None:
-                for entry in entries:
-                    if entry.entry_id in device.config_entries:
-                        return entry
-
-        # Entries whose MAC could not be detected at setup can only be matched by host.
-        # Entries that do have a MAC did not match above, so a device at their (stale)
-        # host is a different one and must go through discovery.
-        for entry in entries:
-            if entry_host(entry) != discovery_info.ip:
-                continue
-            has_mac = any(
-                conn_type == dr.CONNECTION_NETWORK_MAC
+        for entry in self._async_current_entries(include_ignore=False):
+            entry_macs = {
+                value
                 for device in dr.async_entries_for_config_entry(device_registry, entry.entry_id)
-                for conn_type, _ in device.connections
-            )
-            if not has_mac:
-                return entry
+                for conn_type, value in device.connections
+                if conn_type == dr.CONNECTION_NETWORK_MAC
+            }
+            if mac in entry_macs:
+                mac_matches.append(entry)
+            elif not entry_macs and entry_host(entry) == discovery_info.ip:
+                # The MAC of this entry could not be detected, only its host is known.
+                host_matches.append(entry)
 
-        return None
+        # Two purifiers that swapped their addresses can end up with the same MAC. Then
+        # only the device itself can tell which one it is, so it has to be probed.
+        matches = mac_matches or host_matches
+        return matches[0] if len(matches) == 1 else None
+
+    async def _async_abort_if_configured(self, unique_id: str, host: str) -> None:
+        """Abort if the device is already configured, and point its entry at the host."""
+        entry = await self.async_set_unique_id(unique_id)
+        if entry is not None and entry.source != SOURCE_IGNORE and async_set_entry_host(self.hass, entry, host):
+            raise AbortFlow("already_configured")
+        self._abort_if_unique_id_configured()
 
     async def async_step_confirm(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Confirm the dhcp discovered data."""
@@ -352,8 +364,7 @@ class PhilipsAirPurifierConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 config_entry_name = f"{self._model} {self._name}"
 
                 # set the unique id for the entry, abort if it already exists
-                await self.async_set_unique_id(config_entry_unique_id)
-                self._abort_if_unique_id_configured(updates={CONF_HOST: self._host})
+                await self._async_abort_if_configured(config_entry_unique_id, self._host)
 
                 # compile a name and return the config entry
                 return self.async_create_entry(title=config_entry_name, data=config_entry_data)

@@ -96,9 +96,18 @@ async def test_known_mac_on_new_ip_updates_host_without_probing(hass: HomeAssist
     reload.assert_called_once_with(entry.entry_id)
 
 
-async def test_known_mac_on_same_ip_aborts_without_probing(hass: HomeAssistant) -> None:
-    """Rediscovery at the current host must not probe: the probe steals the status observer."""
-    entry = _add_entry(hass, host=NEW_HOST)
+@pytest.mark.parametrize(
+    ("state", "reloads"),
+    [(ConfigEntryState.LOADED, 0), (ConfigEntryState.SETUP_RETRY, 1)],
+)
+async def test_known_mac_on_same_ip_aborts_without_probing(
+    hass: HomeAssistant, state: ConfigEntryState, reloads: int
+) -> None:
+    """Rediscovery at the current host must not probe: the probe steals the status observer.
+
+    An entry that waits for its next retry is set up right away, as its device is online.
+    """
+    entry = _add_entry(hass, host=NEW_HOST, state=state)
 
     with (
         patch(CLIENT_CREATE, new=AsyncMock()) as create,
@@ -110,7 +119,7 @@ async def test_known_mac_on_same_ip_aborts_without_probing(hass: HomeAssistant) 
     assert result["reason"] == "already_configured"
     assert entry.data[CONF_HOST] == NEW_HOST
     create.assert_not_called()
-    reload.assert_not_called()
+    assert reload.call_count == reloads
 
 
 async def test_host_override_in_options_is_updated(hass: HomeAssistant) -> None:
@@ -165,6 +174,53 @@ async def test_other_device_on_stale_host_is_probed(hass: HomeAssistant) -> None
 
     create.assert_called_once_with(OLD_HOST)
     assert entry.data[CONF_HOST] == OLD_HOST
+
+
+async def test_mac_of_two_entries_is_probed(hass: HomeAssistant) -> None:
+    """If two purifiers swapped addresses, both can have the same MAC: ask the device."""
+    first = _add_entry(hass)
+    second = MockConfigEntry(
+        domain=DOMAIN,
+        unique_id="second",
+        data={**first.data, CONF_HOST: NEW_HOST, CONF_DEVICE_ID: "second"},
+        state=ConfigEntryState.SETUP_RETRY,
+    )
+    second.add_to_hass(hass)
+    dr.async_get(hass).async_get_or_create(
+        config_entry_id=second.entry_id,
+        identifiers={(DOMAIN, "second")},
+        connections={(dr.CONNECTION_NETWORK_MAC, MAC)},
+    )
+
+    with patch(CLIENT_CREATE, new=AsyncMock(side_effect=TimeoutError)) as create:
+        await _discover(hass, _dhcp("192.168.2.200"))
+
+    create.assert_called_once_with("192.168.2.200")
+    assert first.data[CONF_HOST] == OLD_HOST
+    assert second.data[CONF_HOST] == NEW_HOST
+
+
+@pytest.mark.parametrize("options", [{}, {CONF_HOST: OLD_HOST}])
+@pytest.mark.parametrize("source", [config_entries.SOURCE_USER, config_entries.SOURCE_DHCP])
+async def test_configured_device_found_by_id_updates_host(hass: HomeAssistant, source: str, options: dict) -> None:
+    """Adding a configured device again with a new IP must change the host that is used."""
+    entry = _add_entry(hass, options=options, with_device=False)
+    client = AsyncMock()
+    client.get_status.return_value = (
+        {"DeviceId": DEVICE_ID, "modelid": "HU1509/00", "name": "Living Room", "WifiVersion": "x@1"},
+        0,
+    )
+    data = {CONF_HOST: NEW_HOST} if source == config_entries.SOURCE_USER else _dhcp(NEW_HOST)
+
+    with (
+        patch(CLIENT_CREATE, new=AsyncMock(return_value=client)),
+        patch(SCHEDULE_RELOAD) as reload,
+    ):
+        result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": source}, data=data)
+
+    assert result["reason"] == "already_configured"
+    assert {**entry.data, **entry.options}[CONF_HOST] == NEW_HOST
+    reload.assert_called_once_with(entry.entry_id)
 
 
 @pytest.mark.parametrize("state", [ConfigEntryState.SETUP_RETRY, ConfigEntryState.LOADED])

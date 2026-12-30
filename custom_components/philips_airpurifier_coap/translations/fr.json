@@ -295,8 +295,7 @@
       "timer": {
         "name": "Minuterie",
         "state": {
-          "off": "Arrêt",
-          "on": "Marche"
+          "off": "Arrêt"
         }
       },
       "display_indicator": {

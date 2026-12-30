@@ -45,13 +45,18 @@ def test_entity_names(platform: str) -> None:
 
 
 def test_select_options() -> None:
-    """Every option has a text, except for the timer: its options, like "Off" and "1h", are shown as they are."""
+    """Every option has a text; the timer only translates "off", its other options like "1h" are shown as they are."""
     used: dict[str, set[str]] = {}
     for select in const.SELECT_TYPES.values():
         used.setdefault(str(select[FanAttributes.LABEL]), set()).update(map(str, select[OPTIONS].values()))
-    used.pop(FanAttributes.TIMER)
+    timer = used.pop(FanAttributes.TIMER)
 
     assert {name: set(STRINGS["entity"]["select"][name]["state"]) for name in used} == used
+
+    timer_texts = STRINGS["entity"]["select"][FanAttributes.TIMER]["state"]
+    assert set(timer_texts) == {"off"}
+    assert timer_texts["off"] == "Off"
+    assert set(timer_texts) <= timer
 
 
 def test_fan_modes() -> None:

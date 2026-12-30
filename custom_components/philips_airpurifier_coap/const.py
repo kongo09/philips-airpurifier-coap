@@ -608,7 +608,7 @@ class PhilipsApi:
         0: HeatingAction.FAN,
     }
     TIMER_MAP: ClassVar = {
-        0: "Off",
+        0: "off",
         1: "30min",
         2: "1h",
         3: "2h",
@@ -624,7 +624,7 @@ class PhilipsApi:
         13: "12h",
     }
     TIMER2_MAP: ClassVar = {
-        0: "Off",
+        0: "off",
         2: "1h",
         3: "2h",
         4: "3h",

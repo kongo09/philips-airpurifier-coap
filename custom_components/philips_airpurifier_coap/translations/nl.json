@@ -227,8 +227,7 @@
       "timer": {
         "name": "Timer",
         "state": {
-          "off": "Uit",
-          "on": "Aan"
+          "off": "Uit"
         }
       }
     },

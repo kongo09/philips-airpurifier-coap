@@ -295,8 +295,7 @@
       "timer": {
         "name": "Timer",
         "state": {
-          "off": "Aus",
-          "on": "An"
+          "off": "Aus"
         }
       },
       "display_indicator": {

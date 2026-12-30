@@ -14,7 +14,7 @@
         }
       },
       "confirm": {
-        "description": "Do you want to setup {model} {name}?"
+        "description": "Do you want to set up {model} {name}?"
       }
     },
     "error": {
@@ -91,7 +91,7 @@
           "mode": {
             "state": {
               "purification": "Purification",
-              "purification_humidification": "Purification and Humidification",
+              "purification_humidification": "Purification and humidification",
               "auto": "Auto",
               "allergen": "Allergen",
               "sleep": "Sleep",
@@ -107,7 +107,7 @@
           "action": {
             "state": {
               "off": "Off",
-              "humidifying": "humidifying",
+              "humidifying": "Humidifying",
               "idle": "Idle"
             }
           },
@@ -173,7 +173,7 @@
       "pm25": {
         "name": "PM2.5"
       },
-      "gas": {
+      "gas_level": {
         "name": "Gas"
       },
       "total_volatile_organic_compounds": {
@@ -228,11 +228,26 @@
       },
       "quickdry_mode": {
         "name": "Quickdry mode"
+      },
+      "temp_color": {
+        "name": "Show temperature colour"
+      },
+      "temp_in_standby": {
+        "name": "Show temperature in standby"
       }
     },
     "light": {
       "display_backlight": {
-        "name": "Display backlight"
+        "name": "Display backlight",
+        "state_attributes": {
+          "effect": {
+            "name": "Effect",
+            "state": {
+              "auto": "Auto",
+              "off": "Off"
+            }
+          }
+        }
       },
       "light_brightness": {
         "name": "Light brightness"
@@ -263,7 +278,6 @@
       "ambient_light_mode": {
         "name": "Ambient light mode",
         "state": {
-          "off": "Off",
           "warm": "Warm",
           "dawn": "Dawn",
           "calm": "Calm",
@@ -275,7 +289,7 @@
         "state": {
           "indoor_allergen_index": "Indoor allergen index",
           "pm25": "PM2.5",
-          "gas": "Gas"
+          "gas_level": "Gas"
         }
       },
       "timer": {
@@ -284,13 +298,20 @@
           "off": "Off",
           "on": "On"
         }
+      },
+      "display_indicator": {
+        "name": "Display indicator",
+        "state": {
+          "temperature": "Temperature (always)",
+          "fan_speed": "Fan speed (manual)"
+        }
       }
     },
     "number": {
-      "oscillaton": {
+      "oscillation": {
         "name": "Oscillation"
       },
-      "target_temp": {
+      "target_temperature": {
         "name": "Target temperature"
       }
     }

@@ -879,7 +879,7 @@ FILTER_TYPES: dict[str, FilterDescription] = {
         FanAttributes.TYPE: "",
     },
     PhilipsApi.NEW2_FILTER_WICK: {
-        FanAttributes.ICON_MAP: {0: ICON.PREFILTER_WICK_CLEANING, 72: "mdi:dots-grid"},
+        FanAttributes.ICON_MAP: {0: ICON.FILTER_REPLACEMENT, 10: "mdi:dots-grid"},
         FanAttributes.LABEL: FanAttributes.FILTER_WICK,
         FanAttributes.TOTAL: PhilipsApi.NEW2_FILTER_WICK_TOTAL,
         FanAttributes.TYPE: "",

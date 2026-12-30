@@ -1,0 +1,327 @@
+{
+  "title": "Philips AirPurifier",
+  "config": {
+    "abort": {
+      "already_configured": "Appareil déjà configuré",
+      "model_unsupported": "Modèle non pris en charge",
+      "timeout": "Délai dépassé, impossible de se connecter à l'appareil"
+    },
+    "step": {
+      "user": {
+        "title": "Nouveau Philips AirPurifier",
+        "data": {
+          "host": "Nom d'hôte ou adresse IP de l'appareil"
+        }
+      },
+      "confirm": {
+        "description": "Voulez-vous configurer {model} {name} ?"
+      }
+    },
+    "error": {
+      "host": "L'adresse de l'appareil est obligatoire",
+      "connect": "Impossible de se connecter à l'appareil"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Reconfigurer Philips AirPurifier",
+        "data": {
+          "host": "Nom d'hôte ou adresse IP de l'appareil"
+        }
+      }
+    },
+    "error": {
+      "host": "L'adresse de l'appareil est obligatoire",
+      "connect": "Impossible de se connecter à l'appareil",
+      "timeout": "Délai dépassé, impossible de se connecter à l'appareil",
+      "different_device": "L'appareil à cette adresse n'est pas l'appareil configuré"
+    }
+  },
+  "entity": {
+    "fan": {
+      "pap": {
+        "state_attributes": {
+          "preset_mode": {
+            "name": "Mode préréglé",
+            "state": {
+              "auto": "Auto",
+              "auto_general": "Auto/Général",
+              "auto_plus": "Auto+",
+              "bacteria": "Bactéries",
+              "allergen": "Allergènes",
+              "gentle": "Doux",
+              "night": "Nuit",
+              "sleep": "Veille",
+              "sleep_allergy": "Veille anti-allergie",
+              "allergy_sleep": "Veille anti-allergie",
+              "turbo": "Turbo",
+              "medium": "Moyen",
+              "gas": "Gaz",
+              "pollution": "Pollution",
+              "low": "Réduit",
+              "high": "Élevé",
+              "ventilation": "Ventilation",
+              "natural": "Brise naturelle",
+              "eco": "Eco",
+              "fur_capture_boost": "Boost poils d'animaux",
+              "speed_1": "Vitesse 1",
+              "gentle_speed_1": "Doux/Vitesse 1",
+              "speed_2": "Vitesse 2",
+              "speed_3": "Vitesse 3",
+              "speed_4": "Vitesse 4",
+              "speed_5": "Vitesse 5",
+              "speed_6": "Vitesse 6",
+              "speed_7": "Vitesse 7",
+              "speed_8": "Vitesse 8",
+              "speed_9": "Vitesse 9",
+              "speed_10": "Vitesse 10"
+            }
+          }
+        }
+      }
+    },
+    "humidifier": {
+      "pap": {
+        "state": {
+          "on": "Allumé",
+          "off": "Éteint"
+        },
+        "state_attributes": {
+          "mode": {
+            "state": {
+              "purification": "Purification",
+              "purification_humidification": "Purification et humidification",
+              "auto": "Auto",
+              "allergen": "Allergènes",
+              "sleep": "Veille",
+              "night": "Nuit",
+              "turbo": "Turbo",
+              "high": "Élevé",
+              "medium": "Moyen",
+              "speed_1": "Vitesse 1",
+              "speed_2": "Vitesse 2",
+              "speed_3": "Vitesse 3"
+            }
+          },
+          "action": {
+            "state": {
+              "off": "Désactivé",
+              "humidifying": "Humidification",
+              "idle": "Inactif"
+            }
+          },
+          "current_humidity": {
+            "name": "Humidité actuelle"
+          }
+        }
+      }
+    },
+    "climate": {
+      "pap": {
+        "name": "Chauffage",
+        "state": {
+          "off": "Éteint",
+          "auto": "Auto",
+          "fan_only": "Ventilation",
+          "heat": "Chauffage"
+        },
+        "state_attributes": {
+          "preset_mode": {
+            "name": "Préréglage",
+            "state": {
+              "auto": "Auto",
+              "high": "Élevé",
+              "medium": "Moyen",
+              "low": "Réduit",
+              "ventilation": "Ventilation"
+            }
+          },
+          "swing_mode": {
+            "name": "Mode d'oscillation",
+            "state": {
+              "on": "Activé",
+              "off": "Désactivé"
+            }
+          },
+          "current_temperature": {
+            "name": "Température actuelle"
+          }
+        }
+      }
+    },
+    "binary_sensor": {
+      "water_tank": {
+        "name": "Réservoir d'eau",
+        "state": {
+          "on": "Non vide",
+          "off": "Vide"
+        }
+      },
+      "humidification": {
+        "name": "Humidification",
+        "state": {
+          "on": "Activée",
+          "off": "Désactivée"
+        }
+      }
+    },
+    "button": {
+      "reset_pre_filter": {
+        "name": "Réinitialiser le préfiltre"
+      },
+      "reset_nanoprotect_filter": {
+        "name": "Réinitialiser le filtre NanoProtect"
+      }
+    },
+    "sensor": {
+      "indoor_allergen_index": {
+        "name": "Indice d'allergènes intérieurs"
+      },
+      "pm25": {
+        "name": "PM2.5"
+      },
+      "gas_level": {
+        "name": "Niveau de gaz"
+      },
+      "total_volatile_organic_compounds": {
+        "name": "Niveau de composés organiques volatils"
+      },
+      "humidity": {
+        "name": "Humidité"
+      },
+      "time_remaining": {
+        "name": "Temps restant"
+      },
+      "temperature": {
+        "name": "Température"
+      },
+      "water_level": {
+        "name": "Niveau d'eau"
+      },
+      "rssi": {
+        "name": "RSSI"
+      },
+      "pre_filter": {
+        "name": "Préfiltre"
+      },
+      "hepa_filter": {
+        "name": "Filtre HEPA"
+      },
+      "active_carbon_filter": {
+        "name": "Filtre à charbon actif"
+      },
+      "wick": {
+        "name": "Mèche d'humidification"
+      },
+      "nanoprotect_filter": {
+        "name": "Filtre NanoProtect"
+      }
+    },
+    "switch": {
+      "child_lock": {
+        "name": "Verrouillage enfant"
+      },
+      "beep": {
+        "name": "Bip"
+      },
+      "standby_sensors": {
+        "name": "Capteurs en veille"
+      },
+      "auto_plus": {
+        "name": "Auto+"
+      },
+      "auto_quickdry_mode": {
+        "name": "Mode QuickDry automatique"
+      },
+      "quickdry_mode": {
+        "name": "Mode QuickDry manuel"
+      },
+      "temp_color": {
+        "name": "Afficher la température en couleur"
+      },
+      "temp_in_standby": {
+        "name": "Afficher la température en veille"
+      }
+    },
+    "light": {
+      "display_backlight": {
+        "name": "Rétroéclairage de l'écran",
+        "state_attributes": {
+          "effect": {
+            "name": "Effet",
+            "state": {
+              "auto": "Auto",
+              "off": "Arrêt"
+            }
+          }
+        }
+      },
+      "light_brightness": {
+        "name": "Luminosité de l'éclairage"
+      }
+    },
+    "select": {
+      "function": {
+        "name": "Fonction",
+        "state": {
+          "purification": "Purification",
+          "purification_humidification": "Purification et humidification",
+          "fan": "Ventilateur",
+          "circulation": "Ventilation",
+          "heating": "Chauffage"
+        }
+      },
+      "lamp_mode": {
+        "name": "Mode d'éclairage",
+        "state": {
+          "off": "Arrêt",
+          "air_quality": "Qualité de l'air",
+          "ambient_light_mode": "Éclairage d'ambiance",
+          "humidity": "Humidité",
+          "fire": "Feu",
+          "fun_purification": "Fun"
+        }
+      },
+      "ambient_light_mode": {
+        "name": "Mode éclairage d'ambiance",
+        "state": {
+          "warm": "Chaud",
+          "dawn": "Aube",
+          "calm": "Calme",
+          "breath": "Respiration"
+        }
+      },
+      "preferred_index": {
+        "name": "Indice préféré",
+        "state": {
+          "indoor_allergen_index": "Indice d'allergènes intérieurs",
+          "pm25": "PM2.5",
+          "gas_level": "Gaz"
+        }
+      },
+      "timer": {
+        "name": "Minuterie",
+        "state": {
+          "off": "Arrêt",
+          "on": "Marche"
+        }
+      },
+      "display_indicator": {
+        "name": "Indicateur de l'écran",
+        "state": {
+          "temperature": "Température (toujours)",
+          "fan_speed": "Vitesse du ventilateur (manuel)"
+        }
+      }
+    },
+    "number": {
+      "oscillation": {
+        "name": "Oscillation"
+      },
+      "target_temperature": {
+        "name": "Température cible"
+      }
+    }
+  }
+}

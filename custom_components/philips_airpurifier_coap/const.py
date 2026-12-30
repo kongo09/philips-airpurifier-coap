@@ -580,14 +580,14 @@ class PhilipsApi:
     HEATING_ACTION_MAP: ClassVar = {
         65: HVACAction.HEATING,
         67: HVACAction.HEATING,
-        68: HVACAction.HEATING,
+        66: HVACAction.HEATING,
         -16: HVACAction.IDLE,
         0: HVACAction.FAN,
     }
     HEATING_ACTION_MAP2: ClassVar = {
         65: HeatingAction.STRONG,
         67: HeatingAction.MEDIUM,
-        68: HeatingAction.LOW,
+        66: HeatingAction.LOW,
         -16: HeatingAction.IDLE,
         0: HeatingAction.FAN,
     }

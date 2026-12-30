@@ -174,10 +174,10 @@
         "name": "PM2.5"
       },
       "gas_level": {
-        "name": "Gaskonzentration"
+        "name": "Gasstufe"
       },
       "total_volatile_organic_compounds": {
-        "name": "Flüchtige organische Verbindungen insgesamt"
+        "name": "Stufe flüchtiger organischer Verbindungen"
       },
       "humidity": {
         "name": "Luftfeuchtigkeit"

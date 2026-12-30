@@ -1162,6 +1162,11 @@ HUMIDIFIER_TYPES: dict[str, HumidifierDescription] = {
         FanAttributes.POWER: PhilipsApi.NEW2_POWER,
         FanAttributes.ON: 1,
         FanAttributes.OFF: 0,
+        # D0310A in the statuses that owners reported:
+        # - AC3737: 4 with the water container, even if it is empty, 2 without it (#118)
+        # - AC3420, AC3421: 16 (#157, #201, #231, #315)
+        # - AC3421: 2 together with the error for an empty tank (#157, #231)
+        # 4 and 16 share this entry, because its key is part of the unique ID of the entity.
         FanAttributes.FUNCTION: PhilipsApi.NEW2_MODE_A,
         FanAttributes.HUMIDIFYING: (4, 16),
         FanAttributes.IDLE: 2,

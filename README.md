@@ -77,73 +77,36 @@ Note: `configuration.yaml` is no longer supported and your configuration is not 
 
 Note: Some of these models seem to have a newer firmware that does not allow local connections anymore. If you buy the device with the intention to manage it via Home Assistant, make sure you can return it, if the integration doesn't work for you.
 
-- AC0850/11 AWS_Philips_AIR
-- AC0850/11 AWS_Philips_AIR_Combo
-- AC0850/20 AWS_Philips_AIR
-- AC0850/20 AWS_Philips_AIR_Combo
-- AC0850/31 AWS_Philips_AIR
-- AC0850/31 AWS_Philips_AIR_Combo
-- AC0850/41 AWS_Philips_AIR
-- AC0850/41 AWS_Philips_AIR_Combo
-- AC0850/70 AWS_Philips_AIR
-- AC0850/70 AWS_Philips_AIR_Combo
-- AC0850/81
-- AC0850/85
-- AC0950
-- AC0951
-- AC1214
-- AC1715
-- AC2210
-- AC2220
-- AC2221
-- AC2729
-- AC2889
-- AC2936
-- AC2939
-- AC2958
-- AC2959
-- AC3021
-- AC3033
-- AC3036
-- AC3039
-- AC3055
-- AC3059
-- AC3210
-- AC3220
-- AC3221
-- AC3360
-- AC3420
-- AC3421
-- AC3259
-- AC3737
-- AC3829
-- AC3836
-- AC3854/50
-- AC3854/51
-- AC3858/50
-- AC3858/51
-- AC3858/83
-- AC3858/86
-- AC4220
-- AC4221
-- AC4231
-- AC4236
-- AC4550
-- AC4558
-- AC5660
-- AC5659
-- AMF765
-- AMF870
-- AMF970 (tested with AMF970/10)
-- CX3120
-- CX5120
-- CX3550
-- CX7550
-- HU1509
-- HU1510
-- HU4209
-- HU4210
-- HU5710
+| Type | Philips series | Models |
+|---|---|---|
+| Air purifier | 800i Series | AC0850/11, /20, /31, /41, /70, /81, /85 |
+| | PureProtect Mini 900 Series | AC0950, AC0951 |
+| | 1000i Series | AC1214, AC1715 |
+| | 2000i Series | AC2889, AC2936, AC2939, AC2958, AC2959 |
+| | PureProtect Quiet 2200 Series | AC2210, AC2220, AC2221 |
+| | 3000i Series | AC3021, AC3033, AC3036, AC3039, AC3055, AC3059, AC3259 |
+| | PureProtect Pet 3000 Series | AC3360 |
+| | PureProtect 3200 Series | AC3210, AC3220, AC3221 |
+| | 4000i Series | AC3836, AC3854/50, /51, AC3858/50, /51, /83, /86, AC4231, AC4236 |
+| | PureProtect Pro 4200 Series | AC4220, AC4221 |
+| | 4500i Series | AC4550, AC4558 |
+| | 5000i Series | AC5659, AC5660 |
+| Air purifier and humidifier | 2000i Series | AC2729 |
+| | 3000 Series | AC3737 |
+| | 3000i Series | AC3829 |
+| | PureProtect Water 3400 Series | AC3420, AC3421 |
+| Air purifier and fan | Air Performer 7000 Series | AMF765 |
+| Air purifier, fan and heater | Air Performer 8000 Series | AMF870 |
+| Air purifier, fan, heater and humidifier | Air Performer 9000 Series | AMF970 (tested with AMF970/10) |
+| Humidifier | 1000 Series | HU1509, HU1510 |
+| | 4000 Series | HU4209, HU4210 |
+| | 5000 Series | HU5710 |
+| Fan | 3000 Series | CX3550 |
+| | 7000 Series | CX7550 |
+| Heater | 3000 Series | CX3120 |
+| | 5000 Series | CX5120 |
+
+Philips may use a different series name in your country, so look for the model number. If a model is listed without a number after the slash, all its variants are accepted, for example AC3829/10 and AC3829/50. The AC0850/11 to AC0850/70 work with both kinds of WiFi firmware, `AWS_Philips_AIR` and `AWS_Philips_AIR_Combo`.
 
 ### Models that don't work
 

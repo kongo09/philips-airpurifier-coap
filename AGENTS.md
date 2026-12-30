@@ -108,6 +108,10 @@ Search words for the icon picker are optional and go into `icons/keywords.json`.
   `registered_devices` trigger
 - **Reconnection:** Coordinator uses Timer; if 3 status updates missed,
   triggers full reconnect cycle
+- **No model names in shared code:** Only `FanModel` and the device classes in
+  `philips.py` are named after models. Values in `PhilipsApi`, maps and entity
+  classes are named after what they do. If the same key needs another variant, add
+  a number: `NEW2_TIMER = "D03110#1"`, `NEW2_TIMER2 = "D03110#2"`
 - **Model detection:** Config flow tries exact model match, then model + firmware
   suffix, then model family (first 6 chars)
 

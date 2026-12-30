@@ -262,6 +262,14 @@
       }
     },
     "select": {
+      "display_backlight": {
+        "name": "Display backlight",
+        "state": {
+          "off": "Off",
+          "bright": "Bright",
+          "auto": "Auto"
+        }
+      },
       "function": {
         "name": "Function",
         "state": {

@@ -262,6 +262,14 @@
       }
     },
     "select": {
+      "display_backlight": {
+        "name": "Rétroéclairage de l'écran",
+        "state": {
+          "off": "Arrêt",
+          "bright": "Lumineux",
+          "auto": "Auto"
+        }
+      },
       "function": {
         "name": "Fonction",
         "state": {

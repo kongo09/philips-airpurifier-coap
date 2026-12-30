@@ -169,8 +169,8 @@ class Coordinator:
         self._listeners.remove(update_callback)
 
         if not self._listeners and self._task:
+            # Keep the task, so that shutdown() can wait until it has ended.
             self._task.cancel()
-            self._task = None
 
     async def _async_observe_status(self) -> None:
         """Observe the status of the device."""
@@ -198,7 +198,7 @@ class Coordinator:
         task, self._task = self._task, None
         if task is not None:
             task.cancel()
-            await asyncio.wait([task])
+            await asyncio.gather(task, return_exceptions=True)
 
     def _start_observing(self) -> None:
         """Schedule state observation."""

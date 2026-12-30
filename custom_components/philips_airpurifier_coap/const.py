@@ -15,7 +15,6 @@ from homeassistant.components.sensor import (
 from homeassistant.const import (
     ATTR_DEVICE_CLASS,
     ATTR_TEMPERATURE,
-    CONCENTRATION_MICROGRAMS_PER_CUBIC_METER,
     CONF_ENTITY_CATEGORY,
     PERCENTAGE,
     SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
@@ -23,6 +22,16 @@ from homeassistant.const import (
     UnitOfTemperature,
     UnitOfTime,
 )
+
+try:
+    # HA Core 2027.8 removes CONCENTRATION_MICROGRAMS_PER_CUBIC_METER
+    from homeassistant.const import UnitOfDensity
+
+    MICROGRAMS_PER_CUBIC_METER = UnitOfDensity.MICROGRAMS_PER_CUBIC_METER
+except ImportError:  # older Home Assistant without UnitOfDensity
+    from homeassistant.const import (
+        CONCENTRATION_MICROGRAMS_PER_CUBIC_METER as MICROGRAMS_PER_CUBIC_METER,
+    )
 
 from .model import (
     FilterDescription,
@@ -145,6 +154,7 @@ class FanModel(StrEnum):
     AC3220 = "AC3220"
     AC3221 = "AC3221"
     AC3259 = "AC3259"
+    AC3360 = "AC3360"
     AC3420 = "AC3420"
     AC3421 = "AC3421"
     AC3737 = "AC3737"
@@ -169,6 +179,7 @@ class FanModel(StrEnum):
     CX3120 = "CX3120"
     CX3550 = "CX3550"
     CX5120 = "CX5120"
+    CX7550 = "CX7550"
     HU1509 = "HU1509"
     HU1510 = "HU1510"
     HU4209 = "HU4209"
@@ -190,6 +201,8 @@ class PresetMode:
     SPEED_8 = "speed_8"
     SPEED_9 = "speed_9"
     SPEED_10 = "speed_10"
+    SPEED_11 = "speed_11"
+    SPEED_12 = "speed_12"
     ALLERGEN = "allergen"
     AUTO = "auto"
     AUTO_GENERAL = "auto_general"
@@ -208,6 +221,8 @@ class PresetMode:
     HIGH = "high"
     VENTILATION = "ventilation"
     NATURAL = "natural"
+    ECO = "eco"
+    FUR_CAPTURE_BOOST = "fur_capture_boost"
 
     ICON_MAP: ClassVar = {
         SPEED_1: "pap:speed_1",
@@ -221,6 +236,8 @@ class PresetMode:
         SPEED_8: "pap:fan_speed_button",
         SPEED_9: "pap:fan_speed_button",
         SPEED_10: "pap:fan_speed_button",
+        SPEED_11: "pap:fan_speed_button",
+        SPEED_12: "pap:fan_speed_button",
         ALLERGEN: "pap:allergen_mode",
         AUTO: "pap:auto_mode_button",
         AUTO_GENERAL: "pap:auto_mode_button",
@@ -239,6 +256,8 @@ class PresetMode:
         HIGH: "pap:speed_3",
         VENTILATION: "pap:circulate",
         NATURAL: "pap:fan_speed_button",
+        ECO: "pap:speed_1",
+        FUR_CAPTURE_BOOST: "pap:speed_3",
     }
 
 
@@ -271,6 +290,9 @@ class FanAttributes(StrEnum):
     AIR_QUALITY = "air_quality"
     CHILD_LOCK = "child_lock"
     BEEP = "beep"
+    TEMP_COLOR = "temp_color"
+    TEMP_IN_STANDBY = "temp_in_standby"
+    DISPLAY_INDICATOR = "display_indicator"
     DEVICE_ID = "device_id"
     DEVICE_VERSION = "device_version"
     DISPLAY_BACKLIGHT = "display_backlight"
@@ -301,6 +323,8 @@ class FanAttributes(StrEnum):
     LABEL = "label"
     LAMP_MODE = "lamp_mode"
     AMBIENT_LIGHT_MODE = "ambient_light_mode"
+    FIRE = "fire"
+    FUN_PURIFICATION = "fun_purification"
     LEVEL = "level"
     UNIT = "unit"
     VALUE = "value"
@@ -437,6 +461,15 @@ class PhilipsApi:
         SWITCH_ON: 17222,
         SWITCH_OFF: 0,
     }
+    # CX7550 Smart Tower Fan 7000: D0320F oscillation angle, 80 = 80 degree swing
+    OSCILLATION_MAP5: ClassVar = {
+        SWITCH_ON: 80,
+        SWITCH_OFF: 0,
+    }
+    DISPLAY_INDICATOR_MAP: ClassVar = {
+        7: "fan_speed",
+        5: "temperature",
+    }
 
     # the AC1715 seems to follow a new scheme, this should later be refactored
     NEW_NAME = "D01-03"
@@ -458,13 +491,18 @@ class PhilipsApi:
     NEW2_DISPLAY_BACKLIGHT2 = "D03105"
     NEW2_DISPLAY_BACKLIGHT3 = "D03105#1"  # dimmable in 3 steps with auto
     NEW2_DISPLAY_BACKLIGHT4 = "D03105#2"  # dimmable in 3 steps
+    NEW2_LIGHT_BRIGHTNESS = "D03104"  # lamp, dimmable in 3 steps
     NEW2_LAMP_MODE = "D03135#1"
     NEW2_LAMP_MODE2 = "D03135#2"
+    NEW2_LAMP_MODE3 = "D03135#3"
     NEW2_AMBIENT_LIGHT_MODE = "D03137"
     NEW2_TEMPERATURE = "D03224"
     NEW2_SOFTWARE_VERSION = "D01S12"
     NEW2_CHILD_LOCK = "D03103"
     NEW2_BEEP = "D03130"
+    NEW2_DISPLAY_TEMP_COLOR = "D03104"
+    NEW2_TEMP_STANDBY_DISPLAY = "D03133"
+    NEW2_DISPLAY_INDICATOR = "D0312A"
     NEW2_INDOOR_ALLERGEN_INDEX = "D03120"
     NEW2_PM25 = "D03221"
     NEW2_GAS = "D03122"
@@ -506,6 +544,13 @@ class PhilipsApi:
         0: FanAttributes.OFF,
         1: FanAttributes.HUMIDITY,
         2: FanAttributes.AMBIENT_LIGHT_MODE,
+    }
+    LAMP_MODE_MAP3: ClassVar = {
+        0: FanAttributes.OFF,
+        1: FanAttributes.AIR_QUALITY,
+        2: FanAttributes.AMBIENT_LIGHT_MODE,
+        3: FanAttributes.FIRE,
+        4: FanAttributes.FUN_PURIFICATION,
     }
     AMBIENT_LIGHT_MODE_MAP: ClassVar = {
         1: "warm",
@@ -551,14 +596,14 @@ class PhilipsApi:
     HEATING_ACTION_MAP: ClassVar = {
         65: HVACAction.HEATING,
         67: HVACAction.HEATING,
-        68: HVACAction.HEATING,
+        66: HVACAction.HEATING,
         -16: HVACAction.IDLE,
         0: HVACAction.FAN,
     }
     HEATING_ACTION_MAP2: ClassVar = {
         65: HeatingAction.STRONG,
         67: HeatingAction.MEDIUM,
-        68: HeatingAction.LOW,
+        66: HeatingAction.LOW,
         -16: HeatingAction.IDLE,
         0: HeatingAction.FAN,
     }
@@ -625,19 +670,19 @@ SENSOR_TYPES: dict[str, SensorDescription] = {
     PhilipsApi.PM25: {
         ATTR_DEVICE_CLASS: SensorDeviceClass.PM25,
         FanAttributes.LABEL: FanAttributes.PM25,
-        FanAttributes.UNIT: CONCENTRATION_MICROGRAMS_PER_CUBIC_METER,
+        FanAttributes.UNIT: MICROGRAMS_PER_CUBIC_METER,
         ATTR_STATE_CLASS: SensorStateClass.MEASUREMENT,
     },
     PhilipsApi.NEW_PM25: {
         ATTR_DEVICE_CLASS: SensorDeviceClass.PM25,
         FanAttributes.LABEL: FanAttributes.PM25,
-        FanAttributes.UNIT: CONCENTRATION_MICROGRAMS_PER_CUBIC_METER,
+        FanAttributes.UNIT: MICROGRAMS_PER_CUBIC_METER,
         ATTR_STATE_CLASS: SensorStateClass.MEASUREMENT,
     },
     PhilipsApi.NEW2_PM25: {
         ATTR_DEVICE_CLASS: SensorDeviceClass.PM25,
         FanAttributes.LABEL: FanAttributes.PM25,
-        FanAttributes.UNIT: CONCENTRATION_MICROGRAMS_PER_CUBIC_METER,
+        FanAttributes.UNIT: MICROGRAMS_PER_CUBIC_METER,
         ATTR_STATE_CLASS: SensorStateClass.MEASUREMENT,
     },
     PhilipsApi.NEW2_GAS: {
@@ -708,9 +753,7 @@ SENSOR_TYPES: dict[str, SensorDescription] = {
     PhilipsApi.WATER_LEVEL: {
         FanAttributes.ICON_MAP: {0: ICON.WATER_REFILL, 10: "mdi:water"},
         FanAttributes.LABEL: FanAttributes.WATER_LEVEL,
-        FanAttributes.VALUE: lambda value, status: (
-            0 if status.get("err") in [32768, 49408] else value
-        ),
+        FanAttributes.VALUE: lambda value, status: 0 if status.get("err") in [32768, 49408] else value,
         ATTR_STATE_CLASS: SensorStateClass.MEASUREMENT,
         FanAttributes.UNIT: PERCENTAGE,
         CONF_ENTITY_CATEGORY: EntityCategory.DIAGNOSTIC,
@@ -853,6 +896,18 @@ SWITCH_TYPES: dict[str, SwitchDescription] = {
         SWITCH_ON: 100,
         SWITCH_OFF: 0,
     },
+    PhilipsApi.NEW2_DISPLAY_TEMP_COLOR: {
+        FanAttributes.LABEL: FanAttributes.TEMP_COLOR,
+        CONF_ENTITY_CATEGORY: EntityCategory.CONFIG,
+        SWITCH_ON: 100,
+        SWITCH_OFF: 0,
+    },
+    PhilipsApi.NEW2_TEMP_STANDBY_DISPLAY: {
+        FanAttributes.LABEL: FanAttributes.TEMP_IN_STANDBY,
+        CONF_ENTITY_CATEGORY: EntityCategory.CONFIG,
+        SWITCH_ON: 1,
+        SWITCH_OFF: 0,
+    },
     PhilipsApi.NEW2_STANDBY_SENSORS: {
         FanAttributes.LABEL: FanAttributes.STANDBY_SENSORS,
         SWITCH_ON: 1,
@@ -926,6 +981,14 @@ LIGHT_TYPES: dict[str, LightDescription] = {
         SWITCH_MEDIUM: 115,
         DIMMABLE: True,
     },
+    PhilipsApi.NEW2_LIGHT_BRIGHTNESS: {
+        FanAttributes.LABEL: FanAttributes.LIGHT_BRIGHTNESS,
+        CONF_ENTITY_CATEGORY: EntityCategory.CONFIG,
+        SWITCH_ON: 123,
+        SWITCH_OFF: 0,
+        SWITCH_MEDIUM: 115,
+        DIMMABLE: True,
+    },
 }
 
 SELECT_TYPES: dict[str, SelectDescription] = {
@@ -953,6 +1016,11 @@ SELECT_TYPES: dict[str, SelectDescription] = {
         FanAttributes.LABEL: FanAttributes.LAMP_MODE,
         CONF_ENTITY_CATEGORY: EntityCategory.CONFIG,
         OPTIONS: PhilipsApi.LAMP_MODE_MAP2,
+    },
+    PhilipsApi.NEW2_LAMP_MODE3: {
+        FanAttributes.LABEL: FanAttributes.LAMP_MODE,
+        CONF_ENTITY_CATEGORY: EntityCategory.CONFIG,
+        OPTIONS: PhilipsApi.LAMP_MODE_MAP3,
     },
     PhilipsApi.NEW2_AMBIENT_LIGHT_MODE: {
         FanAttributes.LABEL: FanAttributes.AMBIENT_LIGHT_MODE,
@@ -1003,6 +1071,11 @@ SELECT_TYPES: dict[str, SelectDescription] = {
         FanAttributes.LABEL: FanAttributes.TIMER,
         CONF_ENTITY_CATEGORY: EntityCategory.CONFIG,
         OPTIONS: PhilipsApi.TIMER2_MAP,
+    },
+    PhilipsApi.NEW2_DISPLAY_INDICATOR: {
+        FanAttributes.LABEL: FanAttributes.DISPLAY_INDICATOR,
+        CONF_ENTITY_CATEGORY: EntityCategory.CONFIG,
+        OPTIONS: PhilipsApi.DISPLAY_INDICATOR_MAP,
     },
 }
 

@@ -122,7 +122,7 @@
       "pm25": {
         "name": "PM2.5"
       },
-      "gas": {
+      "gas_level": {
         "name": "Gas"
       },
       "total_volatile_organic_compounds": {
@@ -210,7 +210,6 @@
       "ambient_light_mode": {
         "name": "Omgevingslichtmodus",
         "state": {
-          "off": "Uit",
           "warm": "Warm",
           "dawn": "Zonsopgang",
           "calm": "Rustig",
@@ -222,7 +221,7 @@
         "state": {
           "indoor_allergen_index": "Binnen allergie-index",
           "pm25": "PM2.5",
-          "gas": "Gas"
+          "gas_level": "Gas"
         }
       },
       "timer": {
@@ -234,10 +233,10 @@
       }
     },
     "number": {
-      "oscillaton": {
+      "oscillation": {
         "name": "Oscillatie"
       },
-      "target_temp": {
+      "target_temperature": {
         "name": "Doeltemperatuur"
       }
     }

@@ -18,3 +18,5 @@ jobs:
         uses: "hacs/action@main"
         with:
           category: "integration"
+          # The project this was forked from never had a license.
+          ignore: "license"

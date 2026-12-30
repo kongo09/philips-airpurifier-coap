@@ -1982,9 +1982,7 @@ class PhilipsAMFxxx(PhilipsNew2GenericFan):
         # },
     }
 
-    AVAILABLE_LIGHTS: ClassVar = [PhilipsApi.NEW2_DISPLAY_BACKLIGHT]
     AVAILABLE_SWITCHES: ClassVar = [
-        PhilipsApi.NEW2_CHILD_LOCK,
         PhilipsApi.NEW2_BEEP,
         PhilipsApi.NEW2_STANDBY_SENSORS,
         PhilipsApi.NEW2_AUTO_PLUS_AI,
@@ -1996,6 +1994,8 @@ class PhilipsAMFxxx(PhilipsNew2GenericFan):
 class PhilipsAMF765(PhilipsAMFxxx):
     """AMF765."""
 
+    AVAILABLE_LIGHTS: ClassVar = [PhilipsApi.NEW2_DISPLAY_BACKLIGHT]
+    AVAILABLE_SWITCHES: ClassVar = [PhilipsApi.NEW2_CHILD_LOCK]
     AVAILABLE_SELECTS: ClassVar = [PhilipsApi.NEW2_CIRCULATION]
     UNAVAILABLE_SENSORS: ClassVar = [PhilipsApi.NEW2_GAS]
 
@@ -2003,6 +2003,8 @@ class PhilipsAMF765(PhilipsAMFxxx):
 class PhilipsAMF870(PhilipsAMFxxx):
     """AMF870."""
 
+    AVAILABLE_LIGHTS: ClassVar = [PhilipsApi.NEW2_DISPLAY_BACKLIGHT]
+    AVAILABLE_SWITCHES: ClassVar = [PhilipsApi.NEW2_CHILD_LOCK]
     AVAILABLE_SELECTS: ClassVar = [
         PhilipsApi.NEW2_GAS_PREFERRED_INDEX,
         PhilipsApi.NEW2_HEATING,
@@ -2016,10 +2018,10 @@ class PhilipsAMF970(PhilipsAMFxxx):
     AVAILABLE_SELECTS: ClassVar = [
         PhilipsApi.NEW2_DISPLAY_BACKLIGHT2,
         PhilipsApi.NEW2_GAS_PREFERRED_INDEX,
-        PhilipsApi.NEW2_FUNCTION_AMF970,
+        PhilipsApi.NEW2_HEATING2,
     ]
     AVAILABLE_NUMBERS: ClassVar = [PhilipsApi.NEW2_TARGET_TEMP]
-    AVAILABLE_HUMIDIFIERS: ClassVar = [PhilipsApi.NEW2_HUMIDITY_TARGET_AMF970]
+    AVAILABLE_HUMIDIFIERS: ClassVar = [PhilipsApi.NEW2_HUMIDITY_TARGET3]
 
 
 class PhilipsCX3120(PhilipsNew2GenericFan):

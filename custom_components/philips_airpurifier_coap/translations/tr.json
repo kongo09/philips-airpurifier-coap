@@ -262,6 +262,14 @@
       }
     },
     "select": {
+      "display_backlight": {
+        "name": "Ekran aydınlatması",
+        "state": {
+          "off": "Kapalı",
+          "bright": "Parlak",
+          "auto": "Otomatik"
+        }
+      },
       "function": {
         "name": "İşlev",
         "state": {

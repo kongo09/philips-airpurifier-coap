@@ -129,6 +129,10 @@ Note: Some of these models seem to have a newer firmware that does not allow loc
 - HU4210
 - HU5710
 
+### Models that don't work
+
+The AC0650 and AC0651 only talk to the Philips cloud and don't answer on the local network. This integration can't support them. [Philips HomeID](https://github.com/renaudallard/homeassistant_philips_homeid) is another integration that uses the cloud and lists both models.
+
 
 ## Is your model not supported yet?
 

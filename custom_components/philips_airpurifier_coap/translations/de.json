@@ -22,6 +22,22 @@
       "connect": "Verbindung zum Gerät nicht möglich"
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Philips AirPurifier neu konfigurieren",
+        "data": {
+          "host": "Hostname des Gerätes oder IP-Adresse"
+        }
+      }
+    },
+    "error": {
+      "host": "Adresse des Gerätes ist erforderlich",
+      "connect": "Verbindung zum Gerät nicht möglich",
+      "timeout": "Timeout, Verbindung zum Gerät nicht möglich",
+      "different_device": "Das Gerät unter dieser Adresse ist nicht das konfigurierte Gerät"
+    }
+  },
   "entity": {
     "fan": {
       "pap": {
@@ -47,6 +63,8 @@
               "high": "Hoch",
               "ventilation": "Durchlüftung",
               "natural": "Natürlich",
+              "eco": "Eco",
+              "fur_capture_boost": "Tierhaar-Boost",
               "speed_1": "Geschwindigkeit 1",
               "gentle_speed_1": "Sanft/Geschwindigkeit 1",
               "speed_2": "Geschwindigkeit 2",
@@ -148,6 +166,14 @@
         }
       }
     },
+    "button": {
+      "reset_pre_filter": {
+        "name": "Vorfilter zurücksetzen"
+      },
+      "reset_nanoprotect_filter": {
+        "name": "NanoProtect-Filter zurücksetzen"
+      }
+    },
     "sensor": {
       "indoor_allergen_index": {
         "name": "Allergene (IAI)"
@@ -155,11 +181,11 @@
       "pm25": {
         "name": "PM2.5"
       },
-      "gas": {
-        "name": "Gaskonzentration"
+      "gas_level": {
+        "name": "Gasstufe"
       },
       "total_volatile_organic_compounds": {
-        "name": "Flüchtige organische Verbindungen insgesamt"
+        "name": "Stufe flüchtiger organischer Verbindungen"
       },
       "humidity": {
         "name": "Luftfeuchtigkeit"
@@ -210,17 +236,40 @@
       },
       "quickdry_mode": {
         "name": "Manueller QuickDry-Modus"
+      },
+      "temp_color": {
+        "name": "Temperaturfarbe anzeigen"
+      },
+      "temp_in_standby": {
+        "name": "Temperatur im Standby anzeigen"
       }
     },
     "light": {
       "display_backlight": {
-        "name": "Hintergrundbeleuchtung"
+        "name": "Hintergrundbeleuchtung",
+        "state_attributes": {
+          "effect": {
+            "name": "Effekt",
+            "state": {
+              "auto": "Auto",
+              "off": "Aus"
+            }
+          }
+        }
       },
       "light_brightness": {
         "name": "Helligkeit"
       }
     },
     "select": {
+      "display_backlight": {
+        "name": "Hintergrundbeleuchtung",
+        "state": {
+          "off": "Aus",
+          "bright": "Hell",
+          "auto": "Auto"
+        }
+      },
       "function": {
         "name": "Funktion",
         "state": {
@@ -237,13 +286,14 @@
           "off": "Aus",
           "air_quality": "Luftqualität",
           "ambient_light_mode": "Umgebungslichtmodus",
-          "humidity": "Lufteuchtigkeit"
+          "humidity": "Luftfeuchtigkeit",
+          "fire": "Feuer",
+          "fun_purification": "Spaß"
         }
       },
       "ambient_light_mode": {
         "name": "Umgebungslichtmodus",
         "state": {
-          "off": "Aus",
           "warm": "Warm",
           "dawn": "Dämmerung",
           "calm": "Ruhig",
@@ -255,7 +305,7 @@
         "state": {
           "indoor_allergen_index": "Allergene (IAI)",
           "pm25": "PM2.5",
-          "gas": "Gaskonzentration"
+          "gas_level": "Gaskonzentration"
         }
       },
       "timer": {
@@ -264,13 +314,20 @@
           "off": "Aus",
           "on": "An"
         }
+      },
+      "display_indicator": {
+        "name": "Anzeigeindikator",
+        "state": {
+          "temperature": "Temperatur (immer)",
+          "fan_speed": "Lüftergeschwindigkeit (manuell)"
+        }
       }
     },
     "number": {
-      "oscillaton": {
+      "oscillation": {
         "name": "Oszillation"
       },
-      "target_temp": {
+      "target_temperature": {
         "name": "Zieltemperatur"
       }
     }

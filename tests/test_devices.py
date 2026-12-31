@@ -12,19 +12,16 @@ import logging
 from collections.abc import AsyncGenerator, Iterator
 from pathlib import Path
 from typing import Any, NamedTuple
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import patch
 
 import pytest
-from aioairctrl import CoAPClient
 from homeassistant.config_entries import SOURCE_USER, ConfigEntryState
 from homeassistant.const import CONF_HOST
 from homeassistant.core import HomeAssistant, State
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 
-from custom_components import philips_airpurifier_coap as integration
-
-from .simulated_device import SimulatedDevice
+from .simulated_device import SimulatedDevice, SimulatedNetwork
 
 DOMAIN = "philips_airpurifier_coap"
 DEVICES = Path(__file__).parent / "devices"
@@ -45,14 +42,12 @@ class Action(NamedTuple):
 
 
 @pytest.fixture(params=sorted(path.stem for path in DEVICES.glob("*.json")))
-async def device(hass: HomeAssistant, request: pytest.FixtureRequest) -> AsyncGenerator[SimulatedDevice]:
+async def device(
+    hass: HomeAssistant, network: SimulatedNetwork, request: pytest.FixtureRequest
+) -> AsyncGenerator[SimulatedDevice]:
     """Add a simulated device to Home Assistant, the same way a user does."""
     status = json.loads((DEVICES / f"{request.param}.json").read_text(encoding="utf-8"))
-    simulated = SimulatedDevice(request.param, status)
-
-    # The web server and the frontend are not needed here
-    hass.config.components.update({"http", "frontend"})
-    hass.http = MagicMock(async_register_static_paths=AsyncMock())
+    simulated = network["192.0.2.1"] = SimulatedDevice(request.param, status)
 
     # Some devices need a pause between two commands. Don't wait for it.
     real_sleep = asyncio.sleep
@@ -60,12 +55,7 @@ async def device(hass: HomeAssistant, request: pytest.FixtureRequest) -> AsyncGe
     async def short_sleep(delay: float, *args: Any) -> Any:
         return await real_sleep(0 if delay <= 5 else delay, *args)
 
-    with (
-        patch.object(CoAPClient, "create", simulated.create),
-        patch.object(integration, "add_extra_js_url"),
-        patch.object(integration, "get_mac_address", return_value=None),
-        patch("asyncio.sleep", short_sleep),
-    ):
+    with patch("asyncio.sleep", short_sleep):
         flow = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
         await hass.config_entries.flow.async_configure(flow["flow_id"], {CONF_HOST: "192.0.2.1"})
         await hass.async_block_till_done()

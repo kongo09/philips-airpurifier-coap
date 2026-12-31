@@ -40,6 +40,12 @@ def test_action_does_not_depend_on_the_fan_speed(function: int, mode: int, speed
     assert _action(PhilipsApi.NEW2_HUMIDITY_TARGET, D0310A=2, D03240=0, **fields) == "idle"
 
 
+@pytest.mark.parametrize(("function", "action"), [(1, "idle"), (2, "idle"), (3, "idle"), (4, "humidifying")])
+def test_other_functions_do_not_humidify(function: int, action: str) -> None:
+    """AMF970: fan, circulation and heating are functions of the same device."""
+    assert _action(PhilipsApi.NEW2_HUMIDITY_TARGET3, D03102=1, D0310A=function) == action
+
+
 @pytest.mark.parametrize(
     ("humidifier", "fields", "error_key"),
     [

@@ -169,7 +169,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if CONF_STATUS not in entry.data:
         _LOGGER.warning("No status data found for model %s, trying to fetch it", model)
         coordinator = Coordinator(hass, client, host, None)
-        await coordinator.async_first_refresh()
+        try:
+            await coordinator.async_first_refresh()
+        except ConfigEntryNotReady:
+            # Home Assistant tries again later, with a new connection
+            await coordinator.shutdown()
+            raise
         status = coordinator.status
 
         # update the entry with the status data

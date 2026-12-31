@@ -163,9 +163,14 @@ device classes or other internal code, so that they still work after a refactori
 python -m pytest tests/test_devices.py --snapshot-update
 ```
 
-### Coverage target
+### Coverage
 
-90%+ (to be established)
+The tests must cover at least 90% of the lines, otherwise the check on GitHub fails. To see
+which lines are missing:
+
+```bash
+python -m pytest tests/ --cov=custom_components --cov-report=term-missing
+```
 
 ## Code Style
 

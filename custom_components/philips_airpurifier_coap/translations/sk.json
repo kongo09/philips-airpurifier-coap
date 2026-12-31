@@ -18,7 +18,7 @@
       }
     },
     "error": {
-      "host": "Je požadovaná adresa zariadenia",
+      "host": "Neplatné meno hostiteľa alebo adresa IP",
       "connect": "Nemôžné pripojiť sa k zariadeniu"
     }
   }

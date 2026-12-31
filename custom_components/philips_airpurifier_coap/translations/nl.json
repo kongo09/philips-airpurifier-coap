@@ -18,7 +18,7 @@
       }
     },
     "error": {
-      "host": "Apparaatadres is vereist",
+      "host": "Geen geldige hostnaam of geldig IP-adres",
       "connect": "Kan geen verbinding maken met het apparaat"
     }
   },

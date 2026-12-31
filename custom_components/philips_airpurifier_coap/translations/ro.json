@@ -18,7 +18,7 @@
       }
     },
     "error": {
-      "host": "Adresa dispozitivului este obligatorie",
+      "host": "Nume de gazdă sau adresă IP nevalidă",
       "connect": "Nu se poate conecta la dispozitiv"
     }
   }

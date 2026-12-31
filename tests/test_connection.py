@@ -54,6 +54,12 @@ class Home:
         flow = await self.hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
         return await self.enter(flow, host)
 
+    async def add_other(self, network: SimulatedNetwork, host: str) -> SimulatedDevice:
+        """Add a second device of another model."""
+        network[host] = make_device("AC2889", DeviceId="second", name="Second")
+        assert (await self.add(host))["type"] == FlowResultType.CREATE_ENTRY
+        return network[host]
+
     async def discover(self, host: str = HOST) -> dict[str, Any]:
         """Let the router tell us about a device."""
         info = DhcpServiceInfo(ip=host, hostname="mxchip", macaddress="b0f893000001")
@@ -357,6 +363,89 @@ async def test_add_again_after_start_with_problem(home: Home, device: SimulatedD
 
     assert message(await home.add()) == "AC2729/10 Test device is already set up at this address."
     assert await home.follows(device)
+
+
+async def test_start_without_status_and_other_device(home: Home, network: SimulatedNetwork) -> None:
+    """An old entry must not adopt the device that has its address now."""
+    await home.add_other(network, HOST)
+    data = {"host": HOST, "model": "AC2729", "name": "Test device", "device_id": "test-device-id"}
+    entry = MockConfigEntry(domain=DOMAIN, unique_id="test-device-id", data=data)
+    entry.add_to_hass(home.hass)
+    await home.clock.run(home.hass.config_entries.async_setup(entry.entry_id))
+
+    assert entry.state is ConfigEntryState.SETUP_RETRY
+    assert "status" not in entry.data
+
+
+# Another device at the same address
+
+
+def shown(home: Home, entity: str = SENSOR) -> str:
+    """Return what Home Assistant shows."""
+    return home.hass.states.get(entity).state
+
+
+async def switch_off(home: Home, entity: str) -> None:
+    """Switch a device off."""
+    await home.hass.services.async_call("fan", "turn_off", {"entity_id": entity}, blocking=True)
+
+
+@pytest.mark.parametrize("model", ["AC2729", "AC2889"], ids=["same model", "other model"])
+async def test_other_device_takes_address(
+    home: Home, network: SimulatedNetwork, added: SimulatedDevice, model: str
+) -> None:
+    """If another device gets the address, we neither show its values nor control it."""
+    network[OTHER_HOST] = network.pop(HOST)
+    other = network[HOST] = make_device(model, DeviceId="second", name="Second")
+    await home.clock.forward(BACK_AGAIN)
+
+    assert shown(home) == "unavailable"
+    await switch_off(home, "fan.test_device")
+    assert other.commands == []
+
+    # Later it gets its old address back
+    network[HOST] = network.pop(OTHER_HOST)
+    assert await home.follows(added, within=BACK_AGAIN)
+
+
+async def test_devices_swap_addresses(home: Home, network: SimulatedNetwork, added: SimulatedDevice) -> None:
+    """If two devices have swapped their addresses, none is controlled in place of the other."""
+    other = await home.add_other(network, OTHER_HOST)
+    network[HOST], network[OTHER_HOST] = other, added
+    await home.clock.forward(BACK_AGAIN)
+
+    assert (shown(home), shown(home, "sensor.second_pm2_5")) == ("unavailable", "unavailable")
+    await switch_off(home, "fan.test_device")
+    await switch_off(home, "fan.second")
+    assert added.commands == other.commands == []
+
+
+async def test_other_device_is_not_disturbed(home: Home, network: SimulatedNetwork, added: SimulatedDevice) -> None:
+    """The old device must not take the updates away from the one that has its address now."""
+    network[OTHER_HOST] = network.pop(HOST)
+    await home.clock.forward(BACK_AGAIN)
+    other = await home.add_other(network, HOST)
+    await home.clock.forward(2 * BACK_AGAIN)
+    attempts = other.attempts
+
+    for minute in range(20):
+        other.change(pm25=200 + minute)
+        await home.clock.forward(MINUTE)
+        assert (shown(home), shown(home, "sensor.second_pm2_5")) == ("unavailable", str(200 + minute))
+    assert other.attempts == attempts
+
+
+async def test_quiet_other_device_is_not_disturbed(
+    home: Home, network: SimulatedNetwork, added: SimulatedDevice
+) -> None:
+    """A device without news is only silent. The old one must not take that for a free address."""
+    network[OTHER_HOST] = network.pop(HOST)
+    await home.clock.forward(BACK_AGAIN)
+    other = await home.add_other(network, HOST)
+    other.delay = 5
+    await home.clock.forward(60 * MINUTE)
+
+    assert len(other.connections) == 1
 
 
 # Losing the connection

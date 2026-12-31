@@ -1,0 +1,86 @@
+Device: AC0850/20 Test device
+  manufacturer: "Philips"
+  model: "AC0850/20"
+  sw_version: "AWS_Philips_AIR@73.1"
+
+fan.test_device
+  unique_id: "AC0850/20 AWS_Philips_AIR-test-device-id"
+  translation_key: "pap"
+  entity_category: null
+  state: "on"
+  device_id: "test-device-id"
+  friendly_name: "Test device"
+  icon: "pap:sleep_mode"
+  language: "English"
+  model_id: "AC0850/20"
+  name: "Test device"
+  percentage: 50
+  percentage_step: 50.0
+  preferred_index: "pm25"
+  preset_mode: "sleep"
+  preset_modes: ["auto", "turbo", "sleep"]
+  product_id: "763274f8cc3e11eca3f10217247a73aa"
+  runtime: "4:42:09"
+  software_version: "1.1.1"
+  supported_features: 57
+  wifi_version: "AWS_Philips_AIR@73.1"
+  > turn_on sends {"D03-02": "ON"}
+  > turn_off sends {"D03-02": "OFF"}
+  > set_preset_mode preset_mode="auto" sends {"D03-02": "ON", "D03-12": "Auto General"}
+  > set_preset_mode preset_mode="turbo" sends {"D03-02": "ON", "D03-12": "Turbo"}
+  > set_preset_mode preset_mode="sleep" sends {"D03-02": "ON", "D03-12": "Sleep"}
+  > set_percentage percentage=50 sends {"D03-02": "ON", "D03-12": "Sleep"}
+  > set_percentage percentage=100 sends {"D03-02": "ON", "D03-12": "Turbo"}
+  > set_percentage percentage=0 sends {"D03-02": "OFF"}
+
+select.test_device_preferred_index
+  unique_id: "AC0850/20 AWS_Philips_AIR-test-device-id-d03-42"
+  translation_key: "preferred_index"
+  entity_category: "config"
+  state: "pm25"
+  friendly_name: "Test device Preferred index"
+  options: ["indoor_allergen_index", "pm25"]
+  > select_option option="indoor_allergen_index" sends {"D03-42": "IAI"}
+  > select_option option="pm25" sends {"D03-42": "PM2.5"}
+
+sensor.test_device_indoor_allergen_index
+  unique_id: "AC0850/20 AWS_Philips_AIR-test-device-id-d03-32"
+  translation_key: "indoor_allergen_index"
+  entity_category: null
+  state: "1"
+  friendly_name: "Test device Indoor allergen index"
+  state_class: "measurement"
+
+sensor.test_device_nanoprotect_filter
+  unique_id: "AC0850/20 AWS_Philips_AIR-test-device-id-nanoprotect_filter"
+  translation_key: "nanoprotect_filter"
+  entity_category: "diagnostic"
+  state: "100"
+  friendly_name: "Test device NanoProtect filter"
+  icon: "pap:nanoprotect_filter"
+  state_class: "measurement"
+  time_remaining: "4796"
+  total: 4800
+  type: "A3"
+  unit_of_measurement: "%"
+
+sensor.test_device_pm2_5
+  unique_id: "AC0850/20 AWS_Philips_AIR-test-device-id-d03-33"
+  translation_key: "pm25"
+  entity_category: null
+  state: "6"
+  device_class: "pm25"
+  friendly_name: "Test device PM2.5"
+  state_class: "measurement"
+  unit_of_measurement: "μg/m³"
+
+sensor.test_device_rssi
+  unique_id: "AC0850/20 AWS_Philips_AIR-test-device-id-rssi"
+  translation_key: "rssi"
+  entity_category: "diagnostic"
+  state: "-44"
+  device_class: "signal_strength"
+  friendly_name: "Test device RSSI"
+  icon: "mdi:wifi-strength-3"
+  state_class: "measurement"
+  unit_of_measurement: "dBm"

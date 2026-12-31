@@ -1,0 +1,150 @@
+Device: AC3039/10 Test device
+  manufacturer: "Philips"
+  model: "AC3039/10"
+  sw_version: "AWS_Philips_AIR@69.1"
+
+fan.test_device
+  unique_id: "AC3039-test-device-id"
+  translation_key: "pap"
+  entity_category: null
+  state: "on"
+  device_id: "test-device-id"
+  device_version: "3.3.1"
+  error_code: 0
+  friendly_name: "Test device"
+  icon: "pap:auto_mode_button"
+  language: "EN"
+  model_id: "AC3039/10"
+  name: "Test device"
+  percentage: null
+  percentage_step: 25.0
+  preferred_index: "indoor_allergen_index"
+  preset_mode: "auto"
+  preset_modes: ["auto", "sleep", "sleep_allergy", "speed_1", "speed_2", "turbo"]
+  product_id: "660c6902649b11e9a1e3061302926720"
+  runtime: "1 day, 12:43:23"
+  software_version: "Ms3331"
+  supported_features: 57
+  type: "AC3039"
+  wifi_version: "AWS_Philips_AIR@69.1"
+  > turn_on sends {"pwr": "1"}
+  > turn_off sends {"pwr": "0"}
+  > set_preset_mode preset_mode="auto" sends {"pwr": "1", "mode": "AG"}
+  > set_preset_mode preset_mode="sleep" sends {"pwr": "1", "mode": "S", "om": "s"}
+  > set_preset_mode preset_mode="sleep_allergy" sends {"pwr": "1", "mode": "AS", "om": "as"}
+  > set_preset_mode preset_mode="speed_1" sends {"pwr": "1", "mode": "M", "om": "1"}
+  > set_preset_mode preset_mode="speed_2" sends {"pwr": "1", "mode": "M", "om": "2"}
+  > set_preset_mode preset_mode="turbo" sends {"pwr": "1", "mode": "T", "om": "t"}
+  > set_percentage percentage=25 sends {"pwr": "1", "mode": "S", "om": "s"}
+  > set_percentage percentage=50 sends {"pwr": "1", "mode": "M", "om": "1"}
+  > set_percentage percentage=75 sends {"pwr": "1", "mode": "M", "om": "2"}
+  > set_percentage percentage=100 sends {"pwr": "1", "mode": "T", "om": "t"}
+  > set_percentage percentage=0 sends {"pwr": "0"}
+
+light.test_device_display_backlight
+  unique_id: "AC3039-test-device-id-uil"
+  translation_key: "display_backlight"
+  entity_category: "config"
+  state: "on"
+  color_mode: "onoff"
+  friendly_name: "Test device Display backlight"
+  supported_color_modes: ["onoff"]
+  supported_features: 0
+  > turn_on sends {"uil": "1"}
+  > turn_off sends {"uil": "0"}
+
+light.test_device_light_brightness
+  unique_id: "AC3039-test-device-id-aqil"
+  translation_key: "light_brightness"
+  entity_category: "config"
+  state: "on"
+  brightness: 26
+  color_mode: "brightness"
+  friendly_name: "Test device Light brightness"
+  supported_color_modes: ["brightness"]
+  supported_features: 0
+  > turn_on sends {"aqil": 100}
+  > turn_off sends {"aqil": 0}
+  > turn_on brightness=128 sends {"aqil": 50}
+
+select.test_device_preferred_index
+  unique_id: "AC3039-test-device-id-ddp#2"
+  translation_key: "preferred_index"
+  entity_category: "config"
+  state: "indoor_allergen_index"
+  friendly_name: "Test device Preferred index"
+  options: ["indoor_allergen_index", "pm25", "gas_level"]
+  > select_option option="indoor_allergen_index" sends {"ddp": "0"}
+  > select_option option="pm25" sends {"ddp": "1"}
+  > select_option option="gas_level" sends {"ddp": "2"}
+
+sensor.test_device_hepa_filter
+  unique_id: "AC3039-test-device-id-hepa_filter"
+  translation_key: "hepa_filter"
+  entity_category: "diagnostic"
+  state: "91"
+  friendly_name: "Test device HEPA filter"
+  icon: "mdi:dots-grid"
+  state_class: "measurement"
+  time_remaining: "4368"
+  total: 4800
+  type: "A3"
+  unit_of_measurement: "%"
+
+sensor.test_device_indoor_allergen_index
+  unique_id: "AC3039-test-device-id-iaql"
+  translation_key: "indoor_allergen_index"
+  entity_category: null
+  state: "2"
+  friendly_name: "Test device Indoor allergen index"
+  state_class: "measurement"
+
+sensor.test_device_pm2_5
+  unique_id: "AC3039-test-device-id-pm25"
+  translation_key: "pm25"
+  entity_category: null
+  state: "5"
+  device_class: "pm25"
+  friendly_name: "Test device PM2.5"
+  state_class: "measurement"
+  unit_of_measurement: "μg/m³"
+
+sensor.test_device_pre_filter
+  unique_id: "AC3039-test-device-id-pre_filter"
+  translation_key: "pre_filter"
+  entity_category: "diagnostic"
+  state: "18"
+  friendly_name: "Test device Pre-filter"
+  icon: "mdi:dots-grid"
+  state_class: "measurement"
+  time_remaining: "130"
+  total: 720
+  unit_of_measurement: "%"
+
+sensor.test_device_rssi
+  unique_id: "AC3039-test-device-id-rssi"
+  translation_key: "rssi"
+  entity_category: "diagnostic"
+  state: "-65"
+  device_class: "signal_strength"
+  friendly_name: "Test device RSSI"
+  icon: "mdi:wifi-strength-3"
+  state_class: "measurement"
+  unit_of_measurement: "dBm"
+
+sensor.test_device_volatile_organic_compounds_level
+  unique_id: "AC3039-test-device-id-tvoc"
+  translation_key: "total_volatile_organic_compounds"
+  entity_category: null
+  state: "1"
+  friendly_name: "Test device Volatile organic compounds level"
+  state_class: "measurement"
+
+switch.test_device_child_lock
+  unique_id: "AC3039-test-device-id-cl"
+  translation_key: "child_lock"
+  entity_category: "config"
+  state: "off"
+  friendly_name: "Test device Child lock"
+  > turn_on sends {"cl": true}
+  > turn_off sends {"cl": false}

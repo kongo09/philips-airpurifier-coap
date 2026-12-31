@@ -1,0 +1,185 @@
+Device: AC3737/10 Test device
+  manufacturer: "Philips"
+  model: "AC3737/10"
+  sw_version: "AWS_Philips_AIR@80.2"
+
+binary_sensor.test_device_humidification
+  unique_id: "AC3737-test-device-id-d0310a"
+  translation_key: "humidification"
+  entity_category: null
+  state: "off"
+  friendly_name: "Test device Humidification"
+
+binary_sensor.test_device_water_tank
+  unique_id: "AC3737-test-device-id-d03240"
+  translation_key: "water_tank"
+  entity_category: "diagnostic"
+  state: "on"
+  device_class: "moisture"
+  friendly_name: "Test device Water tank"
+
+fan.test_device
+  unique_id: "AC3737-test-device-id"
+  translation_key: "pap"
+  entity_category: null
+  state: "on"
+  device_id: "test-device-id"
+  error_code: 0
+  friendly_name: "Test device"
+  icon: "pap:auto_mode_button"
+  model_id: "AC3737/10"
+  name: "Test device"
+  percentage: null
+  percentage_step: 25.0
+  preferred_index: "pm25"
+  preset_mode: "auto"
+  preset_modes: ["auto", "sleep", "speed_1", "speed_2", "turbo"]
+  product_id: "32681542d91811eda99406d016384e4a"
+  runtime: "3 days, 6:00:58"
+  software_version: "1.0.4"
+  supported_features: 57
+  wifi_version: "AWS_Philips_AIR@80.2"
+  > turn_on sends {"D03102": 1}
+  > turn_off sends {"D03102": 0}
+  > set_preset_mode preset_mode="auto" sends {"D03102": 1, "D0310C": 0}
+  > set_preset_mode preset_mode="sleep" sends {"D03102": 1, "D0310C": 17}
+  > set_preset_mode preset_mode="speed_1" sends {"D03102": 1, "D0310C": 1}
+  > set_preset_mode preset_mode="speed_2" sends {"D03102": 1, "D0310C": 2}
+  > set_preset_mode preset_mode="turbo" sends {"D03102": 1, "D0310C": 18}
+  > set_percentage percentage=25 sends {"D03102": 1, "D0310C": 17}
+  > set_percentage percentage=50 sends {"D03102": 1, "D0310C": 1}
+  > set_percentage percentage=75 sends {"D03102": 1, "D0310C": 2}
+  > set_percentage percentage=100 sends {"D03102": 1, "D0310C": 18}
+  > set_percentage percentage=0 sends {"D03102": 0}
+
+humidifier.test_device
+  unique_id: "AC3737-test-device-id-d03128#1"
+  translation_key: "pap"
+  entity_category: null
+  state: "on"
+  action: "idle"
+  current_humidity: 53
+  device_class: "humidifier"
+  friendly_name: "Test device"
+  humidity: 50
+  max_humidity: 70
+  min_humidity: 40
+  supported_features: 0
+  target_humidity_step: 10
+  > turn_on sends {"D03102": 1}
+  > turn_off sends {"D03102": 0}
+  > set_humidity humidity=40 sends {"D03128": 40}
+  > set_humidity humidity=70 sends {"D03128": 70}
+  > set_humidity humidity=41 (nearest step) sends {"D03128": 40}
+  > set_humidity humidity=69 (nearest step) sends {"D03128": 70}
+  > set_humidity humidity=51 (plus button at 50) sends {"D03128": 60}
+  > set_humidity humidity=49 (minus button at 50) sends {"D03128": 40}
+
+light.test_device_display_backlight
+  unique_id: "AC3737-test-device-id-d03105"
+  translation_key: "display_backlight"
+  entity_category: "config"
+  state: "on"
+  brightness: 128
+  color_mode: "brightness"
+  friendly_name: "Test device Display backlight"
+  supported_color_modes: ["brightness"]
+  supported_features: 0
+  > turn_on sends {"D03105": 100}
+  > turn_off sends {"D03105": 0}
+  > turn_on brightness=128 sends {"D03105": 50}
+
+sensor.test_device_humidity
+  unique_id: "AC3737-test-device-id-d03125"
+  translation_key: "humidity"
+  entity_category: null
+  state: "53"
+  device_class: "humidity"
+  friendly_name: "Test device Humidity"
+  state_class: "measurement"
+  unit_of_measurement: "%"
+
+sensor.test_device_indoor_allergen_index
+  unique_id: "AC3737-test-device-id-d03120"
+  translation_key: "indoor_allergen_index"
+  entity_category: null
+  state: "1"
+  friendly_name: "Test device Indoor allergen index"
+  state_class: "measurement"
+
+sensor.test_device_nanoprotect_filter
+  unique_id: "AC3737-test-device-id-nanoprotect_filter"
+  translation_key: "nanoprotect_filter"
+  entity_category: "diagnostic"
+  state: "66"
+  friendly_name: "Test device NanoProtect filter"
+  icon: "pap:nanoprotect_filter"
+  state_class: "measurement"
+  time_remaining: "3168"
+  total: 4800
+  unit_of_measurement: "%"
+
+sensor.test_device_pm2_5
+  unique_id: "AC3737-test-device-id-d03221"
+  translation_key: "pm25"
+  entity_category: null
+  state: "1"
+  device_class: "pm25"
+  friendly_name: "Test device PM2.5"
+  state_class: "measurement"
+  unit_of_measurement: "μg/m³"
+
+sensor.test_device_pre_filter
+  unique_id: "AC3737-test-device-id-pre_filter"
+  translation_key: "pre_filter"
+  entity_category: "diagnostic"
+  state: "94"
+  friendly_name: "Test device Pre-filter"
+  icon: "pap:nanoprotect_filter"
+  state_class: "measurement"
+  time_remaining: "676"
+  total: 720
+  unit_of_measurement: "%"
+
+sensor.test_device_rssi
+  unique_id: "AC3737-test-device-id-rssi"
+  translation_key: "rssi"
+  entity_category: "diagnostic"
+  state: "-55"
+  device_class: "signal_strength"
+  friendly_name: "Test device RSSI"
+  icon: "mdi:wifi-strength-3"
+  state_class: "measurement"
+  unit_of_measurement: "dBm"
+
+sensor.test_device_temperature
+  unique_id: "AC3737-test-device-id-d03224"
+  translation_key: "temperature"
+  entity_category: null
+  state: "22.4"
+  device_class: "temperature"
+  friendly_name: "Test device Temperature"
+  icon: "mdi:thermometer"
+  state_class: "measurement"
+  unit_of_measurement: "°C"
+
+sensor.test_device_wick
+  unique_id: "AC3737-test-device-id-wick"
+  translation_key: "wick"
+  entity_category: "diagnostic"
+  state: "55"
+  friendly_name: "Test device Wick"
+  icon: "mdi:dots-grid"
+  state_class: "measurement"
+  time_remaining: "1310"
+  total: 2400
+  unit_of_measurement: "%"
+
+switch.test_device_child_lock
+  unique_id: "AC3737-test-device-id-d03103"
+  translation_key: "child_lock"
+  entity_category: "config"
+  state: "off"
+  friendly_name: "Test device Child lock"
+  > turn_on sends {"D03103": 1}
+  > turn_off sends {"D03103": 0}

@@ -143,6 +143,26 @@ ruff format --check custom_components/ tests/
 python -m pytest tests/ -x -q
 ```
 
+### Device tests
+
+`tests/test_devices.py` runs for every JSON file in `tests/devices/`. Each file is the
+status of a real device, except those ending in `-made-up`. The text file next to it
+lists the entities, their values and the commands they send. These tests must not import
+device classes or other internal code, so that they still work after a refactoring.
+
+- New model: save the output of `aioairctrl --host $DEVICE_IP status --json` as
+  `tests/devices/<model>.json`. Only replace the `DeviceId` and the name (`name`,
+  `D01-03` or `D01S03`) and format the file with one value per line. Say in the commit
+  message where the status comes from.
+- No real status available: copy the file of a similar model as
+  `tests/devices/<model>-made-up.json`, change the model ID and set `ProductId` to
+  `made-up`. Replace it as soon as someone posts a real one.
+- Intended change: update the text files and check the differences before you commit:
+
+```bash
+python -m pytest tests/test_devices.py --snapshot-update
+```
+
 ### Coverage target
 
 90%+ (to be established)

@@ -1,0 +1,129 @@
+Device: CX7550/01 Test device
+  manufacturer: "Philips"
+  model: "CX7550/01"
+  sw_version: "AWS_Philips_AIR_Combo@2.5"
+
+fan.test_device
+  unique_id: "CX7550-test-device-id"
+  translation_key: "pap"
+  entity_category: null
+  state: "on"
+  device_id: "test-device-id"
+  friendly_name: "Test device"
+  icon: "pap:fan_speed_button"
+  model_id: "CX7550/01"
+  name: "Test device"
+  oscillating: false
+  percentage: 8
+  percentage_step: 8.333333333333334
+  preferred_index: 5
+  preset_mode: null
+  preset_modes: ["auto", "natural", "sleep"]
+  product_id: "made-up"
+  runtime: "2:23:38"
+  software_version: "0.1.4"
+  supported_features: 59
+  wifi_version: "AWS_Philips_AIR_Combo@2.5"
+  > turn_on sends {"D03102": 1}
+  > turn_off sends {"D03102": 0}
+  > set_preset_mode preset_mode="auto" sends {"D03102": 1, "D0310A": 1, "D0310C": 0}
+  > set_preset_mode preset_mode="natural" sends {"D03102": 1, "D0310A": 1, "D0310C": -126}
+  > set_preset_mode preset_mode="sleep" sends {"D03102": 1, "D0310A": 1, "D0310C": 17}
+  > set_percentage percentage=8 sends {"D03102": 1, "D0310A": 1, "D0310C": 1}
+  > set_percentage percentage=16 sends {"D03102": 1, "D0310A": 1, "D0310C": 2}
+  > set_percentage percentage=25 sends {"D03102": 1, "D0310A": 1, "D0310C": 3}
+  > set_percentage percentage=33 sends {"D03102": 1, "D0310A": 1, "D0310C": 4}
+  > set_percentage percentage=41 sends {"D03102": 1, "D0310A": 1, "D0310C": 5}
+  > set_percentage percentage=50 sends {"D03102": 1, "D0310A": 1, "D0310C": 6}
+  > set_percentage percentage=58 sends {"D03102": 1, "D0310A": 1, "D0310C": 7}
+  > set_percentage percentage=66 sends {"D03102": 1, "D0310A": 1, "D0310C": 8}
+  > set_percentage percentage=75 sends {"D03102": 1, "D0310A": 1, "D0310C": 9}
+  > set_percentage percentage=83 sends {"D03102": 1, "D0310A": 1, "D0310C": 10}
+  > set_percentage percentage=91 sends {"D03102": 1, "D0310A": 1, "D0310C": 81}
+  > set_percentage percentage=100 sends {"D03102": 1, "D0310A": 1, "D0310C": 82}
+  > set_percentage percentage=0 sends {"D03102": 0}
+  > oscillate oscillating=true sends {"D0320F": 80}
+  > oscillate oscillating=false sends {"D0320F": 0}
+
+light.test_device_display_backlight
+  unique_id: "CX7550-test-device-id-d03105#2"
+  translation_key: "display_backlight"
+  entity_category: "config"
+  state: "on"
+  brightness: 255
+  color_mode: "brightness"
+  friendly_name: "Test device Display backlight"
+  supported_color_modes: ["brightness"]
+  supported_features: 0
+  > turn_on sends {"D03105": 123}
+  > turn_off sends {"D03105": 0}
+  > turn_on brightness=128 sends {"D03105": 115}
+
+select.test_device_display_indicator
+  unique_id: "CX7550-test-device-id-d0312a"
+  translation_key: "display_indicator"
+  entity_category: "config"
+  state: "temperature"
+  friendly_name: "Test device Display indicator"
+  options: ["fan_speed", "temperature"]
+  > select_option option="fan_speed" sends {"D0312A": 7}
+  > select_option option="temperature" sends {"D0312A": 5}
+
+select.test_device_timer
+  unique_id: "CX7550-test-device-id-d03110#2"
+  translation_key: "timer"
+  entity_category: "config"
+  state: "Off"
+  friendly_name: "Test device Timer"
+  options: ["Off", "1h", "2h", "3h", "4h", "5h", "6h", "7h", "8h", "9h", "10h", "11h", "12h"]
+  > select_option option="Off" sends {"D03110": 0}
+  > select_option option="1h" sends {"D03110": 2}
+  > select_option option="2h" sends {"D03110": 3}
+  > select_option option="3h" sends {"D03110": 4}
+  > select_option option="4h" sends {"D03110": 5}
+  > select_option option="5h" sends {"D03110": 6}
+  > select_option option="6h" sends {"D03110": 7}
+  > select_option option="7h" sends {"D03110": 8}
+  > select_option option="8h" sends {"D03110": 9}
+  > select_option option="9h" sends {"D03110": 10}
+  > select_option option="10h" sends {"D03110": 11}
+  > select_option option="11h" sends {"D03110": 12}
+  > select_option option="12h" sends {"D03110": 13}
+
+sensor.test_device_rssi
+  unique_id: "CX7550-test-device-id-rssi"
+  translation_key: "rssi"
+  entity_category: "diagnostic"
+  state: "-35"
+  device_class: "signal_strength"
+  friendly_name: "Test device RSSI"
+  icon: "mdi:wifi-strength-3"
+  state_class: "measurement"
+  unit_of_measurement: "dBm"
+
+switch.test_device_beep
+  unique_id: "CX7550-test-device-id-d03130"
+  translation_key: "beep"
+  entity_category: "config"
+  state: "on"
+  friendly_name: "Test device Beep"
+  > turn_on sends {"D03130": 100}
+  > turn_off sends {"D03130": 0}
+
+switch.test_device_show_temperature_colour
+  unique_id: "CX7550-test-device-id-d03104"
+  translation_key: "temp_color"
+  entity_category: "config"
+  state: "on"
+  friendly_name: "Test device Show temperature colour"
+  > turn_on sends {"D03104": 100}
+  > turn_off sends {"D03104": 0}
+
+switch.test_device_show_temperature_in_standby
+  unique_id: "CX7550-test-device-id-d03133"
+  translation_key: "temp_in_standby"
+  entity_category: "config"
+  state: "on"
+  friendly_name: "Test device Show temperature in standby"
+  > turn_on sends {"D03133": 1}
+  > turn_off sends {"D03133": 0}

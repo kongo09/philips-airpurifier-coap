@@ -1,0 +1,152 @@
+Device: CX5120/11 Test device
+  manufacturer: "Philips"
+  model: "CX5120/11"
+  sw_version: "AWS_Philips_AIR@84"
+
+climate.test_device
+  unique_id: "CX5120-test-device-id-d0310e"
+  translation_key: "pap"
+  entity_category: null
+  state: "auto"
+  current_temperature: 19.0
+  friendly_name: "Test device"
+  hvac_action: "heating"
+  hvac_modes: ["off", "heat", "auto", "fan_only"]
+  max_temp: 37
+  min_temp: 1
+  preset_mode: "auto"
+  preset_modes: ["auto", "ventilation", "low", "high"]
+  supported_features: 433
+  swing_mode: "on"
+  swing_modes: ["on", "off"]
+  target_temp_step: 1.0
+  temperature: 25.0
+  > turn_on sends {"D03102": 1}
+  > turn_off sends {"D03102": 0}
+  > set_hvac_mode hvac_mode="off" sends {"D03102": 0}
+  > set_hvac_mode hvac_mode="heat" sends {"D03102": 1, "D0310A": 3, "D0310C": 66}
+  > set_hvac_mode hvac_mode="auto" sends {"D03102": 1, "D0310A": 3, "D0310C": 0}
+  > set_hvac_mode hvac_mode="fan_only" sends {"D03102": 1, "D0310A": 1, "D0310C": -127}
+  > set_preset_mode preset_mode="auto" sends {"D03102": 1, "D0310A": 3, "D0310C": 0}
+  > set_preset_mode preset_mode="ventilation" sends {"D03102": 1, "D0310A": 1, "D0310C": -127}
+  > set_preset_mode preset_mode="low" sends {"D03102": 1, "D0310A": 3, "D0310C": 66}
+  > set_preset_mode preset_mode="high" sends {"D03102": 1, "D0310A": 3, "D0310C": 65}
+  > set_swing_mode swing_mode="on" sends {"D0320F": 17222}
+  > set_swing_mode swing_mode="off" sends {"D0320F": 0}
+  > set_temperature temperature=1 sends {"D0310E": 1}
+  > set_temperature temperature=21 sends {"D0310E": 21}
+  > set_temperature temperature=37 sends {"D0310E": 37}
+
+fan.test_device
+  unique_id: "CX5120-test-device-id"
+  translation_key: "pap"
+  entity_category: null
+  state: "on"
+  device_id: "test-device-id"
+  error_code: 0
+  friendly_name: "Test device"
+  icon: "pap:auto_mode_button"
+  model_id: "CX5120/11"
+  name: "Test device"
+  oscillating: true
+  percentage: null
+  percentage_step: 50.0
+  preset_mode: "auto"
+  preset_modes: ["auto", "ventilation", "low", "high"]
+  product_id: "b41d6ad4d91911edb6720217247a73aa"
+  runtime: "9 days, 10:17:58"
+  software_version: "0.2.9"
+  supported_features: 59
+  wifi_version: "AWS_Philips_AIR@84"
+  > turn_on sends {"D03102": 1}
+  > turn_off sends {"D03102": 0}
+  > set_preset_mode preset_mode="auto" sends {"D03102": 1, "D0310A": 3, "D0310C": 0}
+  > set_preset_mode preset_mode="ventilation" sends {"D03102": 1, "D0310A": 1, "D0310C": -127}
+  > set_preset_mode preset_mode="low" sends {"D03102": 1, "D0310A": 3, "D0310C": 66}
+  > set_preset_mode preset_mode="high" sends {"D03102": 1, "D0310A": 3, "D0310C": 65}
+  > set_percentage percentage=50 sends {"D03102": 1, "D0310A": 3, "D0310C": 66}
+  > set_percentage percentage=100 sends {"D03102": 1, "D0310A": 3, "D0310C": 65}
+  > set_percentage percentage=0 sends {"D03102": 0}
+  > oscillate oscillating=true sends {"D0320F": 17222}
+  > oscillate oscillating=false sends {"D0320F": 0}
+
+light.test_device_display_backlight
+  unique_id: "CX5120-test-device-id-d03105"
+  translation_key: "display_backlight"
+  entity_category: "config"
+  state: "on"
+  brightness: 255
+  color_mode: "brightness"
+  friendly_name: "Test device Display backlight"
+  supported_color_modes: ["brightness"]
+  supported_features: 0
+  > turn_on sends {"D03105": 100}
+  > turn_off sends {"D03105": 0}
+  > turn_on brightness=128 sends {"D03105": 50}
+
+number.test_device_target_temperature
+  unique_id: "CX5120-test-device-id-d0310e"
+  translation_key: "target_temperature"
+  entity_category: "config"
+  state: "25"
+  device_class: "temperature"
+  friendly_name: "Test device Target temperature"
+  max: 37
+  min: 1
+  mode: "slider"
+  step: 1
+  unit_of_measurement: "°C"
+  > set_value value=1 sends {"D0310E": 1}
+  > set_value value=37 sends {"D0310E": 37}
+
+select.test_device_timer
+  unique_id: "CX5120-test-device-id-d03110#2"
+  translation_key: "timer"
+  entity_category: "config"
+  state: "Off"
+  friendly_name: "Test device Timer"
+  options: ["Off", "1h", "2h", "3h", "4h", "5h", "6h", "7h", "8h", "9h", "10h", "11h", "12h"]
+  > select_option option="Off" sends {"D03110": 0}
+  > select_option option="1h" sends {"D03110": 2}
+  > select_option option="2h" sends {"D03110": 3}
+  > select_option option="3h" sends {"D03110": 4}
+  > select_option option="4h" sends {"D03110": 5}
+  > select_option option="5h" sends {"D03110": 6}
+  > select_option option="6h" sends {"D03110": 7}
+  > select_option option="7h" sends {"D03110": 8}
+  > select_option option="8h" sends {"D03110": 9}
+  > select_option option="9h" sends {"D03110": 10}
+  > select_option option="10h" sends {"D03110": 11}
+  > select_option option="11h" sends {"D03110": 12}
+  > select_option option="12h" sends {"D03110": 13}
+
+sensor.test_device_rssi
+  unique_id: "CX5120-test-device-id-rssi"
+  translation_key: "rssi"
+  entity_category: "diagnostic"
+  state: "-31"
+  device_class: "signal_strength"
+  friendly_name: "Test device RSSI"
+  icon: "mdi:wifi-strength-3"
+  state_class: "measurement"
+  unit_of_measurement: "dBm"
+
+sensor.test_device_temperature
+  unique_id: "CX5120-test-device-id-d03224"
+  translation_key: "temperature"
+  entity_category: null
+  state: "19.0"
+  device_class: "temperature"
+  friendly_name: "Test device Temperature"
+  icon: "mdi:thermometer"
+  state_class: "measurement"
+  unit_of_measurement: "°C"
+
+switch.test_device_beep
+  unique_id: "CX5120-test-device-id-d03130"
+  translation_key: "beep"
+  entity_category: "config"
+  state: "off"
+  friendly_name: "Test device Beep"
+  > turn_on sends {"D03130": 100}
+  > turn_off sends {"D03130": 0}

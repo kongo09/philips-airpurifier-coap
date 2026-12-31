@@ -67,6 +67,7 @@ light.test_device_display_backlight
   > turn_off sends {"D03105": 0}
   > turn_on brightness=128 sends {"D03105": 115}
   > turn_on effect="auto" sends {"D03105": 101}
+  > turn_on brightness=255 effect="off" (restored by a scene) sends {"D03105": 123}
 
 select.test_device_preferred_index
   unique_id: "AC0951-test-device-id-d0312a#2"

@@ -71,9 +71,6 @@ async def device(hass: HomeAssistant, request: pytest.FixtureRequest) -> AsyncGe
         await hass.async_block_till_done()
         (entry,) = hass.config_entries.async_entries(DOMAIN)
         assert entry.state is ConfigEntryState.LOADED
-        # Some values are only right after a status message that arrives when all entities exist
-        await simulated.settle()
-        await simulated.reset()
 
         yield simulated
 
@@ -143,9 +140,11 @@ def actions(state: State) -> Iterator[Action]:
 
     elif state.domain == "light":
         if "brightness" in attributes["supported_color_modes"]:
-            yield Action("turn_on", {"brightness": 128}, ("state", "on"))
+            yield Action("turn_on", {"brightness": 128}, ("brightness", 128))
         for effect in attributes.get("effect_list") or []:
             yield Action("turn_on", {"effect": effect}, ("effect", effect))
+        if attributes.get("effect_list"):
+            yield Action("turn_on", {"brightness": 255, "effect": "off"}, ("brightness", 255), "restored by a scene")
 
     elif state.domain == "number":
         for value in (attributes["min"], attributes["max"]):

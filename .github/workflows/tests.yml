@@ -8,6 +8,7 @@ on:
     branches: [master]
     paths:
       - "**.py"
+      - "tests/devices/**"
       - "custom_components/**/icons/**"
       - "custom_components/**/icons.json"
       - "custom_components/**/strings.json"
@@ -16,6 +17,7 @@ on:
   pull_request:
     paths:
       - "**.py"
+      - "tests/devices/**"
       - "custom_components/**/icons/**"
       - "custom_components/**/icons.json"
       - "custom_components/**/strings.json"

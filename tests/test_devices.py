@@ -71,7 +71,9 @@ async def device(hass: HomeAssistant, request: pytest.FixtureRequest) -> AsyncGe
         await hass.async_block_till_done()
         (entry,) = hass.config_entries.async_entries(DOMAIN)
         assert entry.state is ConfigEntryState.LOADED
+        # Some values are only right after a status message that arrives when all entities exist
         await simulated.settle()
+        await simulated.reset()
 
         yield simulated
 
@@ -171,18 +173,29 @@ def as_text(value: Any) -> str:
     return json.dumps(value, ensure_ascii=False, default=str)
 
 
-async def test_result(hass: HomeAssistant, device: SimulatedDevice, request: pytest.FixtureRequest) -> None:
-    """The entities, their values and all commands are the same as before.
+async def test_device(
+    hass: HomeAssistant,
+    device: SimulatedDevice,
+    caplog: pytest.LogCaptureFixture,
+    request: pytest.FixtureRequest,
+) -> None:
+    """Everything works as before, and the rules for all devices are kept.
 
-    If a difference is intended, update the text files with `pytest tests/test_devices.py
-    --snapshot-update` and check the changes before you commit them.
+    The text file has the entities, their values and all commands. If a difference is intended,
+    update the files with `pytest tests/test_devices.py --snapshot-update` and check the changes
+    before you commit them.
     """
     (entry,) = hass.config_entries.async_entries(DOMAIN)
     (registered,) = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
     lines = [f"Device: {entry.title}"]
     lines += [f"  {key}: {as_text(getattr(registered, key))}" for key in ("manufacturer", "model", "sw_version")]
+    broken_rules = []
 
-    for entity, state in entities(hass):
+    found = entities(hass)
+    main = [state.entity_id for _, state in found if state.domain in MAIN_DOMAINS]
+    assert main
+
+    for entity, state in found:
         lines += ["", entity.entity_id]
         lines += [
             f"  {key}: {as_text(getattr(entity, key))}" for key in ("unique_id", "translation_key", "entity_category")
@@ -193,64 +206,43 @@ async def test_result(hass: HomeAssistant, device: SimulatedDevice, request: pyt
         for action in actions(state):
             await perform(hass, device, state, action)
             data = " ".join(f"{key}={as_text(value)}" for key, value in action.data.items())
-            sent = ", then ".join(as_text(command) for command in device.commands)
             note = f"({action.note})" if action.note else ""
-            lines.append(f"  > {' '.join(filter(None, (action.service, data, note)))} sends {sent or 'nothing'}")
+            name = " ".join(filter(None, (action.service, data, note)))
+            sent = ", then ".join(as_text(command) for command in device.commands)
+            lines.append(f"  > {name} sends {sent or 'nothing'}")
+
+            # Rule: the entity shows what the user has chosen
+            if action.expected is not None:
+                key, value = action.expected
+                after = hass.states.get(state.entity_id)
+                shown = after.state if key == "state" else after.attributes.get(key)
+                if shown != value:
+                    broken_rules.append(f"{state.entity_id} {name}: {key} is {shown!r}, not {value!r}")
+
+            # Rule: fan, heater and humidifier are always off together
+            if state.domain in MAIN_DOMAINS and action.expected == ("state", "off"):
+                still_on = [other for other in main if hass.states.get(other).state != "off"]
+                if still_on:
+                    broken_rules.append(f"{state.entity_id} {name}: {', '.join(still_on)} still on")
+
+    # Rule: no errors are logged. Home Assistant does this for a unique ID that exists twice.
+    broken_rules += [
+        f"Error in the log: {record.getMessage()}"
+        for when in ("setup", "call")
+        for record in caplog.get_records(when)
+        if record.levelno >= logging.ERROR
+    ]
 
     file = DEVICES / f"{device.name}.txt"
     if request.config.getoption("--snapshot-update"):
         file.write_text("\n".join(lines) + "\n", encoding="utf-8")
     before = file.read_text(encoding="utf-8").splitlines() if file.exists() else []
     changes = list(difflib.unified_diff(before, lines, f"{file.name} (before)", f"{file.name} (now)", n=2, lineterm=""))
+
+    assert not broken_rules, "\n" + "\n".join(broken_rules)
     assert not changes, "\n" + "\n".join(changes)
 
 
 def test_every_result_has_a_device() -> None:
     """A text file without its JSON file is not checked by any test."""
     assert {path.stem for path in DEVICES.glob("*.txt")} == {path.stem for path in DEVICES.glob("*.json")}
-
-
-async def test_shows_what_was_chosen(hass: HomeAssistant, device: SimulatedDevice) -> None:
-    """After every action, the entity shows what the user has chosen."""
-    wrong = []
-    for _, state in entities(hass):
-        for action in actions(state):
-            if action.expected is None:
-                continue
-            await perform(hass, device, state, action)
-            after = hass.states.get(state.entity_id)
-            key, value = action.expected
-            shown = after.state if key == "state" else after.attributes.get(key)
-            if shown != value:
-                wrong.append(f"{state.entity_id} {action.service} {action.data}: {key} is {shown!r}, not {value!r}")
-
-    assert not wrong, "\n".join(wrong)
-
-
-async def test_off_switches_the_whole_device_off(hass: HomeAssistant, device: SimulatedDevice) -> None:
-    """Fan, heater and humidifier are always off together."""
-    main = [state for _, state in entities(hass) if state.domain in MAIN_DOMAINS]
-    assert main
-
-    for state in main:
-        for action in actions(state):
-            if action.expected != ("state", "off"):
-                continue
-            await perform(hass, device, state, action)
-            still_on = [other.entity_id for other in main if hass.states.get(other.entity_id).state != "off"]
-            assert not still_on, f"{state.entity_id} {action.service}"
-
-
-async def test_no_errors(hass: HomeAssistant, device: SimulatedDevice, caplog: pytest.LogCaptureFixture) -> None:
-    """Nothing is logged as an error. Home Assistant does this for a unique ID that exists twice."""
-    for _, state in entities(hass):
-        for action in actions(state):
-            await perform(hass, device, state, action)
-
-    errors = [
-        record.getMessage()
-        for when in ("setup", "call")
-        for record in caplog.get_records(when)
-        if record.levelno >= logging.ERROR
-    ]
-    assert not errors, "\n".join(errors)

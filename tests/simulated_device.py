@@ -26,8 +26,10 @@ class SimulatedDevice:
         self.commands.clear()
 
     async def settle(self) -> None:
-        """Wait until every observer has handled everything we reported."""
+        """Wait until somebody observes us and has handled everything we reported."""
         async with asyncio.timeout(5):
+            while not self._observers:
+                await asyncio.sleep(0)
             for observer in self._observers:
                 await observer.join()
 
@@ -51,9 +53,9 @@ class SimulatedDevice:
     async def observe_status(self) -> AsyncIterator[dict[str, Any]]:
         """Return the status now and after every change."""
         observer: asyncio.Queue = asyncio.Queue()
+        observer.put_nowait(deepcopy(self._status))
         self._observers.append(observer)
         try:
-            yield deepcopy(self._status)
             while True:
                 status = await observer.get()
                 yield status

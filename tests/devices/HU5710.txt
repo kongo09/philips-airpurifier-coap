@@ -1,0 +1,210 @@
+Device: HU5710/00 Test device
+  manufacturer: "Philips"
+  model: "HU5710/00"
+  sw_version: "AWS_Philips_AIR_Combo@5.2"
+
+binary_sensor.test_device_water_tank
+  unique_id: "HU5710-test-device-id-d03240"
+  translation_key: "water_tank"
+  entity_category: "diagnostic"
+  state: "on"
+  device_class: "moisture"
+  friendly_name: "Test device Water tank"
+
+humidifier.test_device
+  unique_id: "HU5710-test-device-id-d03128#2"
+  translation_key: "pap"
+  entity_category: null
+  state: "on"
+  action: "humidifying"
+  available_modes: ["auto", "sleep", "medium", "high"]
+  current_humidity: 38
+  device_class: "humidifier"
+  friendly_name: "Test device"
+  humidity: 60
+  max_humidity: 70
+  min_humidity: 30
+  mode: "auto"
+  supported_features: 1
+  target_humidity_step: 5
+  > turn_on sends {"D03102": 1}
+  > turn_off sends {"D03102": 0}
+  > set_mode mode="auto" sends {"D03102": 1, "D0310C": 0}
+  > set_mode mode="high" sends {"D03102": 1, "D0310C": 65}
+  > set_mode mode="medium" sends {"D03102": 1, "D0310C": 19}
+  > set_mode mode="sleep" sends {"D03102": 1, "D0310C": 17}
+  > set_humidity humidity=30 sends {"D03128": 30}
+  > set_humidity humidity=70 sends {"D03128": 70}
+  > set_humidity humidity=31 (nearest step) sends {"D03128": 30}
+  > set_humidity humidity=69 (nearest step) sends {"D03128": 70}
+  > set_humidity humidity=61 (plus button at 60) sends {"D03128": 65}
+  > set_humidity humidity=59 (minus button at 60) sends {"D03128": 55}
+
+light.test_device_display_backlight
+  unique_id: "HU5710-test-device-id-d03105#2"
+  translation_key: "display_backlight"
+  entity_category: "config"
+  state: "on"
+  brightness: 255
+  color_mode: "brightness"
+  friendly_name: "Test device Display backlight"
+  supported_color_modes: ["brightness"]
+  supported_features: 0
+  > turn_on sends {"D03105": 123}
+  > turn_off sends {"D03105": 0}
+  > turn_on brightness=128 sends {"D03105": 115}
+
+select.test_device_ambient_light_mode
+  unique_id: "HU5710-test-device-id-d03137"
+  translation_key: "ambient_light_mode"
+  entity_category: "config"
+  state: "unknown"
+  friendly_name: "Test device Ambient light mode"
+  options: ["warm", "dawn", "calm", "breath"]
+  > select_option option="warm" sends {"D03137": 1}
+  > select_option option="dawn" sends {"D03137": 2}
+  > select_option option="calm" sends {"D03137": 3}
+  > select_option option="breath" sends {"D03137": 4}
+
+select.test_device_lamp_mode
+  unique_id: "HU5710-test-device-id-d03135#2"
+  translation_key: "lamp_mode"
+  entity_category: "config"
+  state: "humidity"
+  friendly_name: "Test device Lamp mode"
+  options: ["off", "humidity", "ambient_light_mode"]
+  > select_option option="off" sends {"D03135": 0}
+  > select_option option="humidity" sends {"D03135": 1}
+  > select_option option="ambient_light_mode" sends {"D03135": 2}
+
+select.test_device_timer
+  unique_id: "HU5710-test-device-id-d03110#2"
+  translation_key: "timer"
+  entity_category: "config"
+  state: "Off"
+  friendly_name: "Test device Timer"
+  options: ["Off", "1h", "2h", "3h", "4h", "5h", "6h", "7h", "8h", "9h", "10h", "11h", "12h"]
+  > select_option option="Off" sends {"D03110": 0}
+  > select_option option="1h" sends {"D03110": 2}
+  > select_option option="2h" sends {"D03110": 3}
+  > select_option option="3h" sends {"D03110": 4}
+  > select_option option="4h" sends {"D03110": 5}
+  > select_option option="5h" sends {"D03110": 6}
+  > select_option option="6h" sends {"D03110": 7}
+  > select_option option="7h" sends {"D03110": 8}
+  > select_option option="8h" sends {"D03110": 9}
+  > select_option option="9h" sends {"D03110": 10}
+  > select_option option="10h" sends {"D03110": 11}
+  > select_option option="11h" sends {"D03110": 12}
+  > select_option option="12h" sends {"D03110": 13}
+
+sensor.test_device_humidity
+  unique_id: "HU5710-test-device-id-d03125"
+  translation_key: "humidity"
+  entity_category: null
+  state: "38"
+  device_class: "humidity"
+  friendly_name: "Test device Humidity"
+  state_class: "measurement"
+  unit_of_measurement: "%"
+
+sensor.test_device_nanoprotect_filter
+  unique_id: "HU5710-test-device-id-nanoprotect_filter"
+  translation_key: "nanoprotect_filter"
+  entity_category: "diagnostic"
+  state: "100"
+  friendly_name: "Test device NanoProtect filter"
+  icon: "pap:nanoprotect_filter"
+  state_class: "measurement"
+  time_remaining: "1800"
+  total: 1800
+  unit_of_measurement: "%"
+
+sensor.test_device_pre_filter
+  unique_id: "HU5710-test-device-id-pre_filter"
+  translation_key: "pre_filter"
+  entity_category: "diagnostic"
+  state: "100"
+  friendly_name: "Test device Pre-filter"
+  icon: "pap:nanoprotect_filter"
+  state_class: "measurement"
+  time_remaining: "360"
+  total: 360
+  unit_of_measurement: "%"
+
+sensor.test_device_rssi
+  unique_id: "HU5710-test-device-id-rssi"
+  translation_key: "rssi"
+  entity_category: "diagnostic"
+  state: "-48"
+  device_class: "signal_strength"
+  friendly_name: "Test device RSSI"
+  icon: "mdi:wifi-strength-3"
+  state_class: "measurement"
+  unit_of_measurement: "dBm"
+
+sensor.test_device_temperature
+  unique_id: "HU5710-test-device-id-d03224"
+  translation_key: "temperature"
+  entity_category: null
+  state: "21.0"
+  device_class: "temperature"
+  friendly_name: "Test device Temperature"
+  icon: "mdi:thermometer"
+  state_class: "measurement"
+  unit_of_measurement: "°C"
+
+sensor.test_device_time_remaining
+  unique_id: "HU5710-test-device-id-d03211"
+  translation_key: "time_remaining"
+  entity_category: null
+  state: "0"
+  device_class: "duration"
+  friendly_name: "Test device Time remaining"
+  state_class: "measurement"
+  unit_of_measurement: "min"
+
+switch.test_device_auto_quickdry_mode
+  unique_id: "HU5710-test-device-id-d03138"
+  translation_key: "auto_quickdry_mode"
+  entity_category: null
+  state: "on"
+  friendly_name: "Test device Auto quickdry mode"
+  > turn_on sends {"D03138": 1}
+  > turn_off sends {"D03138": 0}
+
+switch.test_device_beep
+  unique_id: "HU5710-test-device-id-d03130"
+  translation_key: "beep"
+  entity_category: "config"
+  state: "on"
+  friendly_name: "Test device Beep"
+  > turn_on sends {"D03130": 100}
+  > turn_off sends {"D03130": 0}
+
+switch.test_device_child_lock
+  unique_id: "HU5710-test-device-id-d03103"
+  translation_key: "child_lock"
+  entity_category: "config"
+  state: "off"
+  friendly_name: "Test device Child lock"
+  > turn_on sends {"D03103": 1}
+  > turn_off sends {"D03103": 0}
+
+switch.test_device_quickdry_mode
+  unique_id: "HU5710-test-device-id-d03139"
+  translation_key: "quickdry_mode"
+  entity_category: null
+  state: "off"
+  friendly_name: "Test device Quickdry mode"
+  > turn_on sends {"D03139": 1}
+  > turn_off sends {"D03139": 0}
+
+switch.test_device_standby_sensors
+  unique_id: "HU5710-test-device-id-d03134"
+  translation_key: "standby_sensors"
+  entity_category: null
+  state: "on"
+  friendly_name: "Test device Standby sensors"
+  > turn_on sends {"D03134": 1}
+  > turn_off sends {"D03134": 0}

@@ -65,7 +65,7 @@ def test_fan_modes() -> None:
 
 @pytest.mark.parametrize("flow", ["config", "options"])
 def test_setup_dialog(flow: str) -> None:
-    """Every step, error and abort reason of the setup dialogs has a text."""
+    """Every step, error, abort reason and final note of the setup dialogs has a text."""
     code = (COMPONENT / "config_flow.py").read_text(encoding="utf-8")
     config, options = code.split("class OptionsFlowHandler")
     code = config if flow == "config" else options
@@ -73,11 +73,28 @@ def test_setup_dialog(flow: str) -> None:
         "step": set(re.findall(r'step_id="(\w+)"', code)),
         "error": set(re.findall(r'errors\[\w+\] = "(\w+)"', code)),
         "abort": set(re.findall(r'reason="(\w+)"', code)),
+        "create_entry": set(re.findall(r'description="(\w+)"', code)),
     }
-    if "_abort_if_unique_id_configured" in code:
-        used["abort"].add("already_configured")
 
     assert {group: set(STRINGS[flow].get(group, {})) for group in used} == used
+
+
+def placeholders(texts: dict, path: str = "") -> Iterator[tuple[str, set[str]]]:
+    """List what is filled in later, such as {name}, for every text."""
+    for key, value in texts.items():
+        if isinstance(value, dict):
+            yield from placeholders(value, f"{path}{key}.")
+        else:
+            yield path + key, set(re.findall(r"{(\w+)}", value))
+
+
+@pytest.mark.parametrize("file", LANGUAGES, ids=lambda file: file.stem)
+def test_placeholders(file: Path) -> None:
+    """A translation must use the same placeholders, otherwise Home Assistant shows the English text."""
+    expected = dict(placeholders(STRINGS))
+
+    for text, used in placeholders(json.loads(file.read_text(encoding="utf-8"))):
+        assert used == expected.get(text, used), text
 
 
 @pytest.mark.parametrize("file", LANGUAGES, ids=lambda file: file.stem)

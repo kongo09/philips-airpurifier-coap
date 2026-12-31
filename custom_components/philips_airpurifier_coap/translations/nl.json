@@ -2,9 +2,13 @@
   "title": "Philips Luchtreiniger",
   "config": {
     "abort": {
-      "already_configured": "Apparaat is al geconfigureerd",
-      "model_unsupported": "Model wordt niet ondersteund",
-      "timeout": "Time-out, kan geen verbinding maken met het apparaat"
+      "already_configured": "{name} is al ingesteld op dit adres.",
+      "address_updated": "{name} is al ingesteld. Het adres is gewijzigd van {old_host} naar {new_host}.",
+      "address_updated_taken": "{name} is al ingesteld. Het adres is gewijzigd van {old_host} naar {new_host}.\n\nDit adres was eerder van {other}. Voeg {other} opnieuw toe met het nieuwe adres, of verwijder het als je het niet meer gebruikt.",
+      "model_unsupported": "Model wordt niet ondersteund"
+    },
+    "create_entry": {
+      "address_taken": "Dit adres was eerder van {other}. Voeg {other} opnieuw toe met het nieuwe adres, of verwijder het als je het niet meer gebruikt."
     },
     "step": {
       "user": {
@@ -19,7 +23,8 @@
     },
     "error": {
       "host": "Geen geldige hostnaam of geldig IP-adres",
-      "connect": "Kan geen verbinding maken met het apparaat"
+      "connect": "Kan geen verbinding maken met het apparaat",
+      "timeout": "Time-out, kan geen verbinding maken met het apparaat"
     }
   },
   "entity": {

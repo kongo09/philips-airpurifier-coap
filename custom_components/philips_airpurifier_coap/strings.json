@@ -2,9 +2,13 @@
   "title": "Philips AirPurifier",
   "config": {
     "abort": {
-      "already_configured": "Device already configured",
-      "model_unsupported": "Model unsupported",
-      "timeout": "Timeout, cannot connect to device"
+      "already_configured": "{name} is already set up at this address.",
+      "address_updated": "{name} is already set up. Its address was changed from {old_host} to {new_host}.",
+      "address_updated_taken": "{name} is already set up. Its address was changed from {old_host} to {new_host}.\n\nThis address used to belong to {other}. Add {other} again with its new address, or delete it if you no longer use it.",
+      "model_unsupported": "Model unsupported"
+    },
+    "create_entry": {
+      "address_taken": "This address used to belong to {other}. Add {other} again with its new address, or delete it if you no longer use it."
     },
     "step": {
       "user": {
@@ -19,7 +23,8 @@
     },
     "error": {
       "host": "Not a valid hostname or IP address",
-      "connect": "Cannot connect to device"
+      "connect": "Cannot connect to device",
+      "timeout": "Timeout, cannot connect to device"
     }
   },
   "options": {

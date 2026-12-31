@@ -2,9 +2,13 @@
   "title": "Philips Hava Temizleyici",
   "config": {
     "abort": {
-      "already_configured": "Cihaz zaten yapılandırılmış",
-      "model_unsupported": "Bu model desteklenmiyor",
-      "timeout": "Zaman aşımı: cihaza bağlanılamıyor"
+      "already_configured": "{name} bu adreste zaten kurulu.",
+      "address_updated": "{name} zaten kurulu. Adresi {old_host} yerine {new_host} olarak değiştirildi.",
+      "address_updated_taken": "{name} zaten kurulu. Adresi {old_host} yerine {new_host} olarak değiştirildi.\n\nBu adres daha önce {other} cihazına aitti. {other} cihazını yeni adresiyle tekrar ekleyin veya artık kullanmıyorsanız silin.",
+      "model_unsupported": "Bu model desteklenmiyor"
+    },
+    "create_entry": {
+      "address_taken": "Bu adres daha önce {other} cihazına aitti. {other} cihazını yeni adresiyle tekrar ekleyin veya artık kullanmıyorsanız silin."
     },
     "step": {
       "user": {
@@ -19,7 +23,8 @@
     },
     "error": {
       "host": "Geçerli bir ana bilgisayar adı veya IP adresi değil",
-      "connect": "Cihaza bağlanılamıyor"
+      "connect": "Cihaza bağlanılamıyor",
+      "timeout": "Zaman aşımı: cihaza bağlanılamıyor"
     }
   },
   "options": {

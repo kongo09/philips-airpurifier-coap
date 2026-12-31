@@ -19,11 +19,14 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.service_info.dhcp import DhcpServiceInfo
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
+from custom_components import philips_airpurifier_coap as integration
+
 from .conftest import Clock
 from .simulated_device import Problem, SimulatedDevice, SimulatedNetwork
 
 DOMAIN = "philips_airpurifier_coap"
 DEVICES = Path(__file__).parent / "devices"
+TEXTS = json.loads((Path(integration.__file__).parent / "strings.json").read_text(encoding="utf-8"))["config"]
 SENSOR = "sensor.test_device_pm2_5"
 HOST = "192.0.2.1"
 OTHER_HOST = "192.0.2.2"
@@ -48,9 +51,8 @@ class Home:
 
     async def add(self, host: str = HOST) -> dict[str, Any]:
         """Add a device by its address."""
-        flows = self.hass.config_entries.flow
-        flow = await flows.async_init(DOMAIN, context={"source": SOURCE_USER})
-        return await self.clock.run(flows.async_configure(flow["flow_id"], {CONF_HOST: host}))
+        flow = await self.hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+        return await self.enter(flow, host)
 
     async def discover(self, host: str = HOST) -> dict[str, Any]:
         """Let the router tell us about a device."""
@@ -61,9 +63,14 @@ class Home:
 
     async def change_address(self, host: str) -> dict[str, Any]:
         """Enter another address in the options."""
-        flows = self.hass.config_entries.options
-        flow = await flows.async_init(self.entry.entry_id)
-        return await self.clock.run(flows.async_configure(flow["flow_id"], {CONF_HOST: host}))
+        flow = await self.hass.config_entries.options.async_init(self.entry.entry_id)
+        return await self.enter(flow, host)
+
+    async def enter(self, dialog: dict[str, Any], host: str) -> dict[str, Any]:
+        """Enter an address in a dialog that is open."""
+        entries = self.hass.config_entries
+        flows = entries.flow if dialog["handler"] == DOMAIN else entries.options
+        return await self.clock.run(flows.async_configure(dialog["flow_id"], {CONF_HOST: host}))
 
     async def start(self, **entry: Any) -> None:
         """Start Home Assistant with a device that was added earlier."""
@@ -116,9 +123,15 @@ async def added(home: Home, device: SimulatedDevice) -> SimulatedDevice:
     return device
 
 
-def make_device(name: str = "AC2729", **status: Any) -> SimulatedDevice:
+def make_device(name: str = "AC2729", /, **status: Any) -> SimulatedDevice:
     """Return a device with the status of a real one."""
     return SimulatedDevice(name, json.loads((DEVICES / f"{name}.json").read_text(encoding="utf-8")) | status)
+
+
+def message(result: dict[str, Any]) -> str:
+    """Return what the user reads when a dialog has ended."""
+    group, key = ("abort", result["reason"]) if "reason" in result else ("create_entry", result["description"])
+    return TEXTS[group][key].format(**result["description_placeholders"]) if key else ""
 
 
 # Adding a device
@@ -147,17 +160,34 @@ async def test_add_discovered(home: Home, device: SimulatedDevice) -> None:
 
 
 @ALL_PROBLEMS
-@pytest.mark.parametrize("way", ["add", "discover"])
-async def test_add_with_problem(home: Home, device: SimulatedDevice, way: str, problem: Problem) -> None:
-    """Without a status there is no device, the user is told so, and no connection stays open."""
+async def test_add_with_problem(home: Home, device: SimulatedDevice, problem: Problem) -> None:
+    """The user is told about a problem, and can try again in the same dialog."""
+    device.fail(problem)
+
+    result = await home.add()
+
+    assert result["errors"]
+    assert result["data_schema"]({}) == {CONF_HOST: HOST}  # still filled in
+    assert not home.hass.config_entries.async_entries(DOMAIN)
+    assert not device.connections
+
+    device.recover()
+    result = await home.enter(result, HOST)
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert await home.follows(device)
+
+
+@ALL_PROBLEMS
+async def test_discover_with_problem(home: Home, device: SimulatedDevice, problem: Problem) -> None:
+    """A discovered device that sends no status is not offered, and no connection stays open."""
     device.fail(problem)
 
     try:
-        result = await getattr(home, way)()
+        result = await home.discover()
     except Exception:
-        assert way == "discover"  # nobody is waiting for the result
+        assert problem is Problem.UNREACHABLE  # nobody is waiting for the result
     else:
-        assert result["type"] is FlowResultType.ABORT or result["errors"]
+        assert result["type"] is FlowResultType.ABORT
     assert not home.hass.config_entries.async_entries(DOMAIN)
     assert not device.connections
 
@@ -174,10 +204,15 @@ async def test_add_unsupported_model(home: Home, network: SimulatedNetwork, way:
 
 
 @WRONG_ADDRESSES
-async def test_add_wrong_address(home: Home, host: str) -> None:
-    """Something that can't be an address is refused at once."""
+async def test_add_wrong_address(home: Home, network: SimulatedNetwork, host: str) -> None:
+    """Something that can't be an address is refused at once, and can be corrected."""
+    network[HOST] = make_device()
+
     result = await home.add(host)
     assert result["errors"] == {CONF_HOST: "host"}
+
+    result = await home.enter(result, HOST)
+    assert result["type"] is FlowResultType.CREATE_ENTRY
 
 
 @pytest.mark.parametrize("host", ["purifier", "purifier2.fritz.box", "mxchip-1", "192.0.2.1", "2001:db8::1"])
@@ -191,20 +226,22 @@ async def test_add_address(home: Home, network: SimulatedNetwork, host: str) -> 
 @pytest.mark.parametrize("way", ["add", "discover"])
 async def test_add_again(home: Home, added: SimulatedDevice, way: str) -> None:
     """Adding the same device twice changes nothing, and the device keeps working."""
+    attempts = added.attempts
     result = await getattr(home, way)()
 
-    assert (result["type"], result["reason"]) == (FlowResultType.ABORT, "already_configured")
-    assert await home.follows(added, within=BACK_AGAIN)
-    assert len(added.connections) == 1
-
-
-async def test_discover_again(home: Home, added: SimulatedDevice) -> None:
-    """The router reports a device again and again. That must not interrupt its connection."""
-    attempts = added.attempts
-    await home.discover()
-
+    assert message(result) == "AC2729/10 Test device is already set up at this address."
     assert await home.follows(added)
     assert added.attempts == attempts
+
+
+async def test_add_again_with_problem(home: Home, added: SimulatedDevice) -> None:
+    """If a device is gone, adding it again must not claim that it is still there."""
+    added.fail(Problem.NO_ANSWER)
+    await home.clock.forward(BACK_AGAIN)
+
+    result = await home.add()
+
+    assert (result["type"], result["errors"]) == (FlowResultType.FORM, {CONF_HOST: "timeout"})
 
 
 @pytest.mark.parametrize("way", ["add", "discover"])
@@ -216,9 +253,48 @@ async def test_add_again_with_new_address(
 
     result = await getattr(home, way)(OTHER_HOST)
 
-    assert (result["type"], result["reason"]) == (FlowResultType.ABORT, "already_configured")
+    assert message(result) == (
+        "AC2729/10 Test device is already set up. Its address was changed from 192.0.2.1 to 192.0.2.2."
+    )
     assert await home.follows(added, within=MINUTE)
     assert len(added.connections) == 1
+
+
+HINT = (
+    "This address used to belong to AC2729/10 Test device. "
+    "Add AC2729/10 Test device again with its new address, or delete it if you no longer use it."
+)
+
+
+async def test_add_at_address_of_other_device(home: Home, network: SimulatedNetwork, added: SimulatedDevice) -> None:
+    """A new device can get the address of one that has moved. The user learns what to do."""
+    network[OTHER_HOST] = network.pop(HOST)
+    network[HOST] = make_device("AC2889", DeviceId="second", name="Second")
+    await home.clock.forward(BACK_AGAIN)
+
+    result = await home.add()
+    assert result["type"] == FlowResultType.CREATE_ENTRY
+    assert message(result) == HINT
+
+    result = await home.add(OTHER_HOST)
+    assert message(result).startswith("AC2729/10 Test device is already set up. Its address was changed")
+    assert await home.follows(added, within=MINUTE)
+
+
+async def test_add_after_swapped_addresses(home: Home, network: SimulatedNetwork, added: SimulatedDevice) -> None:
+    """If two devices have swapped their addresses, adding both again is enough."""
+    network[OTHER_HOST] = make_device("AC2889", DeviceId="second", name="Second")
+    assert message(await home.add(OTHER_HOST)) == ""
+    network[HOST], network[OTHER_HOST] = network[OTHER_HOST], network[HOST]
+    await home.clock.forward(BACK_AGAIN)
+
+    assert message(await home.add()) == (
+        "AC2889/10 Second is already set up. Its address was changed from 192.0.2.2 to 192.0.2.1.\n\n" + HINT
+    )
+    assert message(await home.add(OTHER_HOST)) == (
+        "AC2729/10 Test device is already set up. Its address was changed from 192.0.2.1 to 192.0.2.2."
+    )
+    assert await home.follows(added, within=MINUTE)
 
 
 # Starting Home Assistant
@@ -268,6 +344,19 @@ async def test_start_with_problem(home: Home, device: SimulatedDevice, problem: 
 
     assert await home.follows(device, within=BACK_AGAIN)
     assert len(device.connections) == 1
+
+
+async def test_add_again_after_start_with_problem(home: Home, device: SimulatedDevice) -> None:
+    """If a device was missing at the start and is back, adding it again makes it work at once."""
+    await home.add()
+    await home.unload()
+    device.fail(Problem.UNREACHABLE)
+    await home.clock.run(home.hass.config_entries.async_setup(home.entry.entry_id))
+    assert home.entry.state is ConfigEntryState.SETUP_RETRY
+    device.recover()
+
+    assert message(await home.add()) == "AC2729/10 Test device is already set up at this address."
+    assert await home.follows(device)
 
 
 # Losing the connection
@@ -359,7 +448,7 @@ async def test_change_address_to_other_device(home: Home, network: SimulatedNetw
 async def test_change_address_with_problem(
     home: Home, network: SimulatedNetwork, added: SimulatedDevice, problem: Problem
 ) -> None:
-    """An address without a working device is refused, and the old one stays."""
+    """An address without a working device is refused, the old one stays, and the user can try again."""
     other = network[OTHER_HOST] = make_device()
     other.fail(problem)
 
@@ -368,6 +457,11 @@ async def test_change_address_with_problem(
     assert result["errors"]
     assert not other.connections
     assert await home.follows(added)
+
+    other.recover()
+    result = await home.enter(result, OTHER_HOST)
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert await home.follows(other, within=MINUTE)
 
 
 async def test_reload(home: Home, added: SimulatedDevice) -> None:

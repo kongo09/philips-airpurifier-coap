@@ -79,7 +79,7 @@ class PhilipsEntity(Entity):
     @property
     def available(self):
         """Return if the device is available."""
-        return self.coordinator.status is not None
+        return self.coordinator.status is not None and not self.coordinator.wrong_device
 
     @property
     def _device_status(self) -> dict[str, Any]:

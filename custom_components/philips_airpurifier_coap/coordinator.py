@@ -8,35 +8,58 @@ from collections.abc import Callable
 from typing import Any
 
 from aioairctrl import CoAPClient
+from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryNotReady
 
-from .const import PhilipsApi
+from .const import CONF_DEVICE_ID, DOMAIN, PhilipsApi
 from .timer import Timer
 
 _LOGGER = logging.getLogger(__name__)
 
 MISSED_PACKAGE_COUNT = 3
+# A quiet device reports again after a reconnect, which takes a moment. Leave time for it.
+RUNNING_COUNT = MISSED_PACKAGE_COUNT + 1
+
+
+@callback
+def async_running_entry(hass: HomeAssistant, host: str) -> ConfigEntry | None:
+    """Find the entry of a device that we know is at this address, without asking the device."""
+    for data in hass.data.get(DOMAIN, {}).values():
+        if data.coordinator.host == host and data.coordinator.hears_from_device:
+            return data.coordinator.entry
+    return None
 
 
 class Coordinator:
     """Class to coordinate the data requests from the Philips API."""
 
-    def __init__(self, hass: HomeAssistant, client: CoAPClient, host: str, status: dict[str, Any] | None) -> None:
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        entry: ConfigEntry,
+        client: CoAPClient,
+        host: str,
+        status: dict[str, Any] | None,
+    ) -> None:
         """Initialize the Coordinator.
 
         :param hass: HomeAssistant instance.
+        :param entry: Config entry of the device.
         :param client: CoAPClient instance.
         :param host: Host address of the device.
         :param status: Initial status of the device.
         """
 
         self.hass = hass
+        self.entry = entry
         self.client = client
         self.host = host
         self.status = status
 
         self._last_report: float | None = None
+        # Another device has the address of ours, so we neither show its values nor control it.
+        self.wrong_device = False
 
         self._listeners: list[CALLBACK_TYPE] = []
         self._task: Task | None = None
@@ -51,14 +74,35 @@ class Coordinator:
         )
         self._timer_disconnected.setAutoRestart(True)
 
-    def hears_from(self, device_id: str) -> bool:
-        """Return True if this device has reported lately, and no other one has taken its address."""
+    @property
+    def hears_from_device(self) -> bool:
+        """Return True if our device has reported lately, and no other one has taken its address."""
         return (
-            self._last_report is not None
-            and self.hass.loop.time() - self._last_report < self._timeout * MISSED_PACKAGE_COUNT
-            and self.status is not None
-            and self.status.get(PhilipsApi.DEVICE_ID) == device_id
+            not self.wrong_device
+            and self._last_report is not None
+            and self.hass.loop.time() - self._last_report < self._timeout * RUNNING_COUNT
         )
+
+    def _is_wrong_device(self, status: dict[str, Any]) -> bool:
+        """Return True if this is the status of another device. The ID of a device never changes."""
+        return status.get(PhilipsApi.DEVICE_ID) not in (None, self.entry.data[CONF_DEVICE_ID])
+
+    @callback
+    def _set_wrong_device(self, wrong_device: bool) -> None:
+        """Remember if another device has our address, and tell the user once."""
+        if wrong_device and not self.wrong_device:
+            _LOGGER.warning(
+                "Another device answers at %s, the address of %s. Add %s again with its new address",
+                self.host,
+                self.entry.title,
+                self.entry.title,
+            )
+        self.wrong_device = wrong_device
+
+    @callback
+    def _notify_listeners(self) -> None:
+        for update_callback in self._listeners:
+            update_callback()
 
     async def shutdown(self):
         """Shutdown the API connection."""
@@ -88,6 +132,13 @@ class Coordinator:
 
     async def reconnect(self):
         """Reconnect to the API connection."""
+
+        # A device only reports to whoever asked last, so asking it here would take the
+        # updates away from the entry it belongs to.
+        if async_running_entry(self.hass, self.host) not in (None, self.entry):
+            self._set_wrong_device(True)
+            self._notify_listeners()
+            return
 
         try:
             if self._reconnect_task is not None:
@@ -127,7 +178,7 @@ class Coordinator:
         """Refresh the data for the first time."""
 
         try:
-            self.status, timeout = await asyncio.wait_for(self.client.get_status(), timeout=30)
+            status, timeout = await asyncio.wait_for(self.client.get_status(), timeout=30)
             self._timeout = timeout
             if self._timer_disconnected is not None:
                 self._timer_disconnected.setTimeout(timeout * MISSED_PACKAGE_COUNT)
@@ -136,6 +187,11 @@ class Coordinator:
         except Exception as ex:
             _LOGGER.exception("Config not ready, first refresh failed for host %s", self.host)
             raise ConfigEntryNotReady from ex
+
+        if self._is_wrong_device(status):
+            self._set_wrong_device(True)
+            raise ConfigEntryNotReady
+        self.status = status
 
     @callback
     def async_add_listener(self, update_callback: CALLBACK_TYPE) -> Callable[[], None]:
@@ -168,11 +224,15 @@ class Coordinator:
         """Observe the status of the device."""
 
         async for status in self.client.observe_status():
+            self._set_wrong_device(self._is_wrong_device(status))
+            if self.wrong_device:
+                # Stop listening. The timer looks again later if our device is back.
+                self._notify_listeners()
+                return
             self.status = status
             self._last_report = self.hass.loop.time()
             self._timer_disconnected.reset()
-            for update_callback in self._listeners:
-                update_callback()
+            self._notify_listeners()
 
     def _start_observing(self) -> None:
         """Schedule state observation."""

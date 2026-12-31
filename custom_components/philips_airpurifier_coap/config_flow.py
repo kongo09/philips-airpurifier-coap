@@ -23,6 +23,7 @@ from homeassistant.helpers.service_info.dhcp import DhcpServiceInfo
 from homeassistant.util.timeout import TimeoutManager
 
 from .const import CONF_DEVICE_ID, CONF_MODEL, CONF_STATUS, DOMAIN, PhilipsApi
+from .coordinator import async_running_entry
 from .helpers import extract_model, extract_name, normalize_connection_mac
 from .philips import model_to_class
 
@@ -264,15 +265,6 @@ class PhilipsAirPurifierConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         raise AbortFlow(reason="address_updated", description_placeholders=placeholders)
 
     @callback
-    def _async_running_entry(self, host: str) -> ConfigEntry | None:
-        """Find the entry of a device that we know is at this address, without asking the device."""
-        for entry in self._async_current_entries(include_ignore=False):
-            running = self.hass.data.get(DOMAIN, {}).get(entry.entry_id)
-            if running and entry_host(entry) == host and running.coordinator.hears_from(entry.data[CONF_DEVICE_ID]):
-                return entry
-        return None
-
-    @callback
     def _async_other_entry(self, host: str) -> ConfigEntry | None:
         """Find another device that is still configured with the address of this one."""
         for entry in self._async_current_entries(include_ignore=False):
@@ -333,7 +325,7 @@ class PhilipsAirPurifierConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             errors[CONF_HOST] = "host"
 
         # A probe takes the updates away from a running device, so don't ask it again.
-        elif config_entry_data is not None and (entry := self._async_running_entry(config_entry_data[CONF_HOST])):
+        elif config_entry_data is not None and (entry := async_running_entry(self.hass, config_entry_data[CONF_HOST])):
             return self.async_abort(reason="already_configured", description_placeholders={"name": entry.title})
 
         # user input was provided, so check and save it

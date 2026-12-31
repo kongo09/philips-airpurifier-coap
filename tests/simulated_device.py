@@ -32,6 +32,8 @@ class SimulatedDevice:
         self.attempts = 0
         self.waiting = 0
         self.connections: list[SimulatedConnection] = []
+        # How many seconds it takes to connect
+        self.delay = 0
 
     @property
     def status(self) -> dict[str, Any]:
@@ -88,6 +90,7 @@ class SimulatedDevice:
         self.waiting += 1
         try:
             await self._answer(Problem.NO_ANSWER)
+            await asyncio.sleep(self.delay)
         finally:
             self.waiting -= 1
         connection = SimulatedConnection(self)

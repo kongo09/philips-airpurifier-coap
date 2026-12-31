@@ -11,6 +11,7 @@ from aioairctrl import CoAPClient
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryNotReady
 
+from .const import PhilipsApi
 from .timer import Timer
 
 _LOGGER = logging.getLogger(__name__)
@@ -35,6 +36,8 @@ class Coordinator:
         self.host = host
         self.status = status
 
+        self._last_report: float | None = None
+
         self._listeners: list[CALLBACK_TYPE] = []
         self._task: Task | None = None
 
@@ -47,6 +50,15 @@ class Coordinator:
             autostart=True,
         )
         self._timer_disconnected.setAutoRestart(True)
+
+    def hears_from(self, device_id: str) -> bool:
+        """Return True if this device has reported lately, and no other one has taken its address."""
+        return (
+            self._last_report is not None
+            and self.hass.loop.time() - self._last_report < self._timeout * MISSED_PACKAGE_COUNT
+            and self.status is not None
+            and self.status.get(PhilipsApi.DEVICE_ID) == device_id
+        )
 
     async def shutdown(self):
         """Shutdown the API connection."""
@@ -157,6 +169,7 @@ class Coordinator:
 
         async for status in self.client.observe_status():
             self.status = status
+            self._last_report = self.hass.loop.time()
             self._timer_disconnected.reset()
             for update_callback in self._listeners:
                 update_callback()

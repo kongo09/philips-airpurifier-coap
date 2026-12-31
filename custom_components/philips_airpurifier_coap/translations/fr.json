@@ -2,9 +2,13 @@
   "title": "Philips AirPurifier",
   "config": {
     "abort": {
-      "already_configured": "Appareil déjà configuré",
-      "model_unsupported": "Modèle non pris en charge",
-      "timeout": "Délai dépassé, impossible de se connecter à l'appareil"
+      "already_configured": "{name} est déjà configuré à cette adresse.",
+      "address_updated": "{name} est déjà configuré. L'adresse {old_host} a été remplacée par {new_host}.",
+      "address_updated_taken": "{name} est déjà configuré. L'adresse {old_host} a été remplacée par {new_host}.\n\nCette adresse appartenait auparavant à {other}. Ajoutez à nouveau {other} avec sa nouvelle adresse, ou supprimez-le si vous ne l'utilisez plus.",
+      "model_unsupported": "Modèle non pris en charge"
+    },
+    "create_entry": {
+      "address_taken": "Cette adresse appartenait auparavant à {other}. Ajoutez à nouveau {other} avec sa nouvelle adresse, ou supprimez-le si vous ne l'utilisez plus."
     },
     "step": {
       "user": {
@@ -19,7 +23,8 @@
     },
     "error": {
       "host": "Nom d'hôte ou adresse IP non valide",
-      "connect": "Impossible de se connecter à l'appareil"
+      "connect": "Impossible de se connecter à l'appareil",
+      "timeout": "Délai dépassé, impossible de se connecter à l'appareil"
     }
   },
   "options": {

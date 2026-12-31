@@ -2,9 +2,13 @@
   "title": "Philips AirPurifier",
   "config": {
     "abort": {
-      "already_configured": "Zariadenie je už konfigurované",
-      "model_unsupported": "Nepodporovaný model",
-      "timeout": "Časový limit, nemôže sa pripojiť k zariadeniu"
+      "already_configured": "{name} je už nastavené na tejto adrese.",
+      "address_updated": "{name} je už nastavené. Adresa bola zmenená z {old_host} na {new_host}.",
+      "address_updated_taken": "{name} je už nastavené. Adresa bola zmenená z {old_host} na {new_host}.\n\nTáto adresa predtým patrila zariadeniu {other}. Pridajte {other} znova s novou adresou alebo ho odstráňte, ak ho už nepoužívate.",
+      "model_unsupported": "Nepodporovaný model"
+    },
+    "create_entry": {
+      "address_taken": "Táto adresa predtým patrila zariadeniu {other}. Pridajte {other} znova s novou adresou alebo ho odstráňte, ak ho už nepoužívate."
     },
     "step": {
       "user": {
@@ -19,7 +23,8 @@
     },
     "error": {
       "host": "Neplatné meno hostiteľa alebo adresa IP",
-      "connect": "Nemôžné pripojiť sa k zariadeniu"
+      "connect": "Nemôžné pripojiť sa k zariadeniu",
+      "timeout": "Časový limit, nemôže sa pripojiť k zariadeniu"
     }
   }
 }

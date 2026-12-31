@@ -2,9 +2,13 @@
   "title": "Philips AirPurifier",
   "config": {
     "abort": {
-      "already_configured": "Dispozitiv deja configurat",
-      "model_unsupported": "Modelul nu este suportat",
-      "timeout": "Timeout, nu se poate conecta la dispozitiv"
+      "already_configured": "{name} este deja configurat la această adresă.",
+      "address_updated": "{name} este deja configurat. Adresa a fost schimbată din {old_host} în {new_host}.",
+      "address_updated_taken": "{name} este deja configurat. Adresa a fost schimbată din {old_host} în {new_host}.\n\nAceastă adresă a aparținut anterior dispozitivului {other}. Adăugați din nou {other} cu noua adresă sau ștergeți-l dacă nu îl mai folosiți.",
+      "model_unsupported": "Modelul nu este suportat"
+    },
+    "create_entry": {
+      "address_taken": "Această adresă a aparținut anterior dispozitivului {other}. Adăugați din nou {other} cu noua adresă sau ștergeți-l dacă nu îl mai folosiți."
     },
     "step": {
       "user": {
@@ -19,7 +23,8 @@
     },
     "error": {
       "host": "Nume de gazdă sau adresă IP nevalidă",
-      "connect": "Nu se poate conecta la dispozitiv"
+      "connect": "Nu se poate conecta la dispozitiv",
+      "timeout": "Timeout, nu se poate conecta la dispozitiv"
     }
   }
 }

@@ -138,7 +138,7 @@ class PhilipsAirPurifierConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             elif entry.state is ConfigEntryState.SETUP_RETRY:
                 # The device is online again, so don't wait for the next retry.
                 self.hass.config_entries.async_schedule_reload(entry.entry_id)
-            return self.async_abort(reason="already_configured")
+            return self.async_abort(reason="already_configured", description_placeholders={"name": entry.title})
 
         self._host = discovery_info.ip
         _LOGGER.debug("trying to configure host: %s", self._host)
@@ -247,9 +247,50 @@ class PhilipsAirPurifierConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     async def _async_abort_if_configured(self, unique_id: str, host: str) -> None:
         """Abort if the device is already configured, and point its entry at the host."""
         entry = await self.async_set_unique_id(unique_id)
-        if entry is not None and entry.source != SOURCE_IGNORE and async_set_entry_host(self.hass, entry, host):
-            raise AbortFlow("already_configured")
-        self._abort_if_unique_id_configured()
+        if entry is None or entry.source == SOURCE_IGNORE:
+            # The user can still add an ignored device, but it isn't discovered again.
+            self._abort_if_unique_id_configured()
+            return
+
+        placeholders = {"name": entry.title, "old_host": entry_host(entry), "new_host": host}
+        if not async_set_entry_host(self.hass, entry, host):
+            if entry.state is ConfigEntryState.SETUP_RETRY:
+                # The device has just answered, so don't wait for the next retry.
+                self.hass.config_entries.async_schedule_reload(entry.entry_id)
+            raise AbortFlow(reason="already_configured", description_placeholders=placeholders)
+        if (other := self._async_other_entry(host)) is not None:
+            placeholders["other"] = other.title
+            raise AbortFlow(reason="address_updated_taken", description_placeholders=placeholders)
+        raise AbortFlow(reason="address_updated", description_placeholders=placeholders)
+
+    @callback
+    def _async_running_entry(self, host: str) -> ConfigEntry | None:
+        """Find the entry of a device that we know is at this address, without asking the device."""
+        for entry in self._async_current_entries(include_ignore=False):
+            running = self.hass.data.get(DOMAIN, {}).get(entry.entry_id)
+            if running and entry_host(entry) == host and running.coordinator.hears_from(entry.data[CONF_DEVICE_ID]):
+                return entry
+        return None
+
+    @callback
+    def _async_other_entry(self, host: str) -> ConfigEntry | None:
+        """Find another device that is still configured with the address of this one."""
+        for entry in self._async_current_entries(include_ignore=False):
+            if entry_host(entry) == host and entry.unique_id != self.unique_id:
+                return entry
+        return None
+
+    @callback
+    def _async_create_device(self, title: str, data: dict[str, Any]) -> ConfigFlowResult:
+        """Create the entry, and tell the user if its address used to belong to another device."""
+        if (other := self._async_other_entry(data[CONF_HOST])) is None:
+            return self.async_create_entry(title=title, data=data)
+        return self.async_create_entry(
+            title=title,
+            data=data,
+            description="address_taken",
+            description_placeholders={"other": other.title},
+        )
 
     async def async_step_confirm(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Confirm the dhcp discovered data."""
@@ -271,7 +312,7 @@ class PhilipsAirPurifierConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
             config_entry_name = f"{self._model} {self._name}"
 
-            return self.async_create_entry(title=config_entry_name, data=user_input)
+            return self._async_create_device(config_entry_name, user_input)
 
         _LOGGER.debug("showing confirmation form")
         # show the form to the user
@@ -291,6 +332,10 @@ class PhilipsAirPurifierConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if config_entry_data is not None and not host_valid(config_entry_data[CONF_HOST]):
             errors[CONF_HOST] = "host"
 
+        # A probe takes the updates away from a running device, so don't ask it again.
+        elif config_entry_data is not None and (entry := self._async_running_entry(config_entry_data[CONF_HOST])):
+            return self.async_abort(reason="already_configured", description_placeholders={"name": entry.title})
+
         # user input was provided, so check and save it
         elif config_entry_data is not None:
             try:
@@ -302,8 +347,8 @@ class PhilipsAirPurifierConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     status = await async_get_status(self._host)
 
                 except TimeoutError:
-                    _LOGGER.warning(r"Timeout, host %s doesn't answer, aborting", self._host)
-                    return self.async_abort(reason="timeout")
+                    _LOGGER.warning(r"Timeout, host %s doesn't answer", self._host)
+                    raise
 
                 except Exception as ex:
                     _LOGGER.warning(r"Failed to connect: %s", ex)
@@ -361,8 +406,10 @@ class PhilipsAirPurifierConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 await self._async_abort_if_configured(config_entry_unique_id, self._host)
 
                 # compile a name and return the config entry
-                return self.async_create_entry(title=config_entry_name, data=config_entry_data)
+                return self._async_create_device(config_entry_name, config_entry_data)
 
+            except TimeoutError:
+                errors[CONF_HOST] = "timeout"
             except exceptions.ConfigEntryNotReady:
                 errors[CONF_HOST] = "connect"
 

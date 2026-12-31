@@ -2,9 +2,13 @@
   "title": "Philips AirPurifier",
   "config": {
     "abort": {
-      "already_configured": "Gerät is bereits konfiguriert",
-      "model_unsupported": "Modell nicht unterstützt",
-      "timeout": "Timeout, Verbindung zum Gerät nicht möglich"
+      "already_configured": "{name} ist unter dieser Adresse bereits eingerichtet.",
+      "address_updated": "{name} ist bereits eingerichtet. Die Adresse wurde von {old_host} auf {new_host} geändert.",
+      "address_updated_taken": "{name} ist bereits eingerichtet. Die Adresse wurde von {old_host} auf {new_host} geändert.\n\nDiese Adresse gehörte vorher zu {other}. Füge {other} mit der neuen Adresse noch einmal hinzu oder lösche den Eintrag, wenn du das Gerät nicht mehr verwendest.",
+      "model_unsupported": "Modell nicht unterstützt"
+    },
+    "create_entry": {
+      "address_taken": "Diese Adresse gehörte vorher zu {other}. Füge {other} mit der neuen Adresse noch einmal hinzu oder lösche den Eintrag, wenn du das Gerät nicht mehr verwendest."
     },
     "step": {
       "user": {
@@ -19,7 +23,8 @@
     },
     "error": {
       "host": "Kein gültiger Hostname und keine gültige IP-Adresse",
-      "connect": "Verbindung zum Gerät nicht möglich"
+      "connect": "Verbindung zum Gerät nicht möglich",
+      "timeout": "Timeout, Verbindung zum Gerät nicht möglich"
     }
   },
   "options": {

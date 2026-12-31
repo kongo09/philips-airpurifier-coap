@@ -115,7 +115,7 @@ class Coordinator:
         """Refresh the data for the first time."""
 
         try:
-            self.status, timeout = await self.client.get_status()
+            self.status, timeout = await asyncio.wait_for(self.client.get_status(), timeout=30)
             self._timeout = timeout
             if self._timer_disconnected is not None:
                 self._timer_disconnected.setTimeout(timeout * MISSED_PACKAGE_COUNT)

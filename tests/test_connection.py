@@ -35,14 +35,6 @@ BACK_AGAIN = 5 * MINUTE
 ALL_PROBLEMS = pytest.mark.parametrize("problem", Problem, ids=lambda problem: problem.name.lower())
 
 
-def known_problem(reason: str) -> pytest.MarkDecorator:
-    """Mark a test that shows a bug. Once the bug is fixed, the test fails until the mark is removed."""
-    return pytest.mark.xfail(strict=True, reason=reason)
-
-
-STAYS_CONNECTED = known_problem("the connection stays open if the device sends no status")
-
-
 class Home:
     """What a user does with Home Assistant."""
 
@@ -153,12 +145,8 @@ async def test_add_discovered(home: Home, device: SimulatedDevice) -> None:
 
 @ALL_PROBLEMS
 @pytest.mark.parametrize("way", ["add", "discover"])
-async def test_add_with_problem(
-    home: Home, device: SimulatedDevice, way: str, problem: Problem, request: pytest.FixtureRequest
-) -> None:
+async def test_add_with_problem(home: Home, device: SimulatedDevice, way: str, problem: Problem) -> None:
     """Without a status there is no device, the user is told so, and no connection stays open."""
-    if problem is Problem.QUIET:
-        request.node.add_marker(STAYS_CONNECTED)
     device.fail(problem)
 
     try:
@@ -182,7 +170,6 @@ async def test_add_unsupported_model(home: Home, network: SimulatedNetwork, way:
     assert not device.connections
 
 
-@known_problem("the user only sees an unknown error")
 async def test_add_wrong_address(home: Home) -> None:
     """Something that can't be an address is refused at once."""
     result = await home.add("not an address")
@@ -256,12 +243,8 @@ async def test_start_with_stored_entry(
 
 @ALL_PROBLEMS
 @pytest.mark.parametrize("with_status", [True, False], ids=["with status", "without status"])
-async def test_start_with_problem(
-    home: Home, device: SimulatedDevice, problem: Problem, with_status: bool, request: pytest.FixtureRequest
-) -> None:
+async def test_start_with_problem(home: Home, device: SimulatedDevice, problem: Problem, with_status: bool) -> None:
     """A device that doesn't work at the start is there once it works."""
-    if problem is Problem.QUIET and not with_status:
-        request.node.add_marker(known_problem("the start waits forever for the status"))
     device.fail(problem)
     data = {"host": HOST, "model": "AC2729", "name": "Test device", "device_id": "test-device-id"}
     if with_status:
@@ -354,11 +337,9 @@ async def test_change_address_to_other_device(home: Home, network: SimulatedNetw
 
 @ALL_PROBLEMS
 async def test_change_address_with_problem(
-    home: Home, network: SimulatedNetwork, added: SimulatedDevice, problem: Problem, request: pytest.FixtureRequest
+    home: Home, network: SimulatedNetwork, added: SimulatedDevice, problem: Problem
 ) -> None:
     """An address without a working device is refused, and the old one stays."""
-    if problem is Problem.QUIET:
-        request.node.add_marker(STAYS_CONNECTED)
     other = network[OTHER_HOST] = make_device()
     other.fail(problem)
 

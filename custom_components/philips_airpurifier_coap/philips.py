@@ -1153,8 +1153,6 @@ class PhilipsAC3059(PhilipsAC305x):
 class PhilipsAC3210(PhilipsAC22xx):
     """AC3210."""
 
-    AVAILABLE_SELECTS: ClassVar = [PhilipsApi.NEW_PREFERRED_INDEX]
-
 
 class PhilipsAC3220(PhilipsAC3210):
     """AC3220."""

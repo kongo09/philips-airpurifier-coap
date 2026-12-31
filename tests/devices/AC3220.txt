@@ -66,16 +66,6 @@ select.test_device_lamp_mode
   > select_option option="ambient_light_mode" sends {"D03135": 2}
 
 select.test_device_preferred_index
-  unique_id: "AC3220-test-device-id-d03-42"
-  translation_key: "preferred_index"
-  entity_category: "config"
-  state: "unknown"
-  friendly_name: "Test device Preferred index"
-  options: ["indoor_allergen_index", "pm25"]
-  > select_option option="indoor_allergen_index" sends {"D03-42": "IAI"}
-  > select_option option="pm25" sends {"D03-42": "PM2.5"}
-
-select.test_device_preferred_index_2
   unique_id: "AC3220-test-device-id-d0312a#1"
   translation_key: "preferred_index"
   entity_category: "config"

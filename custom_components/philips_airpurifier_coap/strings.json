@@ -18,7 +18,7 @@
       }
     },
     "error": {
-      "host": "Device address is required",
+      "host": "Not a valid hostname or IP address",
       "connect": "Cannot connect to device"
     }
   },
@@ -32,7 +32,7 @@
       }
     },
     "error": {
-      "host": "Device address is required",
+      "host": "Not a valid hostname or IP address",
       "connect": "Cannot connect to device",
       "timeout": "Timeout, cannot connect to device",
       "different_device": "The device at this address is not the same as the configured device"

@@ -18,7 +18,7 @@
       }
     },
     "error": {
-      "host": "Adresse des Gerätes ist erforderlich",
+      "host": "Kein gültiger Hostname und keine gültige IP-Adresse",
       "connect": "Verbindung zum Gerät nicht möglich"
     }
   },
@@ -32,7 +32,7 @@
       }
     },
     "error": {
-      "host": "Adresse des Gerätes ist erforderlich",
+      "host": "Kein gültiger Hostname und keine gültige IP-Adresse",
       "connect": "Verbindung zum Gerät nicht möglich",
       "timeout": "Timeout, Verbindung zum Gerät nicht möglich",
       "different_device": "Das Gerät unter dieser Adresse ist nicht das konfigurierte Gerät"

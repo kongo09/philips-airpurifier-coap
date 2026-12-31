@@ -18,7 +18,7 @@
       }
     },
     "error": {
-      "host": "Cihaz adresi gerekli",
+      "host": "Geçerli bir ana bilgisayar adı veya IP adresi değil",
       "connect": "Cihaza bağlanılamıyor"
     }
   },
@@ -32,7 +32,7 @@
       }
     },
     "error": {
-      "host": "Cihaz adresi gerekli",
+      "host": "Geçerli bir ana bilgisayar adı veya IP adresi değil",
       "connect": "Cihaza bağlanılamıyor",
       "timeout": "Zaman aşımı: cihaza bağlanılamıyor",
       "different_device": "Bu adresteki cihaz, yapılandırılmış cihazla aynı değil"

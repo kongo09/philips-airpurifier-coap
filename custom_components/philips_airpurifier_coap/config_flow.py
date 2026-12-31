@@ -64,7 +64,12 @@ def host_valid(host: str) -> bool:
     except ValueError:
         pass
     disallowed = re.compile(r"[^a-zA-Z\d\-]")
-    return all(x and not disallowed.search(x) for x in host.split("."))
+    parts = host.split(".")
+    # A hostname doesn't end with a number, so this is an incomplete or wrong IP address.
+    # Don't try it: "192.16" is a short form of 192.0.0.16, and we would wait for an answer.
+    if parts[-1].isdigit():
+        return False
+    return all(x and not disallowed.search(x) for x in parts)
 
 
 async def async_get_status(host: str) -> dict[str, Any]:

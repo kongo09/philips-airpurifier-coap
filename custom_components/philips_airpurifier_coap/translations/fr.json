@@ -18,7 +18,7 @@
       }
     },
     "error": {
-      "host": "L'adresse de l'appareil est obligatoire",
+      "host": "Nom d'hôte ou adresse IP non valide",
       "connect": "Impossible de se connecter à l'appareil"
     }
   },
@@ -32,7 +32,7 @@
       }
     },
     "error": {
-      "host": "L'adresse de l'appareil est obligatoire",
+      "host": "Nom d'hôte ou adresse IP non valide",
       "connect": "Impossible de se connecter à l'appareil",
       "timeout": "Délai dépassé, impossible de se connecter à l'appareil",
       "different_device": "L'appareil à cette adresse n'est pas l'appareil configuré"

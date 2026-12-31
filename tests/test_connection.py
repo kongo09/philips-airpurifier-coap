@@ -33,6 +33,9 @@ MINUTE = 60
 BACK_AGAIN = 5 * MINUTE
 
 ALL_PROBLEMS = pytest.mark.parametrize("problem", Problem, ids=lambda problem: problem.name.lower())
+WRONG_ADDRESSES = pytest.mark.parametrize(
+    "host", ["", "not an address", "192.16", "192.168.1", "192.168.1.300", "1234", "purifier..local"]
+)
 
 
 class Home:
@@ -170,10 +173,19 @@ async def test_add_unsupported_model(home: Home, network: SimulatedNetwork, way:
     assert not device.connections
 
 
-async def test_add_wrong_address(home: Home) -> None:
+@WRONG_ADDRESSES
+async def test_add_wrong_address(home: Home, host: str) -> None:
     """Something that can't be an address is refused at once."""
-    result = await home.add("not an address")
+    result = await home.add(host)
     assert result["errors"] == {CONF_HOST: "host"}
+
+
+@pytest.mark.parametrize("host", ["purifier", "purifier2.fritz.box", "mxchip-1", "192.0.2.1", "2001:db8::1"])
+async def test_add_address(home: Home, network: SimulatedNetwork, host: str) -> None:
+    """Hostnames and complete IP addresses are fine."""
+    device = network[host] = make_device()
+    await home.add(host)
+    assert await home.follows(device)
 
 
 @pytest.mark.parametrize("way", ["add", "discover"])
@@ -322,6 +334,14 @@ async def test_change_address_back(home: Home, network: SimulatedNetwork, added:
 
     assert await home.follows(added, within=MINUTE)
     assert len(added.connections) == 1
+
+
+@WRONG_ADDRESSES
+async def test_change_address_to_wrong_one(home: Home, added: SimulatedDevice, host: str) -> None:
+    """Something that can't be an address is refused at once, and the old one stays."""
+    result = await home.change_address(host)
+    assert result["errors"] == {CONF_HOST: "host"}
+    assert await home.follows(added)
 
 
 async def test_change_address_to_other_device(home: Home, network: SimulatedNetwork, added: SimulatedDevice) -> None:

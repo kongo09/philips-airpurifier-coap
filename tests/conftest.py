@@ -3,11 +3,12 @@
 import asyncio
 from collections.abc import AsyncGenerator, Coroutine, Generator
 from typing import Any
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import AsyncMock, MagicMock, PropertyMock, patch
 
 import pytest
 from aioairctrl import CoAPClient
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.entity import Entity
 
 from custom_components import philips_airpurifier_coap as integration
 
@@ -34,6 +35,13 @@ def network(hass: HomeAssistant) -> Generator[SimulatedNetwork]:
         patch.object(integration, "get_mac_address", return_value=None),
     ):
         yield simulated
+
+
+@pytest.fixture
+def all_entities() -> Generator[None]:
+    """Also enable the entities that are disabled by default."""
+    with patch.object(Entity, "entity_registry_enabled_default", new_callable=PropertyMock, return_value=True):
+        yield
 
 
 class Clock:

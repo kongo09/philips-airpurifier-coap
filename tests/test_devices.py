@@ -43,7 +43,7 @@ class Action(NamedTuple):
 
 @pytest.fixture(params=sorted(path.stem for path in DEVICES.glob("*.json")))
 async def device(
-    hass: HomeAssistant, network: SimulatedNetwork, request: pytest.FixtureRequest
+    hass: HomeAssistant, network: SimulatedNetwork, all_entities: None, request: pytest.FixtureRequest
 ) -> AsyncGenerator[SimulatedDevice]:
     """Add a simulated device to Home Assistant, the same way a user does."""
     status = json.loads((DEVICES / f"{request.param}.json").read_text(encoding="utf-8"))

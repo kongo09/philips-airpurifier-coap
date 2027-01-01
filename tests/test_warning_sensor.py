@@ -12,6 +12,7 @@ import pytest
 from homeassistant.config_entries import SOURCE_USER
 from homeassistant.const import CONF_HOST, EVENT_STATE_CHANGED
 from homeassistant.core import Event, HomeAssistant
+from homeassistant.helpers import entity_registry as er
 
 from .conftest import Clock
 from .simulated_device import Problem, SimulatedDevice, SimulatedNetwork
@@ -20,6 +21,7 @@ DOMAIN = "philips_airpurifier_coap"
 DEVICES = Path(__file__).parent / "devices"
 SENSOR = "sensor.test_device_warning"
 HUMIDIFIER_SENSOR = "sensor.test_device_humidifier_warning"
+WATER_TANK = "binary_sensor.test_device_water_tank"
 HOST = "192.0.2.1"
 
 ADD = Callable[..., Awaitable[SimulatedDevice]]
@@ -99,6 +101,57 @@ async def test_warnings(
 
     assert shown(hass) == expected(warnings)
     assert shown(hass, HUMIDIFIER_SENSOR) == expected(humidifier_warnings)
+
+
+@pytest.mark.parametrize(
+    ("model", "values", "tank", "level"),
+    [
+        ("AC2729", {"err": 0, "wl": 100}, "on", "100"),
+        ("AC2729", {"err": 49153, "wl": 100}, "on", "100"),  # only the pre-filter
+        ("AC2729", {"err": 49408, "wl": 100}, "off", "0"),
+        ("AC2729", {"err": 49411, "wl": 100}, "off", "0"),  # and the pre-filter
+        ("AC2729", {"err": 32768, "wl": 100}, "off", "0"),  # the tank is missing
+        # These models don't report a level
+        ("AC3421", {"D03240": 0}, "on", None),
+        ("AC3421", {"D03240": -16128}, "off", None),
+        ("AC3421", {"D03240": -32768}, "off", None),
+    ],
+)
+async def test_water_tank(
+    hass: HomeAssistant,
+    add: ADD,
+    all_entities: None,
+    model: str,
+    values: dict[str, int],
+    tank: str,
+    level: str | None,
+) -> None:
+    """The water tank is not filled if it is empty or missing."""
+    await add(model, **values)
+
+    assert hass.states.get(WATER_TANK).state == tank
+    state = hass.states.get("sensor.test_device_water_level")
+    assert (state and state.state) == level
+
+
+@pytest.mark.parametrize("model", ["AC2729", "AC3421"])
+async def test_water_tank_is_off_for_new_devices(hass: HomeAssistant, add: ADD, model: str) -> None:
+    """It is the only sensor that the user has to enable, because the warning tells more."""
+    await add(model)
+
+    disabled = [entity_id for entity_id, entity in er.async_get(hass).entities.items() if entity.disabled]
+    assert disabled == [WATER_TANK]
+    assert hass.states.get(WATER_TANK) is None
+
+
+async def test_water_tank_stays_for_known_devices(hass: HomeAssistant, add: ADD) -> None:
+    """Whoever has the sensor already keeps it after an update."""
+    er.async_get(hass).async_get_or_create(
+        "binary_sensor", DOMAIN, "AC2729-test-device-id-err", suggested_object_id="test_device_water_tank"
+    )
+    await add("AC2729", err=0)
+
+    assert hass.states.get(WATER_TANK).state == "on"
 
 
 async def test_warnings_that_appear_together(hass: HomeAssistant, add: ADD, clock: Clock) -> None:

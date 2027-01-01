@@ -27,6 +27,11 @@
       "timeout": "Timeout, Verbindung zum Gerät nicht möglich"
     }
   },
+  "exceptions": {
+    "no_answer": {
+      "message": "{device} antwortet nicht."
+    }
+  },
   "options": {
     "step": {
       "init": {

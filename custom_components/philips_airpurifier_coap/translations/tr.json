@@ -27,6 +27,11 @@
       "timeout": "Zaman aşımı: cihaza bağlanılamıyor"
     }
   },
+  "exceptions": {
+    "no_answer": {
+      "message": "{device} yanıt vermiyor."
+    }
+  },
   "options": {
     "step": {
       "init": {

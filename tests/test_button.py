@@ -1,7 +1,7 @@
 """Tests for the filter reset buttons."""
 
 from types import SimpleNamespace
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import AsyncMock
 
 from homeassistant.core import HomeAssistant
 from pytest_homeassistant_custom_component.common import MockConfigEntry
@@ -27,8 +27,7 @@ AC0951_STATUS = {
 
 
 def _config_entry_data(model: str, status: dict) -> SimpleNamespace:
-    coordinator = SimpleNamespace(status=status, client=MagicMock())
-    coordinator.client.set_control_value = AsyncMock()
+    coordinator = SimpleNamespace(status=status, set_control_value=AsyncMock())
     return SimpleNamespace(
         device_information=DeviceInformation(
             model=model, name="My Device", device_id="0123456789abcdef", host="192.0.2.1"
@@ -64,5 +63,5 @@ async def test_press_resets_counter_to_total(hass: HomeAssistant) -> None:
 
     await button.async_press()
 
-    button.coordinator.client.set_control_value.assert_awaited_once_with("D0540E", 9600)
+    button.coordinator.set_control_value.assert_awaited_once_with("D0540E", 9600)
     assert status["D0540E"] == 0

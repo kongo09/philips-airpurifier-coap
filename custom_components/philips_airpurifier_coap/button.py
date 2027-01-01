@@ -87,4 +87,4 @@ class PhilipsFilterResetButton(PhilipsEntity, ButtonEntity):
         If it does the reset, it reports the new value on its own.
         """
         total = int(self._device_status[self._total_key])
-        await self.coordinator.client.set_control_value(self._value_key, total)
+        await self.coordinator.set_control_value(self._value_key, total)

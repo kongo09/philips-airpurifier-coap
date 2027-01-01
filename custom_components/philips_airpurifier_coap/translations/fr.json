@@ -27,6 +27,11 @@
       "timeout": "Délai dépassé, impossible de se connecter à l'appareil"
     }
   },
+  "exceptions": {
+    "no_answer": {
+      "message": "{device} ne répond pas."
+    }
+  },
   "options": {
     "step": {
       "init": {

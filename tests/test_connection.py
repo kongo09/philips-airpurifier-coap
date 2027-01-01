@@ -5,6 +5,7 @@ the simulated device notices. They check the result and not how or when exactly 
 they say "the values are right again within five minutes", but not how many attempts that takes.
 """
 
+import asyncio
 import json
 import logging
 import re
@@ -16,6 +17,7 @@ from homeassistant.config_entries import SOURCE_DHCP, SOURCE_USER, ConfigEntry, 
 from homeassistant.const import CONF_HOST, EVENT_STATE_CHANGED
 from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.service_info.dhcp import DhcpServiceInfo
 from pytest_homeassistant_custom_component.common import MockConfigEntry
@@ -529,6 +531,68 @@ async def test_commands_to_missing_device(home: Home, added: SimulatedDevice) ->
     await home.clock.forward(BACK_AGAIN)
 
     assert added.commands == []
+
+
+@ALL_PROBLEMS
+async def test_command_without_answer(home: Home, added: SimulatedDevice, problem: Problem) -> None:
+    """The user is told soon that a command didn't work, and we check if the device is gone."""
+    added.fail(problem)
+
+    with pytest.raises(HomeAssistantError, match=r"^AC2729/10 Test device does not answer"):
+        await home.clock.run(switch_off(home, "fan.test_device"), limit=15)
+    assert shown(home, "fan.test_device") == "on"
+
+    await home.clock.forward(MINUTE)
+    if problem is not Problem.QUIET:  # a new connection is possible, but it's silent
+        assert shown(home, "fan.test_device") == "unavailable"
+    added.recover()
+    assert await home.follows(added, within=BACK_AGAIN)
+
+
+@pytest.mark.parametrize("lost_answers", [1, 2, 4], ids=["command", "one attempt", "all attempts"])
+async def test_lost_command(home: Home, added: SimulatedDevice, lost_answers: int) -> None:
+    """A device that still reports stays available, even if it misses a command and our attempts to connect."""
+    states = record(home)
+    added.lost_answers = lost_answers
+    click = asyncio.ensure_future(switch_off(home, "fan.test_device"))
+    for _ in range(MINUTE):
+        assert await home.follows(added)
+    with pytest.raises(HomeAssistantError):
+        await click
+
+    assert added.lost_answers == 0
+    assert "unavailable" not in states
+    assert len(added.connections) == 1
+    await switch_off(home, "fan.test_device")
+    assert shown(home, "fan.test_device") == "off"
+
+
+async def test_many_commands_without_answer(home: Home, added: SimulatedDevice) -> None:
+    """Clicking again and again doesn't keep us from noticing that the device is gone."""
+    added.fail(Problem.NO_ANSWER)
+    clicks = []
+    for _ in range(20):
+        clicks.append(asyncio.ensure_future(switch_off(home, "fan.test_device")))
+        await home.clock.forward(3)
+
+    assert shown(home, "fan.test_device") == "unavailable"
+    await home.clock.run(asyncio.gather(*clicks, return_exceptions=True))
+    assert added.commands == []
+
+
+@pytest.mark.parametrize("seconds", [1, 9, 10, 11, 12, 30, 60])
+async def test_unload_with_command(home: Home, added: SimulatedDevice, seconds: int) -> None:
+    """Nothing is left if a device is disabled while a command waits for its answer."""
+    added.fail(Problem.NO_ANSWER)
+    click = asyncio.ensure_future(switch_off(home, "fan.test_device"))
+    await home.clock.forward(seconds)
+    await home.unload()
+    attempts = added.attempts
+    await home.clock.forward(10 * MINUTE)
+
+    assert (added.attempts, added.waiting, added.connections) == (attempts, 0, [])
+    with pytest.raises(HomeAssistantError):
+        await click
 
 
 async def test_unreadable_status(home: Home, added: SimulatedDevice) -> None:

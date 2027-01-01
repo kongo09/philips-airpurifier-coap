@@ -32,7 +32,7 @@ class SimulatedDevice:
         self.attempts = 0
         self.waiting = 0
         self.connections: list[SimulatedConnection] = []
-        # How many seconds it takes to connect, and how many of the next attempts get no answer
+        # How many seconds it takes to connect, and how many of the next attempts or commands get no answer
         self.delay = 0
         self.lost_answers = 0
         # What a real device or the library would not forgive
@@ -87,15 +87,18 @@ class SimulatedDevice:
         if self._problem in silent_for:
             await _wait_forever()
 
+    async def _lose_answer(self) -> None:
+        if self.lost_answers:
+            self.lost_answers -= 1
+            await _wait_forever()
+
     async def connect(self) -> "SimulatedConnection":
         """Connect to the device."""
         self.attempts += 1
         self.waiting += 1
         try:
             await self._answer(Problem.NO_ANSWER)
-            if self.lost_answers:
-                self.lost_answers -= 1
-                await _wait_forever()
+            await self._lose_answer()
             await asyncio.sleep(self.delay)
         finally:
             self.waiting -= 1
@@ -158,6 +161,7 @@ class SimulatedConnection:
     async def set_control_values(self, data: dict[str, Any]) -> bool:
         """Change several values with one command."""
         await self._request()
+        await self._device._lose_answer()
         # Real commands are sent as JSON, so record exactly what the device would get.
         command = json.loads(json.dumps(data))
         self._device.commands.append(command)

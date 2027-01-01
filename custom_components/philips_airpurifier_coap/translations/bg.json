@@ -27,6 +27,11 @@
       "timeout": "Времето изтече, не може да се свърже с устройството"
     }
   },
+  "exceptions": {
+    "no_answer": {
+      "message": "{device} не отговаря."
+    }
+  },
   "entity": {
     "fan": {
       "pap": {

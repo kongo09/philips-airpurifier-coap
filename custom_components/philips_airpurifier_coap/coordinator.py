@@ -84,10 +84,15 @@ class Coordinator:
         self._timer_disconnected.setAutoRestart(True)
 
     @property
+    def available(self) -> bool:
+        """Return True if the values are those of our device, as far as we know."""
+        return self.status is not None and not self.wrong_device and not self._reconnect_failed
+
+    @property
     def hears_from_device(self) -> bool:
         """Return True if our device has reported lately, and no other one has taken its address."""
         return (
-            not self.wrong_device
+            self.available
             and self._last_report is not None
             and self.hass.loop.time() - self._last_report < self._timeout * RUNNING_COUNT
         )
@@ -175,11 +180,9 @@ class Coordinator:
             if not self._reconnect_failed:
                 _LOGGER.warning("Could not reconnect to host %s, will keep trying", self.host)
             self._reconnect_failed = True
+            self._notify_listeners()
             return
 
-        if self._reconnect_failed:
-            _LOGGER.info("Reconnected to host %s", self.host)
-        self._reconnect_failed = False
         self._start_observing()
 
     async def _async_connect(self) -> CoAPClient | None:
@@ -251,6 +254,9 @@ class Coordinator:
                         # Stop listening. The timer looks again later if our device is back.
                         self._notify_listeners()
                         return
+                    if self._reconnect_failed:
+                        _LOGGER.info("Reconnected to host %s", self.host)
+                    self._reconnect_failed = False
                     self.status = status
                     self._observe_failed = False
                     self._last_report = self.hass.loop.time()

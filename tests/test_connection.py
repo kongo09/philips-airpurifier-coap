@@ -13,8 +13,8 @@ from typing import Any
 
 import pytest
 from homeassistant.config_entries import SOURCE_DHCP, SOURCE_USER, ConfigEntry, ConfigEntryState
-from homeassistant.const import CONF_HOST
-from homeassistant.core import HomeAssistant
+from homeassistant.const import CONF_HOST, EVENT_STATE_CHANGED
+from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.service_info.dhcp import DhcpServiceInfo
@@ -134,6 +134,19 @@ async def added(home: Home, device: SimulatedDevice) -> SimulatedDevice:
 def make_device(name: str = "AC2729", /, **status: Any) -> SimulatedDevice:
     """Return a device with the status of a real one."""
     return SimulatedDevice(name, json.loads((DEVICES / f"{name}.json").read_text(encoding="utf-8")) | status)
+
+
+def record(home: Home, entity: str = SENSOR) -> list[str]:
+    """Return a list that gets every state that Home Assistant shows from now on."""
+    states = []
+
+    @callback
+    def add(event: Event) -> None:
+        if event.data["entity_id"] == entity and event.data["new_state"]:
+            states.append(event.data["new_state"].state)
+
+    home.hass.bus.async_listen(EVENT_STATE_CHANGED, add)
+    return states
 
 
 def warnings(caplog: pytest.LogCaptureFixture) -> list[str]:
@@ -483,6 +496,7 @@ async def test_lose_connection(home: Home, added: SimulatedDevice, problem: Prob
 async def test_lost_answer(home: Home, added: SimulatedDevice, lost_answers: int) -> None:
     """We reconnect to a quiet device. If an answer gets lost, we still don't miss anything."""
     attempts = added.attempts
+    states = record(home)
     added.lost_answers = lost_answers
     while added.attempts == attempts:
         await home.clock.forward(1)
@@ -490,7 +504,31 @@ async def test_lost_answer(home: Home, added: SimulatedDevice, lost_answers: int
     for _ in range(MINUTE):
         assert await home.follows(added)
     assert added.attempts == attempts + 1 + lost_answers
+    assert "unavailable" not in states
     assert len(added.connections) == 1
+
+
+async def test_back_with_new_values(home: Home, added: SimulatedDevice) -> None:
+    """When a device is back, we never show the values from before."""
+    added.fail(Problem.NO_ANSWER)
+    await home.clock.forward(5 * MINUTE)
+    added.change(pm25=321)
+    states = record(home)
+    added.recover()
+    await home.clock.forward(BACK_AGAIN)
+
+    assert states[0] == "321"
+
+
+async def test_commands_to_missing_device(home: Home, added: SimulatedDevice) -> None:
+    """A device that is gone gets no commands, not even later."""
+    added.fail(Problem.NO_ANSWER)
+    await home.clock.forward(5 * MINUTE)
+    await switch_off(home, "fan.test_device")
+    added.recover()
+    await home.clock.forward(BACK_AGAIN)
+
+    assert added.commands == []
 
 
 async def test_unreadable_status(home: Home, added: SimulatedDevice) -> None:
@@ -505,16 +543,17 @@ async def test_unreadable_status(home: Home, added: SimulatedDevice) -> None:
 async def test_gone_for_long(
     home: Home, added: SimulatedDevice, problem: Problem, caplog: pytest.LogCaptureFixture
 ) -> None:
-    """If a device is gone, we close the connection and tell it once."""
+    """If a device is gone, we close the connection, and the user sees it. The log tells it once."""
     added.fail(problem)
-    await home.clock.forward(60 * MINUTE)
+    await home.clock.forward(5 * MINUTE)
 
     if problem is not Problem.QUIET:  # a new connection is possible, but it's silent
+        assert shown(home) == shown(home, "fan.test_device") == "unavailable"
         assert not added.connections
-        assert len(warnings(caplog)) == 1
+    await home.clock.forward(60 * MINUTE)
     added.recover()
     assert await home.follows(added, within=BACK_AGAIN)
-    assert len(warnings(caplog)) <= 1
+    assert len(warnings(caplog)) == (problem is not Problem.QUIET)
 
 
 # Changing and removing a device

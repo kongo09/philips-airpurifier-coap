@@ -1370,6 +1370,8 @@ class PhilipsAC3420(PhilipsNew2GenericFan):
 class PhilipsAC3421(PhilipsAC3420):
     """AC3421."""
 
+    AVAILABLE_FILTER_RESETS: ClassVar = [PhilipsApi.NEW2_FILTER_NANOPROTECT_PREFILTER]
+
 
 class PhilipsAC3737(PhilipsNew2GenericFan):
     """AC3737."""

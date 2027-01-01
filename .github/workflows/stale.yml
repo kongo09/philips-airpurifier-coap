@@ -27,13 +27,13 @@ jobs:
           # The number of days old an issue can be before marking it stale. Set to -1 to never mark issues as stale automatically. Override "days-before-stale" option regarding only the issues.
           # days-before-issue-stale: # optional
           # The number of days old a pull request can be before marking it stale. Set to -1 to never mark pull requests as stale automatically. Override "days-before-stale" option regarding only the pull requests.
-          # days-before-pr-stale: # optional
+          days-before-pr-stale: -1
           # The number of days to wait to close an issue or a pull request after it being marked stale. Set to -1 to never close stale issues or pull requests.
           days-before-close: 7
           # The number of days to wait to close an issue after it being marked stale. Set to -1 to never close stale issues. Override "days-before-close" option regarding only the issues.
           # days-before-issue-close: # optional
           # The number of days to wait to close a pull request after it being marked stale. Set to -1 to never close stale pull requests. Override "days-before-close" option regarding only the pull requests.
-          # days-before-pr-close: # optional
+          days-before-pr-close: -1
           # The label to apply when an issue is stale.
           # stale-issue-label: # optional, default is Stale
           # The label to apply when an issue is closed.

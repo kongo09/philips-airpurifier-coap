@@ -36,10 +36,12 @@
               "speed_7": "pap:fan_speed_button",
               "speed_8": "pap:fan_speed_button",
               "speed_9": "pap:fan_speed_button",
-              "speed_10": "pap:fan_speed_button"
+              "speed_10": "pap:fan_speed_button",
+              "allergy_sleep": "pap:sleep_mode"
             }
           }
-        }
+        },
+        "default": "mdi:fan"
       }
     },
     "humidifier": {
@@ -74,7 +76,8 @@
           "current_humidity": {
             "default": "pap:humidity_button"
           }
-        }
+        },
+        "default": "mdi:air-humidifier"
       }
     },
     "climate": {
@@ -101,7 +104,8 @@
               "on": "pap:rotate"
             }
           }
-        }
+        },
+        "default": "mdi:radiator"
       }
     },
     "binary_sensor": {
@@ -109,13 +113,23 @@
         "state": {
           "on": "mdi:water",
           "off": "mdi:water-off"
-        }
+        },
+        "default": "mdi:water"
       },
       "humidification": {
         "state": {
           "on": "pap:two_in_one_mode",
           "off": "pap:purification_only_mode"
-        }
+        },
+        "default": "mdi:water-percent"
+      }
+    },
+    "button": {
+      "reset_pre_filter": {
+        "default": "pap:prefilter_cleaning"
+      },
+      "reset_nanoprotect_filter": {
+        "default": "pap:filter_replacement"
       }
     },
     "sensor": {
@@ -125,7 +139,7 @@
       "pm25": {
         "default": "pap:pm25b"
       },
-      "gas": {
+      "gas_level": {
         "default": "pap:gas"
       },
       "total_volatile_organic_compounds": {
@@ -136,6 +150,42 @@
       },
       "time_remaining": {
         "default": "mdi:timer"
+      },
+      "temperature": {
+        "default": "mdi:thermometer"
+      },
+      "water_level": {
+        "default": "mdi:water-percent"
+      },
+      "rssi": {
+        "default": "mdi:wifi"
+      },
+      "pre_filter": {
+        "default": "pap:prefilter_cleaning"
+      },
+      "hepa_filter": {
+        "default": "mdi:air-filter"
+      },
+      "active_carbon_filter": {
+        "default": "mdi:grain"
+      },
+      "wick": {
+        "default": "mdi:air-humidifier"
+      },
+      "nanoprotect_filter": {
+        "default": "pap:nanoprotect_filter"
+      },
+      "warning": {
+        "default": "mdi:alert-circle-outline",
+        "state": {
+          "none": "mdi:check-circle-outline"
+        }
+      },
+      "humidifier_warning": {
+        "default": "mdi:alert-circle-outline",
+        "state": {
+          "none": "mdi:check-circle-outline"
+        }
       }
     },
     "switch": {
@@ -175,6 +225,9 @@
       }
     },
     "select": {
+      "display_backlight": {
+        "default": "pap:light_dimming_button"
+      },
       "function": {
         "default": "pap:mode",
         "state": {
@@ -191,13 +244,14 @@
           "off": "pap:light_function",
           "air_quality": "pap:light_function",
           "ambient_light_mode": "pap:light_function",
-          "humidity": "pap:light_function"
+          "humidity": "pap:light_function",
+          "fire": "pap:light_function",
+          "fun_purification": "pap:light_function"
         }
       },
       "ambient_light_mode": {
         "default": "pap:ambient_light",
         "state": {
-          "off": "pap:ambient_light",
           "warm": "pap:ambient_light",
           "dawn": "pap:ambient_light",
           "calm": "pap:ambient_light",
@@ -208,8 +262,9 @@
         "state": {
           "indoor_allergen_index": "pap:iai",
           "pm25": "pap:pm25b",
-          "gas": "pap:gas"
-        }
+          "gas_level": "pap:gas"
+        },
+        "default": "mdi:chart-box-outline"
       },
       "timer": {
         "default": "mdi:clock-plus",
@@ -232,10 +287,10 @@
       }
     },
     "number": {
-      "oscillaton": {
+      "oscillation": {
         "default": "pap:oscillate"
       },
-      "target_temp": {
+      "target_temperature": {
         "default": "mdi:thermometer"
       }
     }

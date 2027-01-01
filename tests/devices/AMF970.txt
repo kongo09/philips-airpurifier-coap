@@ -1,0 +1,291 @@
+Device: AMF970/10 Test device
+  manufacturer: "Philips"
+  model: "AMF970/10"
+  sw_version: "AWS_Philips_AIR_Combo@86"
+
+fan.test_device
+  unique_id: "AMF970-test-device-id"
+  translation_key: "pap"
+  entity_category: null
+  state: "on"
+  device_id: "test-device-id"
+  error_code: 0
+  friendly_name: "Test device"
+  icon: "pap:auto_mode_button"
+  model_id: "AMF970/10"
+  name: "Test device"
+  percentage: null
+  percentage_step: 10.0
+  preferred_index: "indoor_allergen_index"
+  preset_mode: "auto"
+  preset_modes: ["auto", "sleep", "turbo"]
+  product_id: "58322574f0f911f0a6f702b0370f6ddf"
+  runtime: "0:15:08"
+  software_version: "1.2.7"
+  supported_features: 57
+  wifi_version: "AWS_Philips_AIR_Combo@86"
+  > turn_on sends {"D03102": 1}
+  > turn_off sends {"D03102": 0}
+  > set_preset_mode preset_mode="auto" sends {"D03102": 1, "D0310C": 0}
+  > set_preset_mode preset_mode="sleep" sends {"D03102": 1, "D0310C": 17}
+  > set_preset_mode preset_mode="turbo" sends {"D03102": 1, "D0310C": 18}
+  > set_percentage percentage=10 sends {"D03102": 1, "D0310C": 1}
+  > set_percentage percentage=20 sends {"D03102": 1, "D0310C": 2}
+  > set_percentage percentage=30 sends {"D03102": 1, "D0310C": 3}
+  > set_percentage percentage=40 sends {"D03102": 1, "D0310C": 4}
+  > set_percentage percentage=50 sends {"D03102": 1, "D0310C": 5}
+  > set_percentage percentage=60 sends {"D03102": 1, "D0310C": 6}
+  > set_percentage percentage=70 sends {"D03102": 1, "D0310C": 7}
+  > set_percentage percentage=80 sends {"D03102": 1, "D0310C": 8}
+  > set_percentage percentage=90 sends {"D03102": 1, "D0310C": 9}
+  > set_percentage percentage=100 sends {"D03102": 1, "D0310C": 10}
+  > set_percentage percentage=0 sends {"D03102": 0}
+
+humidifier.test_device
+  unique_id: "AMF970-test-device-id-d03128#3"
+  translation_key: "pap"
+  entity_category: null
+  state: "on"
+  action: "humidifying"
+  current_humidity: 44
+  device_class: "humidifier"
+  friendly_name: "Test device"
+  humidity: 50
+  max_humidity: 70
+  min_humidity: 30
+  supported_features: 0
+  target_humidity_step: 10
+  > turn_on sends {"D03102": 1}
+  > turn_off sends {"D03102": 0}
+  > set_humidity humidity=30 sends {"D03128": 30}
+  > set_humidity humidity=70 sends {"D03128": 70}
+  > set_humidity humidity=31 (nearest step) sends {"D03128": 30}
+  > set_humidity humidity=69 (nearest step) sends {"D03128": 70}
+  > set_humidity humidity=51 (plus button at 50) sends {"D03128": 60}
+  > set_humidity humidity=49 (minus button at 50) sends {"D03128": 40}
+
+number.test_device_oscillation
+  unique_id: "AMF970-test-device-id-d0320f"
+  translation_key: "oscillation"
+  entity_category: "config"
+  state: "45"
+  friendly_name: "Test device Oscillation"
+  max: 350
+  min: 0
+  mode: "slider"
+  step: 5
+  unit_of_measurement: "°"
+  > set_value value=0 sends {"D0320F": 0}
+  > set_value value=350 sends {"D0320F": 350}
+
+number.test_device_target_temperature
+  unique_id: "AMF970-test-device-id-d0310e"
+  translation_key: "target_temperature"
+  entity_category: "config"
+  state: "23"
+  device_class: "temperature"
+  friendly_name: "Test device Target temperature"
+  max: 37
+  min: 1
+  mode: "slider"
+  step: 1
+  unit_of_measurement: "°C"
+  > set_value value=1 sends {"D0310E": 1}
+  > set_value value=37 sends {"D0310E": 37}
+
+select.test_device_display_backlight
+  unique_id: "AMF970-test-device-id-d03105"
+  translation_key: "display_backlight"
+  entity_category: "config"
+  state: "auto"
+  friendly_name: "Test device Display backlight"
+  options: ["off", "bright", "auto"]
+  > select_option option="off" sends {"D03105": 0}
+  > select_option option="bright" sends {"D03105": 123}
+  > select_option option="auto" sends {"D03105": 101}
+
+select.test_device_function
+  unique_id: "AMF970-test-device-id-d0310a#3"
+  translation_key: "function"
+  entity_category: "config"
+  state: "purification_humidification"
+  friendly_name: "Test device Function"
+  options: ["fan", "circulation", "heating", "purification_humidification"]
+  > select_option option="fan" sends {"D0310A": 1}
+  > select_option option="circulation" sends {"D0310A": 2}
+  > select_option option="heating" sends {"D0310A": 3}
+  > select_option option="purification_humidification" sends {"D0310A": 4}
+
+select.test_device_preferred_index
+  unique_id: "AMF970-test-device-id-d0312a#2"
+  translation_key: "preferred_index"
+  entity_category: "config"
+  state: "indoor_allergen_index"
+  friendly_name: "Test device Preferred index"
+  options: ["indoor_allergen_index", "pm25", "gas_level"]
+  > select_option option="indoor_allergen_index" sends {"D0312A": 0}
+  > select_option option="pm25" sends {"D0312A": 1}
+  > select_option option="gas_level" sends {"D0312A": 2}
+
+select.test_device_timer
+  unique_id: "AMF970-test-device-id-d03110#1"
+  translation_key: "timer"
+  entity_category: "config"
+  state: "Off"
+  friendly_name: "Test device Timer"
+  options: ["Off", "30min", "1h", "2h", "3h", "4h", "5h", "6h", "7h", "8h", "9h", "10h", "11h", "12h"]
+  > select_option option="Off" sends {"D03110": 0}
+  > select_option option="30min" sends {"D03110": 1}
+  > select_option option="1h" sends {"D03110": 2}
+  > select_option option="2h" sends {"D03110": 3}
+  > select_option option="3h" sends {"D03110": 4}
+  > select_option option="4h" sends {"D03110": 5}
+  > select_option option="5h" sends {"D03110": 6}
+  > select_option option="6h" sends {"D03110": 7}
+  > select_option option="7h" sends {"D03110": 8}
+  > select_option option="8h" sends {"D03110": 9}
+  > select_option option="9h" sends {"D03110": 10}
+  > select_option option="10h" sends {"D03110": 11}
+  > select_option option="11h" sends {"D03110": 12}
+  > select_option option="12h" sends {"D03110": 13}
+
+sensor.test_device_gas_level
+  unique_id: "AMF970-test-device-id-d03122"
+  translation_key: "gas_level"
+  entity_category: null
+  state: "1"
+  friendly_name: "Test device Gas level"
+  state_class: "measurement"
+
+sensor.test_device_humidifier_warning
+  unique_id: "AMF970-test-device-id-humidifier_warning"
+  translation_key: "humidifier_warning"
+  entity_category: "diagnostic"
+  state: "none"
+  device_class: "enum"
+  error_code: 0
+  friendly_name: "Test device Humidifier warning"
+  options: ["none", "no_water", "water_tank_missing", "replace_wick"]
+  warnings: []
+
+sensor.test_device_humidity
+  unique_id: "AMF970-test-device-id-d03125"
+  translation_key: "humidity"
+  entity_category: null
+  state: "44"
+  device_class: "humidity"
+  friendly_name: "Test device Humidity"
+  state_class: "measurement"
+  unit_of_measurement: "%"
+
+sensor.test_device_indoor_allergen_index
+  unique_id: "AMF970-test-device-id-d03120"
+  translation_key: "indoor_allergen_index"
+  entity_category: null
+  state: "1"
+  friendly_name: "Test device Indoor allergen index"
+  state_class: "measurement"
+
+sensor.test_device_nanoprotect_filter
+  unique_id: "AMF970-test-device-id-nanoprotect_filter"
+  translation_key: "nanoprotect_filter"
+  entity_category: "diagnostic"
+  state: "100"
+  friendly_name: "Test device NanoProtect filter"
+  icon: "pap:nanoprotect_filter"
+  state_class: "measurement"
+  time_remaining: "14400"
+  total: 14400
+  unit_of_measurement: "%"
+
+sensor.test_device_pm2_5
+  unique_id: "AMF970-test-device-id-d03221"
+  translation_key: "pm25"
+  entity_category: null
+  state: "1"
+  device_class: "pm25"
+  friendly_name: "Test device PM2.5"
+  state_class: "measurement"
+  unit_of_measurement: "μg/m³"
+
+sensor.test_device_pre_filter
+  unique_id: "AMF970-test-device-id-pre_filter"
+  translation_key: "pre_filter"
+  entity_category: "diagnostic"
+  state: "100"
+  friendly_name: "Test device Pre-filter"
+  icon: "pap:nanoprotect_filter"
+  state_class: "measurement"
+  time_remaining: "720"
+  total: 720
+  unit_of_measurement: "%"
+
+sensor.test_device_rssi
+  unique_id: "AMF970-test-device-id-rssi"
+  translation_key: "rssi"
+  entity_category: "diagnostic"
+  state: "-57"
+  device_class: "signal_strength"
+  friendly_name: "Test device RSSI"
+  icon: "mdi:wifi-strength-3"
+  state_class: "measurement"
+  unit_of_measurement: "dBm"
+
+sensor.test_device_temperature
+  unique_id: "AMF970-test-device-id-d03224"
+  translation_key: "temperature"
+  entity_category: null
+  state: "25.6"
+  device_class: "temperature"
+  friendly_name: "Test device Temperature"
+  icon: "mdi:thermometer-high"
+  state_class: "measurement"
+  unit_of_measurement: "°C"
+
+sensor.test_device_time_remaining
+  unique_id: "AMF970-test-device-id-d03211"
+  translation_key: "time_remaining"
+  entity_category: null
+  state: "174"
+  device_class: "duration"
+  friendly_name: "Test device Time remaining"
+  state_class: "measurement"
+  unit_of_measurement: "min"
+
+sensor.test_device_warning
+  unique_id: "AMF970-test-device-id-warning"
+  translation_key: "warning"
+  entity_category: "diagnostic"
+  state: "none"
+  device_class: "enum"
+  error_code: 0
+  friendly_name: "Test device Warning"
+  options: ["none", "unknown_warning", "clean_pre_filter", "replace_active_carbon_filter", "replace_hepa_filter", "replace_nanoprotect_filter"]
+  warnings: []
+
+switch.test_device_auto_plus
+  unique_id: "AMF970-test-device-id-d03180"
+  translation_key: "auto_plus"
+  entity_category: null
+  state: "on"
+  friendly_name: "Test device Auto plus"
+  > turn_on sends {"D03180": 1}
+  > turn_off sends {"D03180": 0}
+
+switch.test_device_beep
+  unique_id: "AMF970-test-device-id-d03130"
+  translation_key: "beep"
+  entity_category: "config"
+  state: "on"
+  friendly_name: "Test device Beep"
+  > turn_on sends {"D03130": 100}
+  > turn_off sends {"D03130": 0}
+
+switch.test_device_standby_sensors
+  unique_id: "AMF970-test-device-id-d03134"
+  translation_key: "standby_sensors"
+  entity_category: null
+  state: "on"
+  friendly_name: "Test device Standby sensors"
+  > turn_on sends {"D03134": 1}
+  > turn_off sends {"D03134": 0}

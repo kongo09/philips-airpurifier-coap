@@ -99,14 +99,12 @@ class PhilipsLight(PhilipsEntity, LightEntity):
             self._auto = None
 
         self._attr_effect_list = None
-        self._attr_effect = None
 
         if self._dimmable:
             self._attr_color_mode = ColorMode.BRIGHTNESS
             self._attr_supported_color_modes = {ColorMode.BRIGHTNESS}
             if self._auto:
                 self._attr_effect_list = [SWITCH_AUTO]
-                self._attr_effect = EFFECT_OFF
                 self._attr_supported_features |= LightEntityFeature.EFFECT
         else:
             self._attr_color_mode = ColorMode.ONOFF
@@ -126,28 +124,29 @@ class PhilipsLight(PhilipsEntity, LightEntity):
         return int(status) != int(self._off)
 
     @property
+    def effect(self) -> str | None:
+        """Return if the device sets the brightness on its own."""
+        if not self._auto:
+            return None
+        return SWITCH_AUTO if int(self._device_status.get(self.kind)) == int(self._auto) else EFFECT_OFF
+
+    @property
     def brightness(self) -> int | None:
         """Return the brightness of the light."""
 
         if self._dimmable:
-            # let's test first if the light has auto capability, and the auto effect is on
-            if self._auto and self._attr_effect == SWITCH_AUTO:
+            # on automatic we don't know the brightness
+            if self.effect == SWITCH_AUTO:
                 return None
 
             brightness = int(self._device_status.get(self.kind))
-
-            # sometimes the device sets the brightness to the auto value but the integration doesn't yet know about this
-            if self._auto and brightness == int(self._auto):
-                self._attr_effect = SWITCH_AUTO
-                return None
 
             # if the light has medium capability, and the brightness is set to medium
             if self._medium and brightness == int(self._medium):
                 return 128
 
-            # if the brightness is set to off, return 0 and set the effect to off
+            # if the brightness is set to off, return 0
             if brightness == int(self._off):
-                self._attr_effect = EFFECT_OFF
                 return 0
 
             # finally, this seems to be a truly dimmable light, so return the brightness
@@ -159,10 +158,8 @@ class PhilipsLight(PhilipsEntity, LightEntity):
         """Turn the light on."""
 
         # first we test if the auto effect is set for this light
-        if ATTR_EFFECT in kwargs:
-            self._attr_effect = kwargs[ATTR_EFFECT]
-            if self._attr_effect == SWITCH_AUTO:
-                value = self._auto
+        if kwargs.get(ATTR_EFFECT) == SWITCH_AUTO:
+            value = self._auto
 
         # no auto effect, so we test if the brightness is set
         elif self._dimmable:
@@ -178,13 +175,12 @@ class PhilipsLight(PhilipsEntity, LightEntity):
         else:
             value = self._on
 
-        await self.coordinator.client.set_control_value(self.kind, value)
+        await self.coordinator.set_control_value(self.kind, value)
         self._device_status[self.kind] = value
         self._handle_coordinator_update()
 
     async def async_turn_off(self, **kwargs) -> None:
         """Turn the light off."""
-        self._attr_effect = EFFECT_OFF
-        await self.coordinator.client.set_control_value(self.kind, self._off)
+        await self.coordinator.set_control_value(self.kind, self._off)
         self._device_status[self.kind] = self._off
         self._handle_coordinator_update()

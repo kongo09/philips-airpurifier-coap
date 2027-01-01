@@ -2,9 +2,13 @@
   "title": "Philips Пречиствател на въздух",
   "config": {
     "abort": {
-      "already_configured": "Устройството вече е конфигурирано",
-      "model_unsupported": "Моделът не се поддържа",
-      "timeout": "Времето изтече, не може да се свърже с устройството"
+      "already_configured": "{name} вече е настроено на този адрес.",
+      "address_updated": "{name} вече е настроено. Адресът е променен от {old_host} на {new_host}.",
+      "address_updated_taken": "{name} вече е настроено. Адресът е променен от {old_host} на {new_host}.\n\nТози адрес преди принадлежеше на {other}. Добавете {other} отново с новия му адрес или го изтрийте, ако вече не го използвате.",
+      "model_unsupported": "Моделът не се поддържа"
+    },
+    "create_entry": {
+      "address_taken": "Този адрес преди принадлежеше на {other}. Добавете {other} отново с новия му адрес или го изтрийте, ако вече не го използвате."
     },
     "step": {
       "user": {
@@ -18,8 +22,14 @@
       }
     },
     "error": {
-      "host": "Адресът на устройството е задължителен",
-      "connect": "Не може да се свърже с устройството"
+      "host": "Невалидно име на устройството или IP адрес",
+      "connect": "Не може да се свърже с устройството",
+      "timeout": "Времето изтече, не може да се свърже с устройството"
+    }
+  },
+  "exceptions": {
+    "no_answer": {
+      "message": "{device} не отговаря."
     }
   },
   "entity": {
@@ -155,11 +165,11 @@
       "pm25": {
         "name": "PM2.5"
       },
-      "gas": {
-        "name": "Газ"
+      "gas_level": {
+        "name": "Ниво на газ"
       },
       "total_volatile_organic_compounds": {
-        "name": "Общо количество летливи органични съединения"
+        "name": "Ниво на летливи органични съединения"
       },
       "humidity": {
         "name": "Влажност"
@@ -190,6 +200,54 @@
       },
       "nanoprotect_filter": {
         "name": "NanoProtect филтър"
+      },
+      "warning": {
+        "name": "Предупреждение",
+        "state": {
+          "none": "Няма",
+          "unknown_warning": "Неизвестно предупреждение",
+          "clean_pre_filter": "Почистете предфилтъра",
+          "replace_active_carbon_filter": "Сменете филтъра с активен въглен",
+          "replace_hepa_filter": "Сменете HEPA филтъра",
+          "replace_nanoprotect_filter": "Сменете NanoProtect филтъра"
+        },
+        "state_attributes": {
+          "warnings": {
+            "name": "Текущи предупреждения",
+            "state": {
+              "unknown_warning": "Неизвестно предупреждение",
+              "clean_pre_filter": "Почистете предфилтъра",
+              "replace_active_carbon_filter": "Сменете филтъра с активен въглен",
+              "replace_hepa_filter": "Сменете HEPA филтъра",
+              "replace_nanoprotect_filter": "Сменете NanoProtect филтъра"
+            }
+          },
+          "error_code": {
+            "name": "Код на грешка"
+          }
+        }
+      },
+      "humidifier_warning": {
+        "name": "Предупреждение за овлажнителя",
+        "state": {
+          "none": "Няма",
+          "no_water": "Няма вода",
+          "water_tank_missing": "Резервоарът за вода липсва",
+          "replace_wick": "Сменете овлажняващия филтър"
+        },
+        "state_attributes": {
+          "warnings": {
+            "name": "Текущи предупреждения",
+            "state": {
+              "no_water": "Няма вода",
+              "water_tank_missing": "Резервоарът за вода липсва",
+              "replace_wick": "Сменете овлажняващия филтър"
+            }
+          },
+          "error_code": {
+            "name": "Код на грешка"
+          }
+        }
       }
     },
     "switch": {
@@ -243,7 +301,6 @@
       "ambient_light_mode": {
         "name": "Амбиентна светлина",
         "state": {
-          "off": "Изключен",
           "warm": "Топъл",
           "dawn": "Зазоряване",
           "calm": "Спокоен",
@@ -255,7 +312,7 @@
         "state": {
           "indoor_allergen_index": "Индекс на вътрешни алергени",
           "pm25": "PM2.5",
-          "gas": "Газ"
+          "gas_level": "Газ"
         }
       },
       "timer": {
@@ -267,10 +324,10 @@
       }
     },
     "number": {
-      "oscillaton": {
+      "oscillation": {
         "name": "Осцилация"
       },
-      "target_temp": {
+      "target_temperature": {
         "name": "Целева температура"
       }
     }

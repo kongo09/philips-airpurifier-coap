@@ -1,5 +1,5 @@
 {
     "name": "Philips AirPurifier (with CoAP)",
     "render_readme": true,
-    "homeassistant": "2026.11.0"
+    "homeassistant": "2025.2.0"
 }

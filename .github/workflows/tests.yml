@@ -8,11 +8,23 @@ on:
     branches: [master]
     paths:
       - "**.py"
+      - "tests/devices/**"
+      - "custom_components/**/icons/**"
+      - "custom_components/**/icons.json"
+      - "custom_components/**/strings.json"
+      - "custom_components/**/translations/**"
       - "requirements_test.txt"
+      - ".github/workflows/tests.yml"
   pull_request:
     paths:
       - "**.py"
+      - "tests/devices/**"
+      - "custom_components/**/icons/**"
+      - "custom_components/**/icons.json"
+      - "custom_components/**/strings.json"
+      - "custom_components/**/translations/**"
       - "requirements_test.txt"
+      - ".github/workflows/tests.yml"
 
 jobs:
   tests:
@@ -27,4 +39,4 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements_test.txt
       - name: Run tests
-        run: pytest tests/ --timeout=30
+        run: pytest tests/ --timeout=30 --cov=custom_components --cov-report=term-missing --cov-fail-under=90

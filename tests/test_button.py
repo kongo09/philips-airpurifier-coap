@@ -1,0 +1,67 @@
+"""Tests for the filter reset buttons."""
+
+from types import SimpleNamespace
+from unittest.mock import AsyncMock
+
+from homeassistant.core import HomeAssistant
+from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+from custom_components.philips_airpurifier_coap.button import (
+    PhilipsFilterResetButton,
+    async_setup_entry,
+)
+from custom_components.philips_airpurifier_coap.const import DOMAIN
+from custom_components.philips_airpurifier_coap.model import DeviceInformation
+
+# Filter part of the status reported by an AC0951/13 with expired filters
+AC0951_STATUS = {
+    "D01S03": "My Device",
+    "D01S05": "AC0951/13",
+    "DeviceId": "0123456789abcdef",
+    "WifiVersion": "AWS_Philips_AIR_Combo@86",
+    "D05207": 720,
+    "D05408": 9600,
+    "D0520D": 0,
+    "D0540E": 0,
+}
+
+
+def _config_entry_data(model: str, status: dict) -> SimpleNamespace:
+    coordinator = SimpleNamespace(status=status, set_control_value=AsyncMock())
+    return SimpleNamespace(
+        device_information=DeviceInformation(
+            model=model, name="My Device", device_id="0123456789abcdef", host="192.0.2.1"
+        ),
+        coordinator=coordinator,
+        latest_status=status,
+    )
+
+
+async def _setup_buttons(hass: HomeAssistant, model: str, status: dict) -> list[PhilipsFilterResetButton]:
+    entry = MockConfigEntry(domain=DOMAIN)
+    hass.data.setdefault(DOMAIN, {})[entry.entry_id] = _config_entry_data(model, status)
+    buttons: list[PhilipsFilterResetButton] = []
+    await async_setup_entry(hass, entry, lambda entities, update_before_add: buttons.extend(entities))
+    return buttons
+
+
+async def test_no_button_without_total(hass: HomeAssistant) -> None:
+    """No button is created if the device does not report the filter total."""
+    status = dict(AC0951_STATUS)
+    del status["D05408"]
+
+    buttons = await _setup_buttons(hass, "AC0951", status)
+
+    assert [button.translation_key for button in buttons] == ["reset_pre_filter"]
+
+
+async def test_press_resets_counter_to_total(hass: HomeAssistant) -> None:
+    """Pressing the button sends the filter total, but only the device changes the counter."""
+    status = dict(AC0951_STATUS)
+    buttons = await _setup_buttons(hass, "AC0951", status)
+    button = next(b for b in buttons if b.translation_key == "reset_nanoprotect_filter")
+
+    await button.async_press()
+
+    button.coordinator.set_control_value.assert_awaited_once_with("D0540E", 9600)
+    assert status["D0540E"] == 0

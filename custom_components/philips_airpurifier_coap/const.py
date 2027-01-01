@@ -15,7 +15,6 @@ from homeassistant.components.sensor import (
 from homeassistant.const import (
     ATTR_DEVICE_CLASS,
     ATTR_TEMPERATURE,
-    CONCENTRATION_MICROGRAMS_PER_CUBIC_METER,
     CONF_ENTITY_CATEGORY,
     PERCENTAGE,
     SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
@@ -23,6 +22,16 @@ from homeassistant.const import (
     UnitOfTemperature,
     UnitOfTime,
 )
+
+try:
+    # HA Core 2027.8 removes CONCENTRATION_MICROGRAMS_PER_CUBIC_METER
+    from homeassistant.const import UnitOfDensity
+
+    MICROGRAMS_PER_CUBIC_METER = UnitOfDensity.MICROGRAMS_PER_CUBIC_METER
+except ImportError:  # older Home Assistant without UnitOfDensity
+    from homeassistant.const import (
+        CONCENTRATION_MICROGRAMS_PER_CUBIC_METER as MICROGRAMS_PER_CUBIC_METER,
+    )
 
 from .model import (
     FilterDescription,
@@ -145,11 +154,13 @@ class FanModel(StrEnum):
     AC3220 = "AC3220"
     AC3221 = "AC3221"
     AC3259 = "AC3259"
+    AC3360 = "AC3360"
     AC3420 = "AC3420"
     AC3421 = "AC3421"
     AC3737 = "AC3737"
     AC3829 = "AC3829"
     AC3836 = "AC3836"
+    AC3854_25 = "AC3854/25"
     AC3854_50 = "AC3854/50"
     AC3854_51 = "AC3854/51"
     AC3858_50 = "AC3858/50"
@@ -166,9 +177,11 @@ class FanModel(StrEnum):
     AC5660 = "AC5660"
     AMF765 = "AMF765"
     AMF870 = "AMF870"
+    AMF970 = "AMF970"
     CX3120 = "CX3120"
     CX3550 = "CX3550"
     CX5120 = "CX5120"
+    CX7550 = "CX7550"
     HU1509 = "HU1509"
     HU1510 = "HU1510"
     HU4209 = "HU4209"
@@ -190,6 +203,8 @@ class PresetMode:
     SPEED_8 = "speed_8"
     SPEED_9 = "speed_9"
     SPEED_10 = "speed_10"
+    SPEED_11 = "speed_11"
+    SPEED_12 = "speed_12"
     ALLERGEN = "allergen"
     AUTO = "auto"
     AUTO_GENERAL = "auto_general"
@@ -208,6 +223,8 @@ class PresetMode:
     HIGH = "high"
     VENTILATION = "ventilation"
     NATURAL = "natural"
+    ECO = "eco"
+    FUR_CAPTURE_BOOST = "fur_capture_boost"
 
     ICON_MAP: ClassVar = {
         SPEED_1: "pap:speed_1",
@@ -221,6 +238,8 @@ class PresetMode:
         SPEED_8: "pap:fan_speed_button",
         SPEED_9: "pap:fan_speed_button",
         SPEED_10: "pap:fan_speed_button",
+        SPEED_11: "pap:fan_speed_button",
+        SPEED_12: "pap:fan_speed_button",
         ALLERGEN: "pap:allergen_mode",
         AUTO: "pap:auto_mode_button",
         AUTO_GENERAL: "pap:auto_mode_button",
@@ -239,6 +258,8 @@ class PresetMode:
         HIGH: "pap:speed_3",
         VENTILATION: "pap:circulate",
         NATURAL: "pap:fan_speed_button",
+        ECO: "pap:speed_1",
+        FUR_CAPTURE_BOOST: "pap:speed_3",
     }
 
 
@@ -271,6 +292,9 @@ class FanAttributes(StrEnum):
     AIR_QUALITY = "air_quality"
     CHILD_LOCK = "child_lock"
     BEEP = "beep"
+    TEMP_COLOR = "temp_color"
+    TEMP_IN_STANDBY = "temp_in_standby"
+    DISPLAY_INDICATOR = "display_indicator"
     DEVICE_ID = "device_id"
     DEVICE_VERSION = "device_version"
     DISPLAY_BACKLIGHT = "display_backlight"
@@ -282,6 +306,10 @@ class FanAttributes(StrEnum):
     TIME_REMAINING = "time_remaining"
     TYPE = "type"
     FILTER_PRE = "pre_filter"
+    WARNING = "warning"
+    HUMIDIFIER_WARNING = "humidifier_warning"
+    ENABLED_DEFAULT = "enabled_default"
+    WARNINGS = "warnings"
     FILTER_HEPA = "hepa_filter"
     FILTER_ACTIVE_CARBON = "active_carbon_filter"
     FILTER_WICK = "wick"
@@ -301,6 +329,8 @@ class FanAttributes(StrEnum):
     LABEL = "label"
     LAMP_MODE = "lamp_mode"
     AMBIENT_LIGHT_MODE = "ambient_light_mode"
+    FIRE = "fire"
+    FUN_PURIFICATION = "fun_purification"
     LEVEL = "level"
     UNIT = "unit"
     VALUE = "value"
@@ -384,6 +414,7 @@ class PhilipsApi:
     FILTER_WICK = "wicksts"
     FILTER_WICK_TOTAL = "wicktotal"
     FILTER_WICK_TYPE = "wickt"
+    NEW_ERROR_CODE = "D03-64"
     FILTER_NANOPROTECT_PREFILTER = "D05-13"
     FILTER_NANOPROTECT_CLEAN_TOTAL = "D05-07"
     FILTER_NANOPROTECT = "D05-14"
@@ -437,6 +468,15 @@ class PhilipsApi:
         SWITCH_ON: 17222,
         SWITCH_OFF: 0,
     }
+    # CX7550 Smart Tower Fan 7000: D0320F oscillation angle, 80 = 80 degree swing
+    OSCILLATION_MAP5: ClassVar = {
+        SWITCH_ON: 80,
+        SWITCH_OFF: 0,
+    }
+    DISPLAY_INDICATOR_MAP: ClassVar = {
+        7: "fan_speed",
+        5: "temperature",
+    }
 
     # the AC1715 seems to follow a new scheme, this should later be refactored
     NEW_NAME = "D01-03"
@@ -458,13 +498,18 @@ class PhilipsApi:
     NEW2_DISPLAY_BACKLIGHT2 = "D03105"
     NEW2_DISPLAY_BACKLIGHT3 = "D03105#1"  # dimmable in 3 steps with auto
     NEW2_DISPLAY_BACKLIGHT4 = "D03105#2"  # dimmable in 3 steps
+    NEW2_LIGHT_BRIGHTNESS = "D03104"  # lamp, dimmable in 3 steps
     NEW2_LAMP_MODE = "D03135#1"
     NEW2_LAMP_MODE2 = "D03135#2"
+    NEW2_LAMP_MODE3 = "D03135#3"
     NEW2_AMBIENT_LIGHT_MODE = "D03137"
     NEW2_TEMPERATURE = "D03224"
     NEW2_SOFTWARE_VERSION = "D01S12"
     NEW2_CHILD_LOCK = "D03103"
     NEW2_BEEP = "D03130"
+    NEW2_DISPLAY_TEMP_COLOR = "D03104"
+    NEW2_TEMP_STANDBY_DISPLAY = "D03133"
+    NEW2_DISPLAY_INDICATOR = "D0312A"
     NEW2_INDOOR_ALLERGEN_INDEX = "D03120"
     NEW2_PM25 = "D03221"
     NEW2_GAS = "D03122"
@@ -472,15 +517,19 @@ class PhilipsApi:
     NEW2_ERROR_CODE = "D03240"
     NEW2_HUMIDITY_TARGET = "D03128#1"
     NEW2_HUMIDITY_TARGET2 = "D03128#2"
+    NEW2_HUMIDITY_TARGET3 = "D03128#3"
     NEW2_HUMIDIFYING = "D0312B"
     NEW2_FILTER_NANOPROTECT_PREFILTER = "D0520D"
     NEW2_FILTER_NANOPROTECT = "D0540E"
     NEW2_FILTER_NANOPROTECT_PREFILTER_TOTAL = "D05207"
     NEW2_FILTER_NANOPROTECT_TOTAL = "D05408"
+    NEW2_FILTER_WICK = "D05213"
+    NEW2_FILTER_WICK_TOTAL = "D05212"
     NEW2_FAN_SPEED = "D0310D"
     NEW2_SWING = "D0320F"
     NEW2_CIRCULATION = "D0310A#1"
     NEW2_HEATING = "D0310A#2"
+    NEW2_HEATING2 = "D0310A#3"
     NEW2_OSCILLATION = "D0320F"
     NEW2_MODE_A = "D0310A"
     NEW2_MODE_B = "D0310C"
@@ -506,6 +555,13 @@ class PhilipsApi:
         0: FanAttributes.OFF,
         1: FanAttributes.HUMIDITY,
         2: FanAttributes.AMBIENT_LIGHT_MODE,
+    }
+    LAMP_MODE_MAP3: ClassVar = {
+        0: FanAttributes.OFF,
+        1: FanAttributes.AIR_QUALITY,
+        2: FanAttributes.AMBIENT_LIGHT_MODE,
+        3: FanAttributes.FIRE,
+        4: FanAttributes.FUN_PURIFICATION,
     }
     AMBIENT_LIGHT_MODE_MAP: ClassVar = {
         1: "warm",
@@ -548,17 +604,23 @@ class PhilipsApi:
         2: FanFunction.CIRCULATION,
         3: FanFunction.HEATING,
     }
+    HEATING_MAP2: ClassVar = {
+        1: FanFunction.FAN,
+        2: FanFunction.CIRCULATION,
+        3: FanFunction.HEATING,
+        4: FanFunction.PURIFICATION_HUMIDIFICATION,
+    }
     HEATING_ACTION_MAP: ClassVar = {
         65: HVACAction.HEATING,
         67: HVACAction.HEATING,
-        68: HVACAction.HEATING,
+        66: HVACAction.HEATING,
         -16: HVACAction.IDLE,
         0: HVACAction.FAN,
     }
     HEATING_ACTION_MAP2: ClassVar = {
         65: HeatingAction.STRONG,
         67: HeatingAction.MEDIUM,
-        68: HeatingAction.LOW,
+        66: HeatingAction.LOW,
         -16: HeatingAction.IDLE,
         0: HeatingAction.FAN,
     }
@@ -601,6 +663,18 @@ class PhilipsApi:
     # }
 
 
+# A bit of the error code
+ERROR_CODE_NO_WATER = 0x0100
+# This one is the whole error code and not a combination of bits
+ERROR_CODE_WATER_TANK_MISSING = 0x8000
+
+
+def has_water(error_code: int) -> bool:
+    """Return False if the water tank is empty or missing."""
+    # Newer models report a signed number
+    return error_code & 0xFFFF != ERROR_CODE_WATER_TANK_MISSING and not error_code & ERROR_CODE_NO_WATER
+
+
 SENSOR_TYPES: dict[str, SensorDescription] = {
     # device sensors
     # NOTE: removed AQI as this turns out not to be a sensor, but a setting of the mobile app
@@ -625,30 +699,30 @@ SENSOR_TYPES: dict[str, SensorDescription] = {
     PhilipsApi.PM25: {
         ATTR_DEVICE_CLASS: SensorDeviceClass.PM25,
         FanAttributes.LABEL: FanAttributes.PM25,
-        FanAttributes.UNIT: CONCENTRATION_MICROGRAMS_PER_CUBIC_METER,
+        FanAttributes.UNIT: MICROGRAMS_PER_CUBIC_METER,
         ATTR_STATE_CLASS: SensorStateClass.MEASUREMENT,
     },
     PhilipsApi.NEW_PM25: {
         ATTR_DEVICE_CLASS: SensorDeviceClass.PM25,
         FanAttributes.LABEL: FanAttributes.PM25,
-        FanAttributes.UNIT: CONCENTRATION_MICROGRAMS_PER_CUBIC_METER,
+        FanAttributes.UNIT: MICROGRAMS_PER_CUBIC_METER,
         ATTR_STATE_CLASS: SensorStateClass.MEASUREMENT,
     },
     PhilipsApi.NEW2_PM25: {
         ATTR_DEVICE_CLASS: SensorDeviceClass.PM25,
         FanAttributes.LABEL: FanAttributes.PM25,
-        FanAttributes.UNIT: CONCENTRATION_MICROGRAMS_PER_CUBIC_METER,
+        FanAttributes.UNIT: MICROGRAMS_PER_CUBIC_METER,
         ATTR_STATE_CLASS: SensorStateClass.MEASUREMENT,
     },
     PhilipsApi.NEW2_GAS: {
+        # A level from 1 to 4. Keep it without a unit: Philips writes "L2", but Home Assistant
+        # reads "L" as litres. See #116, #261 and #271 before changing it again.
         FanAttributes.LABEL: FanAttributes.GAS,
-        FanAttributes.UNIT: "L",
         ATTR_STATE_CLASS: SensorStateClass.MEASUREMENT,
     },
     PhilipsApi.TOTAL_VOLATILE_ORGANIC_COMPOUNDS: {
-        # ATTR_DEVICE_CLASS: SensorDeviceClass.VOLATILE_ORGANIC_COMPOUNDS,
+        # a level from 1 to 4 without a unit, see the gas level above
         FanAttributes.LABEL: FanAttributes.TOTAL_VOLATILE_ORGANIC_COMPOUNDS,
-        FanAttributes.UNIT: "L",
         ATTR_STATE_CLASS: SensorStateClass.MEASUREMENT,
     },
     PhilipsApi.HUMIDITY: {
@@ -709,9 +783,7 @@ SENSOR_TYPES: dict[str, SensorDescription] = {
     PhilipsApi.WATER_LEVEL: {
         FanAttributes.ICON_MAP: {0: ICON.WATER_REFILL, 10: "mdi:water"},
         FanAttributes.LABEL: FanAttributes.WATER_LEVEL,
-        FanAttributes.VALUE: lambda value, status: (
-            0 if status.get("err") in [32768, 49408] else value
-        ),
+        FanAttributes.VALUE: lambda value, status: value if has_water(status.get(PhilipsApi.ERROR_CODE, 0)) else 0,
         ATTR_STATE_CLASS: SensorStateClass.MEASUREMENT,
         FanAttributes.UNIT: PERCENTAGE,
         CONF_ENTITY_CATEGORY: EntityCategory.DIAGNOSTIC,
@@ -746,18 +818,19 @@ EXTRA_SENSOR_TYPES: dict[str, SensorDescription] = {}
 
 BINARY_SENSOR_TYPES: dict[str, SensorDescription] = {
     # binary device sensors
+    # The water tank is off by default, because the humidifier warning tells more
     PhilipsApi.ERROR_CODE: {
-        # test for out of water error, which is in bit 9 of the error number
         FanAttributes.LABEL: FanAttributes.WATER_TANK,
         ATTR_DEVICE_CLASS: SensorDeviceClass.MOISTURE,
-        FanAttributes.VALUE: lambda value: not value & (1 << 8),
+        FanAttributes.VALUE: has_water,
+        FanAttributes.ENABLED_DEFAULT: False,
         CONF_ENTITY_CATEGORY: EntityCategory.DIAGNOSTIC,
     },
     PhilipsApi.NEW2_ERROR_CODE: {
-        # test for out of water error, which is in bit 9 of the error number
         FanAttributes.LABEL: FanAttributes.WATER_TANK,
         ATTR_DEVICE_CLASS: SensorDeviceClass.MOISTURE,
-        FanAttributes.VALUE: lambda value: not value & (1 << 8),
+        FanAttributes.VALUE: has_water,
+        FanAttributes.ENABLED_DEFAULT: False,
         CONF_ENTITY_CATEGORY: EntityCategory.DIAGNOSTIC,
     },
     PhilipsApi.FUNCTION: {
@@ -772,27 +845,30 @@ BINARY_SENSOR_TYPES: dict[str, SensorDescription] = {
     },
 }
 
+# The icon limits are in percent. Filters that only report hours use FILTER_HOURS_LOW instead.
+FILTER_HOURS_LOW = 72
+
 FILTER_TYPES: dict[str, FilterDescription] = {
     PhilipsApi.FILTER_PRE: {
-        FanAttributes.ICON_MAP: {0: ICON.FILTER_REPLACEMENT, 72: "mdi:dots-grid"},
+        FanAttributes.ICON_MAP: {0: ICON.PREFILTER_CLEANING, 10: "mdi:dots-grid"},
         FanAttributes.LABEL: FanAttributes.FILTER_PRE,
         FanAttributes.TOTAL: PhilipsApi.FILTER_PRE_TOTAL,
         FanAttributes.TYPE: PhilipsApi.FILTER_PRE_TYPE,
     },
     PhilipsApi.FILTER_HEPA: {
-        FanAttributes.ICON_MAP: {0: ICON.FILTER_REPLACEMENT, 72: "mdi:dots-grid"},
+        FanAttributes.ICON_MAP: {0: ICON.FILTER_REPLACEMENT, 10: "mdi:dots-grid"},
         FanAttributes.LABEL: FanAttributes.FILTER_HEPA,
         FanAttributes.TOTAL: PhilipsApi.FILTER_HEPA_TOTAL,
         FanAttributes.TYPE: PhilipsApi.FILTER_HEPA_TYPE,
     },
     PhilipsApi.FILTER_ACTIVE_CARBON: {
-        FanAttributes.ICON_MAP: {0: ICON.FILTER_REPLACEMENT, 72: "mdi:dots-grid"},
+        FanAttributes.ICON_MAP: {0: ICON.FILTER_REPLACEMENT, 10: "mdi:dots-grid"},
         FanAttributes.LABEL: FanAttributes.FILTER_ACTIVE_CARBON,
         FanAttributes.TOTAL: PhilipsApi.FILTER_ACTIVE_CARBON_TOTAL,
         FanAttributes.TYPE: PhilipsApi.FILTER_ACTIVE_CARBON_TYPE,
     },
     PhilipsApi.FILTER_WICK: {
-        FanAttributes.ICON_MAP: {0: ICON.PREFILTER_WICK_CLEANING, 72: "mdi:dots-grid"},
+        FanAttributes.ICON_MAP: {0: ICON.FILTER_REPLACEMENT, 10: "mdi:dots-grid"},
         FanAttributes.LABEL: FanAttributes.FILTER_WICK,
         FanAttributes.TOTAL: PhilipsApi.FILTER_WICK_TOTAL,
         FanAttributes.TYPE: PhilipsApi.FILTER_WICK_TYPE,
@@ -833,6 +909,60 @@ FILTER_TYPES: dict[str, FilterDescription] = {
         FanAttributes.TOTAL: PhilipsApi.NEW2_FILTER_NANOPROTECT_PREFILTER_TOTAL,
         FanAttributes.TYPE: "",
     },
+    PhilipsApi.NEW2_FILTER_WICK: {
+        FanAttributes.ICON_MAP: {0: ICON.FILTER_REPLACEMENT, 10: "mdi:dots-grid"},
+        FanAttributes.LABEL: FanAttributes.FILTER_WICK,
+        FanAttributes.TOTAL: PhilipsApi.NEW2_FILTER_WICK_TOTAL,
+        FanAttributes.TYPE: "",
+    },
+}
+
+
+class DeviceWarning(StrEnum):
+    """What needs attention."""
+
+    UNKNOWN = "unknown_warning"
+    NO_WATER = "no_water"
+    WATER_TANK_MISSING = "water_tank_missing"
+    CLEAN_PRE_FILTER = "clean_pre_filter"
+    REPLACE_WICK = "replace_wick"
+    REPLACE_ACTIVE_CARBON_FILTER = "replace_active_carbon_filter"
+    REPLACE_HEPA_FILTER = "replace_hepa_filter"
+    REPLACE_NANOPROTECT_FILTER = "replace_nanoprotect_filter"
+
+
+# One sensor for the whole device and one for each extra function, because not everybody uses these.
+# If several warnings appear together, they are registered in this order.
+WARNING_TYPES: dict[FanAttributes, tuple[DeviceWarning, ...]] = {
+    FanAttributes.WARNING: (
+        DeviceWarning.UNKNOWN,
+        DeviceWarning.CLEAN_PRE_FILTER,
+        DeviceWarning.REPLACE_ACTIVE_CARBON_FILTER,
+        DeviceWarning.REPLACE_HEPA_FILTER,
+        DeviceWarning.REPLACE_NANOPROTECT_FILTER,
+    ),
+    FanAttributes.HUMIDIFIER_WARNING: (
+        DeviceWarning.NO_WATER,
+        DeviceWarning.WATER_TANK_MISSING,
+        DeviceWarning.REPLACE_WICK,
+    ),
+}
+
+# The error code is a bit field. Add a new bit here as soon as we know what it means.
+ERROR_CODE_WARNINGS: dict[int, DeviceWarning] = {
+    0x0001: DeviceWarning.CLEAN_PRE_FILTER,
+    ERROR_CODE_NO_WATER: DeviceWarning.NO_WATER,
+}
+# These bits say nothing new: 0xC0C0 means that there is a warning, and some models set 0x0002 together with 0x0001
+ERROR_CODE_IGNORED = 0xC0C2
+
+# Shown when the counter of the filter is at 0
+FILTER_WARNINGS: dict[FanAttributes, DeviceWarning] = {
+    FanAttributes.FILTER_PRE: DeviceWarning.CLEAN_PRE_FILTER,
+    FanAttributes.FILTER_WICK: DeviceWarning.REPLACE_WICK,
+    FanAttributes.FILTER_ACTIVE_CARBON: DeviceWarning.REPLACE_ACTIVE_CARBON_FILTER,
+    FanAttributes.FILTER_HEPA: DeviceWarning.REPLACE_HEPA_FILTER,
+    FanAttributes.FILTER_NANOPROTECT: DeviceWarning.REPLACE_NANOPROTECT_FILTER,
 }
 
 SWITCH_TYPES: dict[str, SwitchDescription] = {
@@ -852,6 +982,18 @@ SWITCH_TYPES: dict[str, SwitchDescription] = {
         FanAttributes.LABEL: FanAttributes.BEEP,
         CONF_ENTITY_CATEGORY: EntityCategory.CONFIG,
         SWITCH_ON: 100,
+        SWITCH_OFF: 0,
+    },
+    PhilipsApi.NEW2_DISPLAY_TEMP_COLOR: {
+        FanAttributes.LABEL: FanAttributes.TEMP_COLOR,
+        CONF_ENTITY_CATEGORY: EntityCategory.CONFIG,
+        SWITCH_ON: 100,
+        SWITCH_OFF: 0,
+    },
+    PhilipsApi.NEW2_TEMP_STANDBY_DISPLAY: {
+        FanAttributes.LABEL: FanAttributes.TEMP_IN_STANDBY,
+        CONF_ENTITY_CATEGORY: EntityCategory.CONFIG,
+        SWITCH_ON: 1,
         SWITCH_OFF: 0,
     },
     PhilipsApi.NEW2_STANDBY_SENSORS: {
@@ -927,9 +1069,22 @@ LIGHT_TYPES: dict[str, LightDescription] = {
         SWITCH_MEDIUM: 115,
         DIMMABLE: True,
     },
+    PhilipsApi.NEW2_LIGHT_BRIGHTNESS: {
+        FanAttributes.LABEL: FanAttributes.LIGHT_BRIGHTNESS,
+        CONF_ENTITY_CATEGORY: EntityCategory.CONFIG,
+        SWITCH_ON: 123,
+        SWITCH_OFF: 0,
+        SWITCH_MEDIUM: 115,
+        DIMMABLE: True,
+    },
 }
 
 SELECT_TYPES: dict[str, SelectDescription] = {
+    PhilipsApi.NEW2_DISPLAY_BACKLIGHT2: {
+        FanAttributes.LABEL: FanAttributes.DISPLAY_BACKLIGHT,
+        CONF_ENTITY_CATEGORY: EntityCategory.CONFIG,
+        OPTIONS: {0: "off", 123: "bright", 101: "auto"},
+    },
     PhilipsApi.FUNCTION: {
         FanAttributes.LABEL: FanAttributes.FUNCTION,
         CONF_ENTITY_CATEGORY: EntityCategory.CONFIG,
@@ -954,6 +1109,11 @@ SELECT_TYPES: dict[str, SelectDescription] = {
         FanAttributes.LABEL: FanAttributes.LAMP_MODE,
         CONF_ENTITY_CATEGORY: EntityCategory.CONFIG,
         OPTIONS: PhilipsApi.LAMP_MODE_MAP2,
+    },
+    PhilipsApi.NEW2_LAMP_MODE3: {
+        FanAttributes.LABEL: FanAttributes.LAMP_MODE,
+        CONF_ENTITY_CATEGORY: EntityCategory.CONFIG,
+        OPTIONS: PhilipsApi.LAMP_MODE_MAP3,
     },
     PhilipsApi.NEW2_AMBIENT_LIGHT_MODE: {
         FanAttributes.LABEL: FanAttributes.AMBIENT_LIGHT_MODE,
@@ -995,6 +1155,11 @@ SELECT_TYPES: dict[str, SelectDescription] = {
         CONF_ENTITY_CATEGORY: EntityCategory.CONFIG,
         OPTIONS: PhilipsApi.HEATING_MAP,
     },
+    PhilipsApi.NEW2_HEATING2: {
+        FanAttributes.LABEL: FanAttributes.FUNCTION,
+        CONF_ENTITY_CATEGORY: EntityCategory.CONFIG,
+        OPTIONS: PhilipsApi.HEATING_MAP2,
+    },
     PhilipsApi.NEW2_TIMER: {
         FanAttributes.LABEL: FanAttributes.TIMER,
         CONF_ENTITY_CATEGORY: EntityCategory.CONFIG,
@@ -1004,6 +1169,11 @@ SELECT_TYPES: dict[str, SelectDescription] = {
         FanAttributes.LABEL: FanAttributes.TIMER,
         CONF_ENTITY_CATEGORY: EntityCategory.CONFIG,
         OPTIONS: PhilipsApi.TIMER2_MAP,
+    },
+    PhilipsApi.NEW2_DISPLAY_INDICATOR: {
+        FanAttributes.LABEL: FanAttributes.DISPLAY_INDICATOR,
+        CONF_ENTITY_CATEGORY: EntityCategory.CONFIG,
+        OPTIONS: PhilipsApi.DISPLAY_INDICATOR_MAP,
     },
 }
 
@@ -1059,9 +1229,14 @@ HUMIDIFIER_TYPES: dict[str, HumidifierDescription] = {
         FanAttributes.POWER: PhilipsApi.NEW2_POWER,
         FanAttributes.ON: 1,
         FanAttributes.OFF: 0,
-        FanAttributes.FUNCTION: PhilipsApi.NEW2_MODE_C,
-        FanAttributes.HUMIDIFYING: 1,
-        FanAttributes.IDLE: 5,
+        # D0310A in the statuses that owners reported:
+        # - AC3737: 4 with the water container, even if it is empty, 2 without it (#118)
+        # - AC3420, AC3421: 16 (#157, #201, #231, #315)
+        # - AC3421: 2 together with the error for an empty tank (#157, #231)
+        # 4 and 16 share this entry, because its key is part of the unique ID of the entity.
+        FanAttributes.FUNCTION: PhilipsApi.NEW2_MODE_A,
+        FanAttributes.HUMIDIFYING: (4, 16),
+        FanAttributes.IDLE: 2,
         FanAttributes.SWITCH: False,
         FanAttributes.MAX_HUMIDITY: 70,
         FanAttributes.MIN_HUMIDITY: 40,
@@ -1080,6 +1255,20 @@ HUMIDIFIER_TYPES: dict[str, HumidifierDescription] = {
         FanAttributes.MAX_HUMIDITY: 70,
         FanAttributes.MIN_HUMIDITY: 30,
         FanAttributes.STEP: 5,
+    },
+    PhilipsApi.NEW2_HUMIDITY_TARGET3: {
+        FanAttributes.LABEL: FanAttributes.HUMIDIFIER,
+        FanAttributes.HUMIDITY: PhilipsApi.NEW2_HUMIDITY,
+        FanAttributes.POWER: PhilipsApi.NEW2_POWER,
+        FanAttributes.ON: 1,
+        FanAttributes.OFF: 0,
+        FanAttributes.FUNCTION: PhilipsApi.NEW2_MODE_A,
+        FanAttributes.HUMIDIFYING: 4,
+        FanAttributes.IDLE: 2,
+        FanAttributes.SWITCH: False,
+        FanAttributes.MAX_HUMIDITY: 70,
+        FanAttributes.MIN_HUMIDITY: 30,
+        FanAttributes.STEP: 10,
     },
 }
 

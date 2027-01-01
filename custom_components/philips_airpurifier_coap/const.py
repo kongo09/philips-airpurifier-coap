@@ -308,6 +308,7 @@ class FanAttributes(StrEnum):
     FILTER_PRE = "pre_filter"
     WARNING = "warning"
     HUMIDIFIER_WARNING = "humidifier_warning"
+    ENABLED_DEFAULT = "enabled_default"
     WARNINGS = "warnings"
     FILTER_HEPA = "hepa_filter"
     FILTER_ACTIVE_CARBON = "active_carbon_filter"
@@ -662,6 +663,18 @@ class PhilipsApi:
     # }
 
 
+# A bit of the error code
+ERROR_CODE_NO_WATER = 0x0100
+# This one is the whole error code and not a combination of bits
+ERROR_CODE_WATER_TANK_MISSING = 0x8000
+
+
+def has_water(error_code: int) -> bool:
+    """Return False if the water tank is empty or missing."""
+    # Newer models report a signed number
+    return error_code & 0xFFFF != ERROR_CODE_WATER_TANK_MISSING and not error_code & ERROR_CODE_NO_WATER
+
+
 SENSOR_TYPES: dict[str, SensorDescription] = {
     # device sensors
     # NOTE: removed AQI as this turns out not to be a sensor, but a setting of the mobile app
@@ -770,7 +783,7 @@ SENSOR_TYPES: dict[str, SensorDescription] = {
     PhilipsApi.WATER_LEVEL: {
         FanAttributes.ICON_MAP: {0: ICON.WATER_REFILL, 10: "mdi:water"},
         FanAttributes.LABEL: FanAttributes.WATER_LEVEL,
-        FanAttributes.VALUE: lambda value, status: 0 if status.get("err") in [32768, 49408] else value,
+        FanAttributes.VALUE: lambda value, status: value if has_water(status.get(PhilipsApi.ERROR_CODE, 0)) else 0,
         ATTR_STATE_CLASS: SensorStateClass.MEASUREMENT,
         FanAttributes.UNIT: PERCENTAGE,
         CONF_ENTITY_CATEGORY: EntityCategory.DIAGNOSTIC,
@@ -805,18 +818,19 @@ EXTRA_SENSOR_TYPES: dict[str, SensorDescription] = {}
 
 BINARY_SENSOR_TYPES: dict[str, SensorDescription] = {
     # binary device sensors
+    # The water tank is off by default, because the humidifier warning tells more
     PhilipsApi.ERROR_CODE: {
-        # test for out of water error, which is in bit 9 of the error number
         FanAttributes.LABEL: FanAttributes.WATER_TANK,
         ATTR_DEVICE_CLASS: SensorDeviceClass.MOISTURE,
-        FanAttributes.VALUE: lambda value: not value & (1 << 8),
+        FanAttributes.VALUE: has_water,
+        FanAttributes.ENABLED_DEFAULT: False,
         CONF_ENTITY_CATEGORY: EntityCategory.DIAGNOSTIC,
     },
     PhilipsApi.NEW2_ERROR_CODE: {
-        # test for out of water error, which is in bit 9 of the error number
         FanAttributes.LABEL: FanAttributes.WATER_TANK,
         ATTR_DEVICE_CLASS: SensorDeviceClass.MOISTURE,
-        FanAttributes.VALUE: lambda value: not value & (1 << 8),
+        FanAttributes.VALUE: has_water,
+        FanAttributes.ENABLED_DEFAULT: False,
         CONF_ENTITY_CATEGORY: EntityCategory.DIAGNOSTIC,
     },
     PhilipsApi.FUNCTION: {
@@ -937,12 +951,10 @@ WARNING_TYPES: dict[FanAttributes, tuple[DeviceWarning, ...]] = {
 # The error code is a bit field. Add a new bit here as soon as we know what it means.
 ERROR_CODE_WARNINGS: dict[int, DeviceWarning] = {
     0x0001: DeviceWarning.CLEAN_PRE_FILTER,
-    0x0100: DeviceWarning.NO_WATER,
+    ERROR_CODE_NO_WATER: DeviceWarning.NO_WATER,
 }
 # These bits say nothing new: 0xC0C0 means that there is a warning, and some models set 0x0002 together with 0x0001
 ERROR_CODE_IGNORED = 0xC0C2
-# This one is not a combination of bits
-ERROR_CODE_WATER_TANK_MISSING = 0x8000
 
 # Shown when the counter of the filter is at 0
 FILTER_WARNINGS: dict[FanAttributes, DeviceWarning] = {

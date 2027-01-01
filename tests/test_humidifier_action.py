@@ -10,6 +10,7 @@ from custom_components.philips_airpurifier_coap.humidifier import PhilipsHumidif
 from custom_components.philips_airpurifier_coap.model import DeviceInformation
 
 EMPTY_TANK = -16128
+MISSING_TANK = 32768
 
 
 def _action(humidifier: str, **fields: int | str) -> str:
@@ -55,9 +56,8 @@ def test_other_functions_do_not_humidify(function: int, action: str) -> None:
         (PhilipsApi.NEW2_HUMIDITY_TARGET3, {"D0310A": 4}, "D03240"),
     ],
 )
-def test_empty_tank(humidifier: str, fields: dict, error_key: str) -> None:
-    """A device without water can't humidify."""
+def test_no_water(humidifier: str, fields: dict, error_key: str) -> None:
+    """The action is what the device is set to, even without water. The Philips app does the same."""
     assert _action(humidifier, **fields) == "humidifying"
-    assert _action(humidifier, **fields, **{error_key: 0}) == "humidifying"
-    assert _action(humidifier, **fields, **{error_key: EMPTY_TANK}) == "idle"
-    assert _action(humidifier, **fields, **{error_key: 49408}) == "idle"
+    for error_code in (0, EMPTY_TANK, 49408, MISSING_TANK):
+        assert _action(humidifier, **fields, **{error_key: error_code}) == "humidifying"

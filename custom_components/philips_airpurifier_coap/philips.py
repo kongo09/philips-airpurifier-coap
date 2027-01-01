@@ -1670,7 +1670,10 @@ class PhilipsAC385886(PhilipsAC385x51):
 class PhilipsAC4220(PhilipsAC22xx):
     """AC4220."""
 
-    AVAILABLE_SELECTS: ClassVar = [PhilipsApi.NEW2_GAS_PREFERRED_INDEX]
+    AVAILABLE_SELECTS: ClassVar = [
+        PhilipsApi.NEW2_GAS_PREFERRED_INDEX,
+        PhilipsApi.NEW2_AMBIENT_LIGHT_MODE,
+    ]
     UNAVAILABLE_SELECTS: ClassVar = [PhilipsApi.NEW2_PREFERRED_INDEX]
 
 

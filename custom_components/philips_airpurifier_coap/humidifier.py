@@ -95,6 +95,7 @@ class PhilipsHumidifier(PhilipsGenericControlBase, HumidifierEntity):
 
         self._attr_min_humidity = self._description[FanAttributes.MIN_HUMIDITY]
         self._attr_max_humidity = self._description[FanAttributes.MAX_HUMIDITY]
+        self._attr_target_humidity_step = self._description[FanAttributes.STEP]
         self._attr_target_humidity = latest_status.get(self._humidity_target_key)
         self._attr_current_humidity = latest_status.get(self._description[FanAttributes.HUMIDITY])
 
@@ -113,10 +114,12 @@ class PhilipsHumidifier(PhilipsGenericControlBase, HumidifierEntity):
 
     @property
     def action(self) -> str:
-        """Return the current action."""
-        function_status = self._device_status.get(self._function_key)
-
-        if function_status == self._description[FanAttributes.HUMIDIFYING]:
+        """Return what the device is set to. Other sensors tell if there is no water."""
+        # some models share a description but use different values
+        humidifying = self._description[FanAttributes.HUMIDIFYING]
+        if not isinstance(humidifying, tuple):
+            humidifying = (humidifying,)
+        if self._device_status.get(self._function_key) in humidifying:
             return HumidifierAction.HUMIDIFYING
 
         return HumidifierAction.IDLE
@@ -167,7 +170,7 @@ class PhilipsHumidifier(PhilipsGenericControlBase, HumidifierEntity):
             else:
                 function_value = self._description[FanAttributes.HUMIDIFYING]
 
-            await self.coordinator.client.set_control_values(
+            await self.coordinator.set_control_values(
                 data={
                     self._power_key: self._description[FanAttributes.ON],
                     self._function_key: function_value,
@@ -180,7 +183,7 @@ class PhilipsHumidifier(PhilipsGenericControlBase, HumidifierEntity):
         # then we treat pure humidification devices
         elif self._function_key == self._power_key:
             status_pattern = self._available_preset_modes.get(mode)
-            await self.coordinator.client.set_control_values(data=status_pattern)
+            await self.coordinator.set_control_values(data=status_pattern)
             self._device_status.update(status_pattern)
             self._handle_coordinator_update()
 
@@ -191,7 +194,7 @@ class PhilipsHumidifier(PhilipsGenericControlBase, HumidifierEntity):
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Turn on the device."""
-        await self.coordinator.client.set_control_values(
+        await self.coordinator.set_control_values(
             data={
                 self._power_key: self._description[FanAttributes.ON],
             }
@@ -201,7 +204,7 @@ class PhilipsHumidifier(PhilipsGenericControlBase, HumidifierEntity):
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         """Turn off the device."""
-        await self.coordinator.client.set_control_values(
+        await self.coordinator.set_control_values(
             data={
                 self._power_key: self._description[FanAttributes.OFF],
             }
@@ -225,6 +228,6 @@ class PhilipsHumidifier(PhilipsGenericControlBase, HumidifierEntity):
         # now let's make sure we're on the steps and inside the boundaries
         target = round(humidity / step) * step
         target = max(self._attr_min_humidity, min(target, self._attr_max_humidity))
-        await self.coordinator.client.set_control_value(self._humidity_target_key, target)
-        self._device_status[self._humidity_target_key] = humidity
+        await self.coordinator.set_control_value(self._humidity_target_key, target)
+        self._device_status[self._humidity_target_key] = target
         self._handle_coordinator_update()

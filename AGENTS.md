@@ -7,8 +7,8 @@ heaters that communicate over CoAP. Supports 50+ device models across three
 API generations.
 
 - **Domain:** `philips_airpurifier_coap`
-- **Platforms:** `binary_sensor`, `climate`, `fan`, `humidifier`, `light`,
-  `number`, `select`, `sensor`, `switch`
+- **Platforms:** `binary_sensor`, `button`, `climate`, `fan`, `humidifier`,
+  `light`, `number`, `select`, `sensor`, `switch`
 - **External dependencies:** `aioairctrl` (CoAP client), `getmac` (MAC detection)
 - **HA dependencies:** `frontend`, `http`
 - **IoT class:** `local_push`
@@ -27,6 +27,7 @@ custom_components/philips_airpurifier_coap/
 ├── const.py              # DOMAIN, enums, API mappings, entity type dicts
 ├── timer.py              # Async timer utility
 ├── binary_sensor.py      # Water tank / humidification sensors
+├── button.py             # Filter counter reset
 ├── climate.py            # Heater entities (HVAC mode, temperature, swing)
 ├── fan.py                # Fan platform setup
 ├── humidifier.py         # Humidifier entities
@@ -63,6 +64,7 @@ PhilipsEntity (base — coordinator access, availability, device_info)
 │   │   ├── PhilipsNewGenericFan (new API)
 │   │   └── PhilipsNew2GenericFan (new2 API)
 │   ├── PhilipsBinarySensor
+│   ├── PhilipsFilterResetButton
 │   ├── PhilipsHeater (climate)
 │   ├── PhilipsHumidifier
 │   ├── PhilipsLight
@@ -106,6 +108,10 @@ Search words for the icon picker are optional and go into `icons/keywords.json`.
   `registered_devices` trigger
 - **Reconnection:** Coordinator uses Timer; if 3 status updates missed,
   triggers full reconnect cycle
+- **No model names in shared code:** Only `FanModel` and the device classes in
+  `philips.py` are named after models. Values in `PhilipsApi`, maps and entity
+  classes are named after what they do. If the same key needs another variant, add
+  a number: `NEW2_TIMER = "D03110#1"`, `NEW2_TIMER2 = "D03110#2"`
 - **Model detection:** Config flow tries exact model match, then model + firmware
   suffix, then model family (first 6 chars)
 
@@ -137,9 +143,34 @@ ruff format --check custom_components/ tests/
 python -m pytest tests/ -x -q
 ```
 
-### Coverage target
+### Device tests
 
-90%+ (to be established)
+`tests/test_devices.py` runs for every JSON file in `tests/devices/`. Each file is the
+status of a real device, except those ending in `-made-up`. The text file next to it
+lists the entities, their values and the commands they send. These tests must not import
+device classes or other internal code, so that they still work after a refactoring.
+
+- New model: save the output of `aioairctrl --host $DEVICE_IP status --json` as
+  `tests/devices/<model>.json`. Only replace the `DeviceId` and the name (`name`,
+  `D01-03` or `D01S03`) and format the file with one value per line. Say in the commit
+  message where the status comes from.
+- No real status available: copy the file of a similar model as
+  `tests/devices/<model>-made-up.json`, change the model ID and set `ProductId` to
+  `made-up`. Replace it as soon as someone posts a real one.
+- Intended change: update the text files and check the differences before you commit:
+
+```bash
+python -m pytest tests/test_devices.py --snapshot-update
+```
+
+### Coverage
+
+The tests must cover at least 90% of the lines, otherwise the check on GitHub fails. To see
+which lines are missing:
+
+```bash
+python -m pytest tests/ --cov=custom_components --cov-report=term-missing
+```
 
 ## Code Style
 

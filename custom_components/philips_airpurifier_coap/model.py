@@ -43,6 +43,7 @@ class SensorDescription(_SensorDescription, total=False):
     icon: str
     unit: str
     value: Callable[[Any, DeviceStatus], StateType]
+    enabled_default: bool
     icon_map: list[tuple[int, str]]
     # warn_value: int
     # warn_icon: str

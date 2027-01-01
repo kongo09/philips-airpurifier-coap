@@ -2,9 +2,13 @@
   "title": "Philips AirPurifier",
   "config": {
     "abort": {
-      "already_configured": "Device already configured",
-      "model_unsupported": "Model unsupported",
-      "timeout": "Timeout, cannot connect to device"
+      "already_configured": "{name} is already set up at this address.",
+      "address_updated": "{name} is already set up. Its address was changed from {old_host} to {new_host}.",
+      "address_updated_taken": "{name} is already set up. Its address was changed from {old_host} to {new_host}.\n\nThis address used to belong to {other}. Add {other} again with its new address, or delete it if you no longer use it.",
+      "model_unsupported": "Model unsupported"
+    },
+    "create_entry": {
+      "address_taken": "This address used to belong to {other}. Add {other} again with its new address, or delete it if you no longer use it."
     },
     "step": {
       "user": {
@@ -18,8 +22,14 @@
       }
     },
     "error": {
-      "host": "Device address is required",
-      "connect": "Cannot connect to device"
+      "host": "Not a valid hostname or IP address",
+      "connect": "Cannot connect to device",
+      "timeout": "Timeout, cannot connect to device"
+    }
+  },
+  "exceptions": {
+    "no_answer": {
+      "message": "{device} does not answer."
     }
   },
   "options": {
@@ -32,7 +42,7 @@
       }
     },
     "error": {
-      "host": "Device address is required",
+      "host": "Not a valid hostname or IP address",
       "connect": "Cannot connect to device",
       "timeout": "Timeout, cannot connect to device",
       "different_device": "The device at this address is not the same as the configured device"
@@ -166,6 +176,14 @@
         }
       }
     },
+    "button": {
+      "reset_pre_filter": {
+        "name": "Reset pre-filter"
+      },
+      "reset_nanoprotect_filter": {
+        "name": "Reset NanoProtect filter"
+      }
+    },
     "sensor": {
       "indoor_allergen_index": {
         "name": "Indoor allergen index"
@@ -208,6 +226,54 @@
       },
       "nanoprotect_filter": {
         "name": "NanoProtect filter"
+      },
+      "warning": {
+        "name": "Warning",
+        "state": {
+          "none": "None",
+          "unknown_warning": "Unknown warning",
+          "clean_pre_filter": "Clean the pre-filter",
+          "replace_active_carbon_filter": "Replace the active carbon filter",
+          "replace_hepa_filter": "Replace the HEPA filter",
+          "replace_nanoprotect_filter": "Replace the NanoProtect filter"
+        },
+        "state_attributes": {
+          "warnings": {
+            "name": "Current warnings",
+            "state": {
+              "unknown_warning": "Unknown warning",
+              "clean_pre_filter": "Clean the pre-filter",
+              "replace_active_carbon_filter": "Replace the active carbon filter",
+              "replace_hepa_filter": "Replace the HEPA filter",
+              "replace_nanoprotect_filter": "Replace the NanoProtect filter"
+            }
+          },
+          "error_code": {
+            "name": "Error code"
+          }
+        }
+      },
+      "humidifier_warning": {
+        "name": "Humidifier warning",
+        "state": {
+          "none": "None",
+          "no_water": "No water",
+          "water_tank_missing": "Water tank missing",
+          "replace_wick": "Replace the wick"
+        },
+        "state_attributes": {
+          "warnings": {
+            "name": "Current warnings",
+            "state": {
+              "no_water": "No water",
+              "water_tank_missing": "Water tank missing",
+              "replace_wick": "Replace the wick"
+            }
+          },
+          "error_code": {
+            "name": "Error code"
+          }
+        }
       }
     },
     "switch": {
@@ -254,6 +320,14 @@
       }
     },
     "select": {
+      "display_backlight": {
+        "name": "Display backlight",
+        "state": {
+          "off": "Off",
+          "bright": "Bright",
+          "auto": "Auto"
+        }
+      },
       "function": {
         "name": "Function",
         "state": {

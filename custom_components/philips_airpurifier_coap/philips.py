@@ -79,7 +79,7 @@ class PhilipsEntity(Entity):
     @property
     def available(self):
         """Return if the device is available."""
-        return self.coordinator.status is not None
+        return self.coordinator.available
 
     @property
     def _device_status(self) -> dict[str, Any]:
@@ -109,6 +109,9 @@ class PhilipsGenericControlBase(PhilipsEntity):
 
     _attr_name = None
     _attr_translation_key = PAP
+    # Changes with every status update, so recording it stores a new copy of all
+    # attributes each time.
+    _unrecorded_attributes = frozenset({FanAttributes.RUNTIME})
 
     def __init__(
         self,
@@ -257,14 +260,14 @@ class PhilipsGenericFanBase(PhilipsGenericControlBase, FanEntity):
             await self.async_set_percentage(percentage)
             return
 
-        await self.coordinator.client.set_control_value(self.KEY_PHILIPS_POWER, self.STATE_POWER_ON)
+        await self.coordinator.set_control_value(self.KEY_PHILIPS_POWER, self.STATE_POWER_ON)
 
         self._device_status[self.KEY_PHILIPS_POWER] = self.STATE_POWER_ON
         self._handle_coordinator_update()
 
     async def async_turn_off(self, **kwargs) -> None:
         """Turn the fan off."""
-        await self.coordinator.client.set_control_value(self.KEY_PHILIPS_POWER, self.STATE_POWER_OFF)
+        await self.coordinator.set_control_value(self.KEY_PHILIPS_POWER, self.STATE_POWER_OFF)
 
         self._device_status[self.KEY_PHILIPS_POWER] = self.STATE_POWER_OFF
         self._handle_coordinator_update()
@@ -299,7 +302,7 @@ class PhilipsGenericFanBase(PhilipsGenericControlBase, FanEntity):
 
         status_pattern = self._available_preset_modes.get(preset_mode)
         if status_pattern:
-            await self.coordinator.client.set_control_values(data=status_pattern)
+            await self.coordinator.set_control_values(data=status_pattern)
             self._device_status.update(status_pattern)
             self._handle_coordinator_update()
 
@@ -337,9 +340,9 @@ class PhilipsGenericFanBase(PhilipsGenericControlBase, FanEntity):
         off = values.get(SWITCH_OFF)
 
         if oscillating:
-            await self.coordinator.client.set_control_value(key, on)
+            await self.coordinator.set_control_value(key, on)
         else:
-            await self.coordinator.client.set_control_value(key, off)
+            await self.coordinator.set_control_value(key, off)
 
         self._device_status[key] = on if oscillating else off
         self._handle_coordinator_update()
@@ -369,7 +372,7 @@ class PhilipsGenericFanBase(PhilipsGenericControlBase, FanEntity):
             speed = percentage_to_ordered_list_item(self._speeds, percentage)
             status_pattern = self._available_speeds.get(speed)
             if status_pattern:
-                await self.coordinator.client.set_control_values(data=status_pattern)
+                await self.coordinator.set_control_values(data=status_pattern)
                 self._device_status.update(status_pattern)
                 self._handle_coordinator_update()
 
@@ -651,6 +654,10 @@ class PhilipsAC0950(PhilipsNew2GenericFan):
     AVAILABLE_SWITCHES: ClassVar = [PhilipsApi.NEW2_CHILD_LOCK, PhilipsApi.NEW2_BEEP]
     AVAILABLE_LIGHTS: ClassVar = [PhilipsApi.NEW2_DISPLAY_BACKLIGHT3]
     AVAILABLE_SELECTS: ClassVar = [PhilipsApi.NEW2_GAS_PREFERRED_INDEX, PhilipsApi.NEW2_TIMER2]
+    AVAILABLE_FILTER_RESETS: ClassVar = [
+        PhilipsApi.NEW2_FILTER_NANOPROTECT_PREFILTER,
+        PhilipsApi.NEW2_FILTER_NANOPROTECT,
+    ]
 
 
 class PhilipsAC0951(PhilipsAC0950):
@@ -722,7 +729,7 @@ class PhilipsAC1214(PhilipsGenericFan):
         _LOGGER.debug("AC1214 switches to mode 'A' first")
         a_status_pattern = self._available_preset_modes.get(PresetMode.ALLERGEN)
         if a_status_pattern is not None:
-            await self.coordinator.client.set_control_values(data=a_status_pattern)
+            await self.coordinator.set_control_values(data=a_status_pattern)
         await asyncio.sleep(1)
 
     async def async_set_preset_mode(self, preset_mode: str) -> None:
@@ -733,7 +740,7 @@ class PhilipsAC1214(PhilipsGenericFan):
         # so it needs to be done in sequence
         if not self.is_on:
             _LOGGER.debug("AC1214 is switched on without setting a mode")
-            await self.coordinator.client.set_control_value(PhilipsApi.POWER, PhilipsApi.POWER_MAP[SWITCH_ON])
+            await self.coordinator.set_control_value(PhilipsApi.POWER, PhilipsApi.POWER_MAP[SWITCH_ON])
             await asyncio.sleep(1)
 
         # the AC1214 also doesn't seem to like switching to mode 'M' without cycling through mode 'A'
@@ -752,7 +759,7 @@ class PhilipsAC1214(PhilipsGenericFan):
                 await self.async_set_a()
             _LOGGER.debug("AC1214 sets preset mode to: %s", preset_mode)
             if status_pattern:
-                await self.coordinator.client.set_control_values(data=status_pattern)
+                await self.coordinator.set_control_values(data=status_pattern)
 
     async def async_set_percentage(self, percentage: int) -> None:
         """Set the preset mode of the fan."""
@@ -762,7 +769,7 @@ class PhilipsAC1214(PhilipsGenericFan):
         # so it needs to be done in sequence
         if not self.is_on:
             _LOGGER.debug("AC1214 is switched on without setting a mode")
-            await self.coordinator.client.set_control_value(PhilipsApi.POWER, PhilipsApi.POWER_MAP[SWITCH_ON])
+            await self.coordinator.set_control_value(PhilipsApi.POWER, PhilipsApi.POWER_MAP[SWITCH_ON])
             await asyncio.sleep(1)
 
         current_pattern = self._available_preset_modes.get(self.preset_mode)
@@ -785,7 +792,7 @@ class PhilipsAC1214(PhilipsGenericFan):
                 await self.async_set_a()
             _LOGGER.debug("AC1214 sets speed percentage to: %s", percentage)
             if status_pattern:
-                await self.coordinator.client.set_control_values(data=status_pattern)
+                await self.coordinator.set_control_values(data=status_pattern)
 
     async def async_turn_on(
         self,
@@ -803,7 +810,7 @@ class PhilipsAC1214(PhilipsGenericFan):
         # so it needs to be done in sequence
         if not self.is_on:
             _LOGGER.debug("AC1214 is switched on without setting a mode")
-            await self.coordinator.client.set_control_value(PhilipsApi.POWER, PhilipsApi.POWER_MAP[SWITCH_ON])
+            await self.coordinator.set_control_value(PhilipsApi.POWER, PhilipsApi.POWER_MAP[SWITCH_ON])
             await asyncio.sleep(1)
 
         if preset_mode:
@@ -1131,56 +1138,8 @@ class PhilipsAC3039(PhilipsAC303x):
     """AC3039."""
 
 
-class PhilipsAC305x(PhilipsGenericFan):
+class PhilipsAC305x(PhilipsAC303x):
     """AC305x family."""
-
-    AVAILABLE_PRESET_MODES: ClassVar = {
-        PresetMode.AUTO: {PhilipsApi.POWER: "1", PhilipsApi.MODE: "AG"},
-        # make speeds available as preset
-        PresetMode.SLEEP: {
-            PhilipsApi.POWER: "1",
-            PhilipsApi.MODE: "S",
-            PhilipsApi.SPEED: "s",
-        },
-        PresetMode.SPEED_1: {
-            PhilipsApi.POWER: "1",
-            PhilipsApi.MODE: "M",
-            PhilipsApi.SPEED: "1",
-        },
-        PresetMode.SPEED_2: {
-            PhilipsApi.POWER: "1",
-            PhilipsApi.MODE: "M",
-            PhilipsApi.SPEED: "2",
-        },
-        PresetMode.TURBO: {
-            PhilipsApi.POWER: "1",
-            PhilipsApi.MODE: "T",
-            PhilipsApi.SPEED: "t",
-        },
-    }
-    AVAILABLE_SPEEDS: ClassVar = {
-        PresetMode.SLEEP: {
-            PhilipsApi.POWER: "1",
-            PhilipsApi.MODE: "S",
-            PhilipsApi.SPEED: "s",
-        },
-        PresetMode.SPEED_1: {
-            PhilipsApi.POWER: "1",
-            PhilipsApi.MODE: "M",
-            PhilipsApi.SPEED: "1",
-        },
-        PresetMode.SPEED_2: {
-            PhilipsApi.POWER: "1",
-            PhilipsApi.MODE: "M",
-            PhilipsApi.SPEED: "2",
-        },
-        PresetMode.TURBO: {
-            PhilipsApi.POWER: "1",
-            PhilipsApi.MODE: "T",
-            PhilipsApi.SPEED: "t",
-        },
-    }
-    AVAILABLE_SELECTS: ClassVar = [PhilipsApi.GAS_PREFERRED_INDEX]
 
 
 class PhilipsAC3055(PhilipsAC305x):
@@ -1193,8 +1152,6 @@ class PhilipsAC3059(PhilipsAC305x):
 
 class PhilipsAC3210(PhilipsAC22xx):
     """AC3210."""
-
-    AVAILABLE_SELECTS: ClassVar = [PhilipsApi.NEW_PREFERRED_INDEX]
 
 
 class PhilipsAC3220(PhilipsAC3210):
@@ -1329,8 +1286,8 @@ class PhilipsAC3420(PhilipsNew2GenericFan):
     def preset_mode(self) -> str | None:
         """Return the selected preset mode.
 
-        NEW2_MODE_C is also the humidifier's function value, so the device changes it on its
-        own while humidifying and the full pattern never matches (preset_mode stays None).
+        NEW2_MODE_C is the actual fan speed, so the device changes it on its own and the
+        full pattern never matches (preset_mode stays None).
         The preset is read from power and NEW2_MODE_B only, which are unique per preset.
         """
         for preset_mode, status_pattern in self._available_preset_modes.items():
@@ -1412,6 +1369,8 @@ class PhilipsAC3420(PhilipsNew2GenericFan):
 
 class PhilipsAC3421(PhilipsAC3420):
     """AC3421."""
+
+    AVAILABLE_FILTER_RESETS: ClassVar = [PhilipsApi.NEW2_FILTER_NANOPROTECT_PREFILTER]
 
 
 class PhilipsAC3737(PhilipsNew2GenericFan):
@@ -1626,6 +1585,12 @@ class PhilipsAC385x50(PhilipsGenericFan):
     AVAILABLE_SELECTS: ClassVar = [PhilipsApi.GAS_PREFERRED_INDEX]
 
 
+class PhilipsAC385425(PhilipsAC385x50):
+    """AC3854/25."""
+
+    AVAILABLE_SWITCHES: ClassVar = [PhilipsApi.CHILD_LOCK]
+
+
 class PhilipsAC385450(PhilipsAC385x50):
     """AC3854/50."""
 
@@ -1713,7 +1678,10 @@ class PhilipsAC385886(PhilipsAC385x51):
 class PhilipsAC4220(PhilipsAC22xx):
     """AC4220."""
 
-    AVAILABLE_SELECTS: ClassVar = [PhilipsApi.NEW2_GAS_PREFERRED_INDEX]
+    AVAILABLE_SELECTS: ClassVar = [
+        PhilipsApi.NEW2_GAS_PREFERRED_INDEX,
+        PhilipsApi.NEW2_AMBIENT_LIGHT_MODE,
+    ]
     UNAVAILABLE_SELECTS: ClassVar = [PhilipsApi.NEW2_PREFERRED_INDEX]
 
 
@@ -1978,9 +1946,7 @@ class PhilipsAMFxxx(PhilipsNew2GenericFan):
         # },
     }
 
-    AVAILABLE_LIGHTS: ClassVar = [PhilipsApi.NEW2_DISPLAY_BACKLIGHT]
     AVAILABLE_SWITCHES: ClassVar = [
-        PhilipsApi.NEW2_CHILD_LOCK,
         PhilipsApi.NEW2_BEEP,
         PhilipsApi.NEW2_STANDBY_SENSORS,
         PhilipsApi.NEW2_AUTO_PLUS_AI,
@@ -1992,6 +1958,8 @@ class PhilipsAMFxxx(PhilipsNew2GenericFan):
 class PhilipsAMF765(PhilipsAMFxxx):
     """AMF765."""
 
+    AVAILABLE_LIGHTS: ClassVar = [PhilipsApi.NEW2_DISPLAY_BACKLIGHT]
+    AVAILABLE_SWITCHES: ClassVar = [PhilipsApi.NEW2_CHILD_LOCK]
     AVAILABLE_SELECTS: ClassVar = [PhilipsApi.NEW2_CIRCULATION]
     UNAVAILABLE_SENSORS: ClassVar = [PhilipsApi.NEW2_GAS]
 
@@ -1999,11 +1967,25 @@ class PhilipsAMF765(PhilipsAMFxxx):
 class PhilipsAMF870(PhilipsAMFxxx):
     """AMF870."""
 
+    AVAILABLE_LIGHTS: ClassVar = [PhilipsApi.NEW2_DISPLAY_BACKLIGHT]
+    AVAILABLE_SWITCHES: ClassVar = [PhilipsApi.NEW2_CHILD_LOCK]
     AVAILABLE_SELECTS: ClassVar = [
         PhilipsApi.NEW2_GAS_PREFERRED_INDEX,
         PhilipsApi.NEW2_HEATING,
     ]
     AVAILABLE_NUMBERS: ClassVar = [PhilipsApi.NEW2_TARGET_TEMP]
+
+
+class PhilipsAMF970(PhilipsAMFxxx):
+    """AMF970 four-in-one purifier, fan, heater and humidifier."""
+
+    AVAILABLE_SELECTS: ClassVar = [
+        PhilipsApi.NEW2_DISPLAY_BACKLIGHT2,
+        PhilipsApi.NEW2_GAS_PREFERRED_INDEX,
+        PhilipsApi.NEW2_HEATING2,
+    ]
+    AVAILABLE_NUMBERS: ClassVar = [PhilipsApi.NEW2_TARGET_TEMP]
+    AVAILABLE_HUMIDIFIERS: ClassVar = [PhilipsApi.NEW2_HUMIDITY_TARGET3]
 
 
 class PhilipsCX3120(PhilipsNew2GenericFan):
@@ -2458,6 +2440,7 @@ model_to_class = {
     FanModel.AC3737: PhilipsAC3737,
     FanModel.AC3829: PhilipsAC3829,
     FanModel.AC3836: PhilipsAC3836,
+    FanModel.AC3854_25: PhilipsAC385425,
     FanModel.AC3854_50: PhilipsAC385450,
     FanModel.AC3854_51: PhilipsAC385451,
     FanModel.AC3858_50: PhilipsAC385850,
@@ -2474,6 +2457,7 @@ model_to_class = {
     FanModel.AC5660: PhilipsAC5660,
     FanModel.AMF765: PhilipsAMF765,
     FanModel.AMF870: PhilipsAMF870,
+    FanModel.AMF970: PhilipsAMF970,
     FanModel.CX3120: PhilipsCX3120,
     FanModel.CX5120: PhilipsCX5120,
     FanModel.CX3550: PhilipsCX3550,

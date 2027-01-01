@@ -40,6 +40,8 @@ def missing_keys(expected: dict, actual: dict, path: str = "") -> Iterator[str]:
 def test_entity_names(platform: str) -> None:
     """Every entity has a name, and there are no names without an entity."""
     used = {str(entity[FanAttributes.LABEL]) for entity in ENTITY_TYPES[platform].values()}
+    if platform == "sensor":
+        used.update(const.WARNING_TYPES)
 
     assert set(STRINGS["entity"][platform]) == used
 
@@ -59,6 +61,21 @@ def test_select_options() -> None:
     assert set(timer_texts) <= timer
 
 
+def test_all_warnings_are_used() -> None:
+    """Every warning belongs to exactly one sensor."""
+    assert sorted(sum(const.WARNING_TYPES.values(), ())) == sorted(const.DeviceWarning)
+
+
+@pytest.mark.parametrize("sensor", const.WARNING_TYPES)
+def test_warnings(sensor: FanAttributes) -> None:
+    """Every warning has a text, both for the state and for the list of all current warnings."""
+    texts = STRINGS["entity"]["sensor"][sensor]
+    warnings = set(const.WARNING_TYPES[sensor])
+
+    assert set(texts["state"]) == warnings | {"none"}
+    assert set(texts["state_attributes"][FanAttributes.WARNINGS]["state"]) == warnings
+
+
 def test_fan_modes() -> None:
     """Every mode of every model has a text, and there are no texts for unknown modes."""
     used = {mode for device in model_to_class.values() for mode in getattr(device, "AVAILABLE_PRESET_MODES", {})}
@@ -70,7 +87,7 @@ def test_fan_modes() -> None:
 
 @pytest.mark.parametrize("flow", ["config", "options"])
 def test_setup_dialog(flow: str) -> None:
-    """Every step, error and abort reason of the setup dialogs has a text."""
+    """Every step, error, abort reason and final note of the setup dialogs has a text."""
     code = (COMPONENT / "config_flow.py").read_text(encoding="utf-8")
     config, options = code.split("class OptionsFlowHandler")
     code = config if flow == "config" else options
@@ -78,11 +95,28 @@ def test_setup_dialog(flow: str) -> None:
         "step": set(re.findall(r'step_id="(\w+)"', code)),
         "error": set(re.findall(r'errors\[\w+\] = "(\w+)"', code)),
         "abort": set(re.findall(r'reason="(\w+)"', code)),
+        "create_entry": set(re.findall(r'description="(\w+)"', code)),
     }
-    if "_abort_if_unique_id_configured" in code:
-        used["abort"].add("already_configured")
 
     assert {group: set(STRINGS[flow].get(group, {})) for group in used} == used
+
+
+def placeholders(texts: dict, path: str = "") -> Iterator[tuple[str, set[str]]]:
+    """List what is filled in later, such as {name}, for every text."""
+    for key, value in texts.items():
+        if isinstance(value, dict):
+            yield from placeholders(value, f"{path}{key}.")
+        else:
+            yield path + key, set(re.findall(r"{(\w+)}", value))
+
+
+@pytest.mark.parametrize("file", LANGUAGES, ids=lambda file: file.stem)
+def test_placeholders(file: Path) -> None:
+    """A translation must use the same placeholders, otherwise Home Assistant shows the English text."""
+    expected = dict(placeholders(STRINGS))
+
+    for text, used in placeholders(json.loads(file.read_text(encoding="utf-8"))):
+        assert used == expected.get(text, used), text
 
 
 @pytest.mark.parametrize("file", LANGUAGES, ids=lambda file: file.stem)

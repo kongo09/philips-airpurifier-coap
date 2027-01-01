@@ -1583,6 +1583,12 @@ class PhilipsAC385x50(PhilipsGenericFan):
     AVAILABLE_SELECTS: ClassVar = [PhilipsApi.GAS_PREFERRED_INDEX]
 
 
+class PhilipsAC385425(PhilipsAC385x50):
+    """AC3854/25."""
+
+    AVAILABLE_SWITCHES: ClassVar = [PhilipsApi.CHILD_LOCK]
+
+
 class PhilipsAC385450(PhilipsAC385x50):
     """AC3854/50."""
 
@@ -2432,6 +2438,7 @@ model_to_class = {
     FanModel.AC3737: PhilipsAC3737,
     FanModel.AC3829: PhilipsAC3829,
     FanModel.AC3836: PhilipsAC3836,
+    FanModel.AC3854_25: PhilipsAC385425,
     FanModel.AC3854_50: PhilipsAC385450,
     FanModel.AC3854_51: PhilipsAC385451,
     FanModel.AC3858_50: PhilipsAC385850,

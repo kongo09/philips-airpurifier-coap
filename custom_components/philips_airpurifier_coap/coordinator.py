@@ -58,7 +58,7 @@ class Coordinator:
         :param entry: Config entry of the device.
         :param client: CoAPClient instance.
         :param host: Host address of the device.
-        :param status: Initial status of the device.
+        :param status: Status from when the device was added. It only tells which entities there are.
         """
 
         self.hass = hass
@@ -89,16 +89,13 @@ class Coordinator:
     @property
     def available(self) -> bool:
         """Return True if the values are those of our device, as far as we know."""
-        return self.status is not None and not self.wrong_device and not self._reconnect_failed
+        # Until the first report, we only have the status from when the device was added.
+        return self._last_report is not None and not self.wrong_device and not self._reconnect_failed
 
     @property
     def hears_from_device(self) -> bool:
         """Return True if our device has reported lately, and no other one has taken its address."""
-        return (
-            self.available
-            and self._last_report is not None
-            and self.hass.loop.time() - self._last_report < self._timeout * RUNNING_COUNT
-        )
+        return self.available and self.hass.loop.time() - self._last_report < self._timeout * RUNNING_COUNT
 
     def _is_wrong_device(self, status: dict[str, Any]) -> bool:
         """Return True if this is the status of another device. The ID of a device never changes."""

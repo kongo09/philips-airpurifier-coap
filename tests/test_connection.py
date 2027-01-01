@@ -374,6 +374,28 @@ async def test_start_with_problem(home: Home, device: SimulatedDevice, problem: 
     assert len(device.connections) == 1
 
 
+@pytest.mark.parametrize("problem", [None, Problem.QUIET], ids=["works", "quiet"])
+async def test_start_never_shows_old_values(home: Home, device: SimulatedDevice, problem: Problem | None) -> None:
+    """The stored status is from when the device was added, so we don't show it."""
+    data = {"host": HOST, "model": "AC2729", "name": "Test device", "device_id": "test-device-id"}
+    data["status"] = device.status
+    device.change(pm25=321, pwr="0")
+    if problem:
+        device.fail(problem)
+    sensor, fan = record(home), record(home, "fan.test_device")
+
+    await home.start(data=data)
+    await home.clock.forward(2 * MINUTE)
+    if problem:
+        assert set(sensor) == set(fan) == {"unavailable"}
+        device.recover()
+        await home.clock.forward(BACK_AGAIN)
+
+    assert set(sensor) <= {"unavailable", "321"}
+    assert set(fan) <= {"unavailable", "off"}
+    assert (shown(home), shown(home, "fan.test_device")) == ("321", "off")
+
+
 async def test_add_again_after_start_with_problem(home: Home, device: SimulatedDevice) -> None:
     """If a device was missing at the start and is back, adding it again makes it work at once."""
     await home.add()

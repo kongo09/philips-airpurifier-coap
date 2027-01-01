@@ -31,7 +31,6 @@ from .const import (
     PhilipsApi,
     PresetMode,
 )
-from .model import DeviceStatus
 from .philips import PhilipsGenericControlBase, model_to_class
 
 _LOGGER = logging.getLogger(__name__)
@@ -102,6 +101,9 @@ class PhilipsHeater(PhilipsGenericControlBase, ClimateEntity):
     """Define a Philips AirPurifier heater."""
 
     _attr_is_on: bool | None = False
+    # Home Assistant 2026.11 added "native" to the names of the unit and both temperatures.
+    # Older versions only know the old names, so we provide both.
+    _attr_native_temperature_unit: str = UnitOfTemperature.CELSIUS
     _attr_temperature_unit: str = UnitOfTemperature.CELSIUS
     _attr_hvac_modes: ClassVar[list[HVACMode]] = [
         HVACMode.OFF,
@@ -126,7 +128,6 @@ class PhilipsHeater(PhilipsGenericControlBase, ClimateEntity):
         super().__init__(hass, config, config_entry_data)
 
         self._model = config_entry_data.device_information.model
-        latest_status: DeviceStatus = config_entry_data.latest_status or {}
 
         self._description: dict[str, Any] = cast(dict[str, Any], HEATER_TYPES[heater])
 
@@ -143,7 +144,6 @@ class PhilipsHeater(PhilipsGenericControlBase, ClimateEntity):
 
         self._attr_min_temp = self._description[FanAttributes.MIN_TEMPERATURE]
         self._attr_max_temp = self._description[FanAttributes.MAX_TEMPERATURE]
-        self._attr_target_temperature = latest_status.get(self._temperature_target_key)
 
         self._attr_supported_features = (
             ClimateEntityFeature.TARGET_TEMPERATURE
@@ -165,7 +165,7 @@ class PhilipsHeater(PhilipsGenericControlBase, ClimateEntity):
             self._heating_action_map = available_heating_actions[self._heating_action_key]
 
     @property
-    def target_temperature(self) -> float | None:
+    def native_target_temperature(self) -> float | None:
         """Return the target temperature."""
         value = self._device_status.get(self._temperature_target_key)
         if value is None:
@@ -173,7 +173,7 @@ class PhilipsHeater(PhilipsGenericControlBase, ClimateEntity):
         return float(value)
 
     @property
-    def current_temperature(self) -> float | None:
+    def native_current_temperature(self) -> float | None:
         """Return the current temperature from the live device status."""
         value = self._device_status.get(self._description[FanAttributes.TEMPERATURE])
         if value is not None:
@@ -181,6 +181,9 @@ class PhilipsHeater(PhilipsGenericControlBase, ClimateEntity):
         # new2 devices (e.g. CX3120) report it in D03224, in tenths of a degree.
         value = self._device_status.get(PhilipsApi.NEW2_TEMPERATURE)
         return float(value) / 10 if value is not None else None
+
+    target_temperature = native_target_temperature
+    current_temperature = native_current_temperature
 
     @property
     def hvac_action(self) -> HVACAction | None:

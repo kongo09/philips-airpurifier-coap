@@ -369,8 +369,7 @@
       "timer": {
         "name": "Zamanlayıcı",
         "state": {
-          "off": "Kapalı",
-          "on": "Açık"
+          "off": "Kapalı"
         }
       },
       "display_indicator": {

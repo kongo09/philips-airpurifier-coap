@@ -89,6 +89,17 @@ light.test_device_display_backlight
   > turn_off sends {"D03105": 0}
   > turn_on brightness=128 sends {"D03105": 50}
 
+sensor.test_device_humidifier_warning
+  unique_id: "AC3737-test-device-id-humidifier_warning"
+  translation_key: "humidifier_warning"
+  entity_category: "diagnostic"
+  state: "none"
+  device_class: "enum"
+  error_code: 0
+  friendly_name: "Test device Humidifier warning"
+  options: ["none", "no_water", "water_tank_missing", "replace_wick"]
+  warnings: []
+
 sensor.test_device_humidity
   unique_id: "AC3737-test-device-id-d03125"
   translation_key: "humidity"
@@ -162,6 +173,17 @@ sensor.test_device_temperature
   icon: "mdi:thermometer"
   state_class: "measurement"
   unit_of_measurement: "°C"
+
+sensor.test_device_warning
+  unique_id: "AC3737-test-device-id-warning"
+  translation_key: "warning"
+  entity_category: "diagnostic"
+  state: "none"
+  device_class: "enum"
+  error_code: 0
+  friendly_name: "Test device Warning"
+  options: ["none", "unknown_warning", "clean_pre_filter", "replace_active_carbon_filter", "replace_hepa_filter", "replace_nanoprotect_filter"]
+  warnings: []
 
 sensor.test_device_wick
   unique_id: "AC3737-test-device-id-wick"

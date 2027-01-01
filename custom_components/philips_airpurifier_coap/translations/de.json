@@ -221,6 +221,54 @@
       },
       "nanoprotect_filter": {
         "name": "NanoProtect-Filter"
+      },
+      "warning": {
+        "name": "Warnung",
+        "state": {
+          "none": "Keine",
+          "unknown_warning": "Unbekannte Warnung",
+          "clean_pre_filter": "Vorfilter reinigen",
+          "replace_active_carbon_filter": "Aktivkohle-Filter ersetzen",
+          "replace_hepa_filter": "HEPA-Filter ersetzen",
+          "replace_nanoprotect_filter": "NanoProtect-Filter ersetzen"
+        },
+        "state_attributes": {
+          "warnings": {
+            "name": "Aktuelle Warnungen",
+            "state": {
+              "unknown_warning": "Unbekannte Warnung",
+              "clean_pre_filter": "Vorfilter reinigen",
+              "replace_active_carbon_filter": "Aktivkohle-Filter ersetzen",
+              "replace_hepa_filter": "HEPA-Filter ersetzen",
+              "replace_nanoprotect_filter": "NanoProtect-Filter ersetzen"
+            }
+          },
+          "error_code": {
+            "name": "Fehlercode"
+          }
+        }
+      },
+      "humidifier_warning": {
+        "name": "Warnung Luftbefeuchter",
+        "state": {
+          "none": "Keine",
+          "no_water": "Kein Wasser",
+          "water_tank_missing": "Wassertank fehlt",
+          "replace_wick": "Befeuchtungselement ersetzen"
+        },
+        "state_attributes": {
+          "warnings": {
+            "name": "Aktuelle Warnungen",
+            "state": {
+              "no_water": "Kein Wasser",
+              "water_tank_missing": "Wassertank fehlt",
+              "replace_wick": "Befeuchtungselement ersetzen"
+            }
+          },
+          "error_code": {
+            "name": "Fehlercode"
+          }
+        }
       }
     },
     "switch": {

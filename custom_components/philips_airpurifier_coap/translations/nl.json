@@ -162,6 +162,54 @@
       },
       "nanoprotect_filter": {
         "name": "NanoProtect-filter"
+      },
+      "warning": {
+        "name": "Waarschuwing",
+        "state": {
+          "none": "Geen",
+          "unknown_warning": "Onbekende waarschuwing",
+          "clean_pre_filter": "Voorfilter reinigen",
+          "replace_active_carbon_filter": "Actieve koolstoffilter vervangen",
+          "replace_hepa_filter": "HEPA-filter vervangen",
+          "replace_nanoprotect_filter": "NanoProtect-filter vervangen"
+        },
+        "state_attributes": {
+          "warnings": {
+            "name": "Huidige waarschuwingen",
+            "state": {
+              "unknown_warning": "Onbekende waarschuwing",
+              "clean_pre_filter": "Voorfilter reinigen",
+              "replace_active_carbon_filter": "Actieve koolstoffilter vervangen",
+              "replace_hepa_filter": "HEPA-filter vervangen",
+              "replace_nanoprotect_filter": "NanoProtect-filter vervangen"
+            }
+          },
+          "error_code": {
+            "name": "Foutcode"
+          }
+        }
+      },
+      "humidifier_warning": {
+        "name": "Waarschuwing luchtbevochtiger",
+        "state": {
+          "none": "Geen",
+          "no_water": "Geen water",
+          "water_tank_missing": "Watertank ontbreekt",
+          "replace_wick": "Lont vervangen"
+        },
+        "state_attributes": {
+          "warnings": {
+            "name": "Huidige waarschuwingen",
+            "state": {
+              "no_water": "Geen water",
+              "water_tank_missing": "Watertank ontbreekt",
+              "replace_wick": "Lont vervangen"
+            }
+          },
+          "error_code": {
+            "name": "Foutcode"
+          }
+        }
       }
     },
     "switch": {

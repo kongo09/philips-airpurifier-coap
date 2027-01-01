@@ -164,6 +164,17 @@ sensor.test_device_time_remaining
   state_class: "measurement"
   unit_of_measurement: "min"
 
+sensor.test_device_warning
+  unique_id: "AC0951-test-device-id-warning"
+  translation_key: "warning"
+  entity_category: "diagnostic"
+  state: "none"
+  device_class: "enum"
+  error_code: 0
+  friendly_name: "Test device Warning"
+  options: ["none", "unknown_warning", "clean_pre_filter", "replace_active_carbon_filter", "replace_hepa_filter", "replace_nanoprotect_filter"]
+  warnings: []
+
 switch.test_device_beep
   unique_id: "AC0951-test-device-id-d03130"
   translation_key: "beep"

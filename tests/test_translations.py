@@ -40,6 +40,8 @@ def missing_keys(expected: dict, actual: dict, path: str = "") -> Iterator[str]:
 def test_entity_names(platform: str) -> None:
     """Every entity has a name, and there are no names without an entity."""
     used = {str(entity[FanAttributes.LABEL]) for entity in ENTITY_TYPES[platform].values()}
+    if platform == "sensor":
+        used.update(const.WARNING_TYPES)
 
     assert set(STRINGS["entity"][platform]) == used
 
@@ -52,6 +54,21 @@ def test_select_options() -> None:
     used.pop(FanAttributes.TIMER)
 
     assert {name: set(STRINGS["entity"]["select"][name]["state"]) for name in used} == used
+
+
+def test_all_warnings_are_used() -> None:
+    """Every warning belongs to exactly one sensor."""
+    assert sorted(sum(const.WARNING_TYPES.values(), ())) == sorted(const.DeviceWarning)
+
+
+@pytest.mark.parametrize("sensor", const.WARNING_TYPES)
+def test_warnings(sensor: FanAttributes) -> None:
+    """Every warning has a text, both for the state and for the list of all current warnings."""
+    texts = STRINGS["entity"]["sensor"][sensor]
+    warnings = set(const.WARNING_TYPES[sensor])
+
+    assert set(texts["state"]) == warnings | {"none"}
+    assert set(texts["state_attributes"][FanAttributes.WARNINGS]["state"]) == warnings
 
 
 def test_fan_modes() -> None:

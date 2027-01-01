@@ -136,3 +136,14 @@ sensor.test_device_volatile_organic_compounds_level
   state: "1"
   friendly_name: "Test device Volatile organic compounds level"
   state_class: "measurement"
+
+sensor.test_device_warning
+  unique_id: "AC5660-test-device-id-warning"
+  translation_key: "warning"
+  entity_category: "diagnostic"
+  state: "none"
+  device_class: "enum"
+  error_code: 0
+  friendly_name: "Test device Warning"
+  options: ["none", "unknown_warning", "clean_pre_filter", "replace_active_carbon_filter", "replace_hepa_filter", "replace_nanoprotect_filter"]
+  warnings: []

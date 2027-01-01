@@ -306,6 +306,9 @@ class FanAttributes(StrEnum):
     TIME_REMAINING = "time_remaining"
     TYPE = "type"
     FILTER_PRE = "pre_filter"
+    WARNING = "warning"
+    HUMIDIFIER_WARNING = "humidifier_warning"
+    WARNINGS = "warnings"
     FILTER_HEPA = "hepa_filter"
     FILTER_ACTIVE_CARBON = "active_carbon_filter"
     FILTER_WICK = "wick"
@@ -410,6 +413,7 @@ class PhilipsApi:
     FILTER_WICK = "wicksts"
     FILTER_WICK_TOTAL = "wicktotal"
     FILTER_WICK_TYPE = "wickt"
+    NEW_ERROR_CODE = "D03-64"
     FILTER_NANOPROTECT_PREFILTER = "D05-13"
     FILTER_NANOPROTECT_CLEAN_TOTAL = "D05-07"
     FILTER_NANOPROTECT = "D05-14"
@@ -897,6 +901,56 @@ FILTER_TYPES: dict[str, FilterDescription] = {
         FanAttributes.TOTAL: PhilipsApi.NEW2_FILTER_WICK_TOTAL,
         FanAttributes.TYPE: "",
     },
+}
+
+
+class DeviceWarning(StrEnum):
+    """What needs attention."""
+
+    UNKNOWN = "unknown_warning"
+    NO_WATER = "no_water"
+    WATER_TANK_MISSING = "water_tank_missing"
+    CLEAN_PRE_FILTER = "clean_pre_filter"
+    REPLACE_WICK = "replace_wick"
+    REPLACE_ACTIVE_CARBON_FILTER = "replace_active_carbon_filter"
+    REPLACE_HEPA_FILTER = "replace_hepa_filter"
+    REPLACE_NANOPROTECT_FILTER = "replace_nanoprotect_filter"
+
+
+# One sensor for the whole device and one for each extra function, because not everybody uses these.
+# If several warnings appear together, they are registered in this order.
+WARNING_TYPES: dict[FanAttributes, tuple[DeviceWarning, ...]] = {
+    FanAttributes.WARNING: (
+        DeviceWarning.UNKNOWN,
+        DeviceWarning.CLEAN_PRE_FILTER,
+        DeviceWarning.REPLACE_ACTIVE_CARBON_FILTER,
+        DeviceWarning.REPLACE_HEPA_FILTER,
+        DeviceWarning.REPLACE_NANOPROTECT_FILTER,
+    ),
+    FanAttributes.HUMIDIFIER_WARNING: (
+        DeviceWarning.NO_WATER,
+        DeviceWarning.WATER_TANK_MISSING,
+        DeviceWarning.REPLACE_WICK,
+    ),
+}
+
+# The error code is a bit field. Add a new bit here as soon as we know what it means.
+ERROR_CODE_WARNINGS: dict[int, DeviceWarning] = {
+    0x0001: DeviceWarning.CLEAN_PRE_FILTER,
+    0x0100: DeviceWarning.NO_WATER,
+}
+# These bits say nothing new: 0xC0C0 means that there is a warning, and some models set 0x0002 together with 0x0001
+ERROR_CODE_IGNORED = 0xC0C2
+# This one is not a combination of bits
+ERROR_CODE_WATER_TANK_MISSING = 0x8000
+
+# Shown when the counter of the filter is at 0
+FILTER_WARNINGS: dict[FanAttributes, DeviceWarning] = {
+    FanAttributes.FILTER_PRE: DeviceWarning.CLEAN_PRE_FILTER,
+    FanAttributes.FILTER_WICK: DeviceWarning.REPLACE_WICK,
+    FanAttributes.FILTER_ACTIVE_CARBON: DeviceWarning.REPLACE_ACTIVE_CARBON_FILTER,
+    FanAttributes.FILTER_HEPA: DeviceWarning.REPLACE_HEPA_FILTER,
+    FanAttributes.FILTER_NANOPROTECT: DeviceWarning.REPLACE_NANOPROTECT_FILTER,
 }
 
 SWITCH_TYPES: dict[str, SwitchDescription] = {

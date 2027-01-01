@@ -221,6 +221,54 @@
       },
       "nanoprotect_filter": {
         "name": "NanoProtect filtre"
+      },
+      "warning": {
+        "name": "Uyarı",
+        "state": {
+          "none": "Yok",
+          "unknown_warning": "Bilinmeyen uyarı",
+          "clean_pre_filter": "Ön filtreyi temizleyin",
+          "replace_active_carbon_filter": "Aktif karbon filtreyi değiştirin",
+          "replace_hepa_filter": "HEPA filtreyi değiştirin",
+          "replace_nanoprotect_filter": "NanoProtect filtreyi değiştirin"
+        },
+        "state_attributes": {
+          "warnings": {
+            "name": "Geçerli uyarılar",
+            "state": {
+              "unknown_warning": "Bilinmeyen uyarı",
+              "clean_pre_filter": "Ön filtreyi temizleyin",
+              "replace_active_carbon_filter": "Aktif karbon filtreyi değiştirin",
+              "replace_hepa_filter": "HEPA filtreyi değiştirin",
+              "replace_nanoprotect_filter": "NanoProtect filtreyi değiştirin"
+            }
+          },
+          "error_code": {
+            "name": "Hata kodu"
+          }
+        }
+      },
+      "humidifier_warning": {
+        "name": "Nemlendirici uyarısı",
+        "state": {
+          "none": "Yok",
+          "no_water": "Su yok",
+          "water_tank_missing": "Su haznesi yok",
+          "replace_wick": "Nemlendirme filtresini değiştirin"
+        },
+        "state_attributes": {
+          "warnings": {
+            "name": "Geçerli uyarılar",
+            "state": {
+              "no_water": "Su yok",
+              "water_tank_missing": "Su haznesi yok",
+              "replace_wick": "Nemlendirme filtresini değiştirin"
+            }
+          },
+          "error_code": {
+            "name": "Hata kodu"
+          }
+        }
       }
     },
     "switch": {

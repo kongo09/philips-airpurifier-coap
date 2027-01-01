@@ -221,6 +221,54 @@
       },
       "nanoprotect_filter": {
         "name": "Filtre NanoProtect"
+      },
+      "warning": {
+        "name": "Avertissement",
+        "state": {
+          "none": "Aucun",
+          "unknown_warning": "Avertissement inconnu",
+          "clean_pre_filter": "Nettoyer le préfiltre",
+          "replace_active_carbon_filter": "Remplacer le filtre à charbon actif",
+          "replace_hepa_filter": "Remplacer le filtre HEPA",
+          "replace_nanoprotect_filter": "Remplacer le filtre NanoProtect"
+        },
+        "state_attributes": {
+          "warnings": {
+            "name": "Avertissements en cours",
+            "state": {
+              "unknown_warning": "Avertissement inconnu",
+              "clean_pre_filter": "Nettoyer le préfiltre",
+              "replace_active_carbon_filter": "Remplacer le filtre à charbon actif",
+              "replace_hepa_filter": "Remplacer le filtre HEPA",
+              "replace_nanoprotect_filter": "Remplacer le filtre NanoProtect"
+            }
+          },
+          "error_code": {
+            "name": "Code d'erreur"
+          }
+        }
+      },
+      "humidifier_warning": {
+        "name": "Avertissement de l'humidificateur",
+        "state": {
+          "none": "Aucun",
+          "no_water": "Pas d'eau",
+          "water_tank_missing": "Réservoir d'eau absent",
+          "replace_wick": "Remplacer la mèche d'humidification"
+        },
+        "state_attributes": {
+          "warnings": {
+            "name": "Avertissements en cours",
+            "state": {
+              "no_water": "Pas d'eau",
+              "water_tank_missing": "Réservoir d'eau absent",
+              "replace_wick": "Remplacer la mèche d'humidification"
+            }
+          },
+          "error_code": {
+            "name": "Code d'erreur"
+          }
+        }
       }
     },
     "switch": {

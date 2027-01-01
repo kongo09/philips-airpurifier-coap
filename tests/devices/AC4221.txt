@@ -93,10 +93,10 @@ select.test_device_timer
   unique_id: "AC4221-test-device-id-d03110#2"
   translation_key: "timer"
   entity_category: "config"
-  state: "Off"
+  state: "off"
   friendly_name: "Test device Timer"
-  options: ["Off", "1h", "2h", "3h", "4h", "5h", "6h", "7h", "8h", "9h", "10h", "11h", "12h"]
-  > select_option option="Off" sends {"D03110": 0}
+  options: ["off", "1h", "2h", "3h", "4h", "5h", "6h", "7h", "8h", "9h", "10h", "11h", "12h"]
+  > select_option option="off" sends {"D03110": 0}
   > select_option option="1h" sends {"D03110": 2}
   > select_option option="2h" sends {"D03110": 3}
   > select_option option="3h" sends {"D03110": 4}

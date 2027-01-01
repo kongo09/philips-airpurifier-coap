@@ -369,8 +369,7 @@
       "timer": {
         "name": "Timer",
         "state": {
-          "off": "Off",
-          "on": "On"
+          "off": "Off"
         }
       },
       "display_indicator": {

@@ -87,7 +87,7 @@ Note: Some of these models seem to have a newer firmware that does not allow loc
 | | 3000i Series | AC3021, AC3033, AC3036, AC3039, AC3055, AC3059, AC3259 |
 | | PureProtect Pet 3000 Series | AC3360 |
 | | PureProtect 3200 Series | AC3210, AC3220, AC3221 |
-| | 4000i Series | AC3836, AC3854/50, /51, AC3858/50, /51, /83, /86, AC4231, AC4236 |
+| | 4000i Series | AC3836, AC3854/25, /50, /51, AC3858/50, /51, /83, /86, AC4231, AC4236 |
 | | PureProtect Pro 4200 Series | AC4220, AC4221 |
 | | 4500i Series | AC4550, AC4558 |
 | | 5000i Series | AC5659, AC5660 |

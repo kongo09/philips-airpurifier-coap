@@ -10,7 +10,7 @@ from typing import Any
 from aioairctrl import CoAPClient
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
-from homeassistant.exceptions import ConfigEntryNotReady
+from homeassistant.exceptions import ConfigEntryNotReady, HomeAssistantError
 
 from .const import CONF_DEVICE_ID, DOMAIN, PhilipsApi
 from .timer import Timer
@@ -27,6 +27,9 @@ CONNECT_ATTEMPTS = 3
 CONNECT_RETRY_DELAY = 5
 
 OBSERVE_RETRY_DELAY = 30
+
+# Without a limit, a command waits until the connection is closed.
+COMMAND_TIMEOUT = 10
 
 
 @callback
@@ -121,6 +124,9 @@ class Coordinator:
     async def shutdown(self):
         """Shutdown the API connection."""
 
+        # From now on, a command that fails must not start a reconnect.
+        client, self.client = self.client, None
+
         if self._reconnect_task is not None:
             self._reconnect_task.cancel()
 
@@ -135,14 +141,38 @@ class Coordinator:
 
         await self._async_stop_observing()
 
-        if self.client is not None:
+        if client is not None:
             # Shutting down a broken aiocoap context can raise, which would
             # propagate out of async_unload_entry and strand the config
             # entry in FAILED_UNLOAD - a state that neither a reload nor
             # re-enabling recovers from, only restarting Home Assistant.
             with contextlib.suppress(Exception):
-                await self.client.shutdown()
-            self.client = None
+                await client.shutdown()
+
+    async def set_control_value(self, key: str, value: Any) -> None:
+        """Change one value of the device."""
+        await self.set_control_values({key: value})
+
+    async def set_control_values(self, data: dict[str, Any]) -> None:
+        """Change values of the device. Tell the user if it does not answer."""
+        client = self.client
+        try:
+            await asyncio.wait_for(client.set_control_values(data=data), COMMAND_TIMEOUT)
+        except Exception as ex:
+            _LOGGER.debug("Command to host %s failed: %r", self.host, ex)
+            # Check now if the device is gone, unless the connection was replaced or closed meanwhile.
+            if client is not None and client is self.client and not self._reconnecting:
+                self._timer_disconnected.reset()
+                await self.reconnect()
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="no_answer",
+                translation_placeholders={"device": self.entry.title},
+            ) from ex
+
+    @property
+    def _reconnecting(self) -> bool:
+        return self._reconnect_task is not None and not self._reconnect_task.done()
 
     async def reconnect(self):
         """Reconnect to the API connection."""
@@ -169,7 +199,11 @@ class Coordinator:
 
         # Keep the old connection until the new one is there. If the device does
         # not answer, close it anyway, so that commands fail instead of hanging.
+        last_report = self._last_report
         client = await self._async_connect()
+        if client is None and self._last_report != last_report:
+            _LOGGER.debug("Host %s still reports, so we keep the connection", self.host)
+            return
         old_client, self.client = self.client, client
         await self._async_stop_observing()
         if old_client is not None:

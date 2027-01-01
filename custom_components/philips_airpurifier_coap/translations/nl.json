@@ -27,6 +27,11 @@
       "timeout": "Time-out, kan geen verbinding maken met het apparaat"
     }
   },
+  "exceptions": {
+    "no_answer": {
+      "message": "{device} antwoordt niet."
+    }
+  },
   "entity": {
     "fan": {
       "pap": {

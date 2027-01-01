@@ -26,5 +26,10 @@
       "connect": "Nu se poate conecta la dispozitiv",
       "timeout": "Timeout, nu se poate conecta la dispozitiv"
     }
+  },
+  "exceptions": {
+    "no_answer": {
+      "message": "{device} nu răspunde."
+    }
   }
 }

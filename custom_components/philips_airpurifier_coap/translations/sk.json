@@ -26,5 +26,10 @@
       "connect": "Nemôžné pripojiť sa k zariadeniu",
       "timeout": "Časový limit, nemôže sa pripojiť k zariadeniu"
     }
+  },
+  "exceptions": {
+    "no_answer": {
+      "message": "{device} neodpovedá."
+    }
   }
 }

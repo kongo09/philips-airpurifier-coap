@@ -22,11 +22,11 @@ async def test_target_humidity_step(hass, humidifier, step, requested, expected)
     """The entity shows the rounded value that was sent, not the requested one."""
     key = humidifier.partition("#")[0]
     status = {key: 40, PhilipsApi.DEVICE_ID: "test", PhilipsApi.WIFI_VERSION: "test"}
-    client = Mock(set_control_value=AsyncMock())
+    coordinator = Mock(status=status, set_control_value=AsyncMock())
     data = ConfigEntryData(
         DeviceInformation("AC3420", "Test", "test", "test.invalid"),
-        client,
-        Mock(status=status, client=client),
+        Mock(),
+        coordinator,
         status,
     )
     entity = PhilipsHumidifier(hass, Mock(), data, humidifier, {})
@@ -34,6 +34,6 @@ async def test_target_humidity_step(hass, humidifier, step, requested, expected)
 
     await entity.async_set_humidity(requested)
 
-    client.set_control_value.assert_awaited_once_with(key, expected)
+    coordinator.set_control_value.assert_awaited_once_with(key, expected)
     assert entity.target_humidity == expected
     assert entity.capability_attributes["target_humidity_step"] == step

@@ -6,6 +6,7 @@ they say "the values are right again within five minutes", but not how many atte
 """
 
 import json
+import logging
 import re
 from pathlib import Path
 from typing import Any
@@ -119,6 +120,7 @@ async def home(hass: HomeAssistant, network: SimulatedNetwork, clock: Clock):
     yield home
     for entry in hass.config_entries.async_entries(DOMAIN):
         await clock.run(hass.config_entries.async_remove(entry.entry_id))
+    assert not [mistake for device in network.values() for mistake in device.mistakes]
 
 
 @pytest.fixture
@@ -132,6 +134,11 @@ async def added(home: Home, device: SimulatedDevice) -> SimulatedDevice:
 def make_device(name: str = "AC2729", /, **status: Any) -> SimulatedDevice:
     """Return a device with the status of a real one."""
     return SimulatedDevice(name, json.loads((DEVICES / f"{name}.json").read_text(encoding="utf-8")) | status)
+
+
+def warnings(caplog: pytest.LogCaptureFixture) -> list[str]:
+    """Return our warnings and errors in the log."""
+    return [r.getMessage() for r in caplog.records if r.levelno >= logging.WARNING and DOMAIN in r.name]
 
 
 def message(result: dict[str, Any]) -> str:
@@ -472,12 +479,42 @@ async def test_lose_connection(home: Home, added: SimulatedDevice, problem: Prob
     assert len(added.connections) == 1
 
 
+@pytest.mark.parametrize("lost_answers", [0, 1, 2])
+async def test_lost_answer(home: Home, added: SimulatedDevice, lost_answers: int) -> None:
+    """We reconnect to a quiet device. If an answer gets lost, we still don't miss anything."""
+    attempts = added.attempts
+    added.lost_answers = lost_answers
+    while added.attempts == attempts:
+        await home.clock.forward(1)
+
+    for _ in range(MINUTE):
+        assert await home.follows(added)
+    assert added.attempts == attempts + 1 + lost_answers
+    assert len(added.connections) == 1
+
+
 async def test_unreadable_status(home: Home, added: SimulatedDevice) -> None:
-    """A status that can't be read doesn't end the updates forever."""
+    """A status that can't be read only interrupts the updates for a moment."""
     added.send_garbage()
 
-    assert await home.follows(added, within=BACK_AGAIN)
+    assert await home.follows(added, within=MINUTE)
     assert len(added.connections) == 1
+
+
+@ALL_PROBLEMS
+async def test_gone_for_long(
+    home: Home, added: SimulatedDevice, problem: Problem, caplog: pytest.LogCaptureFixture
+) -> None:
+    """If a device is gone, we close the connection and tell it once."""
+    added.fail(problem)
+    await home.clock.forward(60 * MINUTE)
+
+    if problem is not Problem.QUIET:  # a new connection is possible, but it's silent
+        assert not added.connections
+        assert len(warnings(caplog)) == 1
+    added.recover()
+    assert await home.follows(added, within=BACK_AGAIN)
+    assert len(warnings(caplog)) <= 1
 
 
 # Changing and removing a device

@@ -32,8 +32,11 @@ class SimulatedDevice:
         self.attempts = 0
         self.waiting = 0
         self.connections: list[SimulatedConnection] = []
-        # How many seconds it takes to connect
+        # How many seconds it takes to connect, and how many of the next attempts get no answer
         self.delay = 0
+        self.lost_answers = 0
+        # What a real device or the library would not forgive
+        self.mistakes: list[str] = []
 
     @property
     def status(self) -> dict[str, Any]:
@@ -90,6 +93,9 @@ class SimulatedDevice:
         self.waiting += 1
         try:
             await self._answer(Problem.NO_ANSWER)
+            if self.lost_answers:
+                self.lost_answers -= 1
+                await _wait_forever()
             await asyncio.sleep(self.delay)
         finally:
             self.waiting -= 1
@@ -104,11 +110,14 @@ class SimulatedConnection:
     def __init__(self, device: SimulatedDevice) -> None:
         """Belong to a device."""
         self._device = device
+        self._observing = False
 
     async def shutdown(self) -> None:
         """Disconnect. Like the real one, this fails if it is already disconnected."""
         if self not in self._device.connections:
             raise AttributeError
+        if self._observing:
+            self._device.mistakes.append("connection closed while it was still used")
         self._device.connections.remove(self)
 
     async def _request(self) -> None:
@@ -126,6 +135,7 @@ class SimulatedConnection:
         """Return the status now and after every change."""
         await self._request()
         observer = self._device._observer = asyncio.Queue()
+        self._observing = True
         self._device._report()
         try:
             while True:
@@ -137,6 +147,7 @@ class SimulatedConnection:
                 yield status
                 observer.task_done()
         finally:
+            self._observing = False
             if self._device._observer is observer:
                 self._device._observer = None
 

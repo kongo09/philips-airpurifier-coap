@@ -21,6 +21,13 @@ MISSED_PACKAGE_COUNT = 3
 # A quiet device reports again after a reconnect, which takes a moment. Leave time for it.
 RUNNING_COUNT = MISSED_PACKAGE_COUNT + 1
 
+# A device answers a connection attempt within seconds or not at all.
+CONNECT_TIMEOUT = 10
+CONNECT_ATTEMPTS = 3
+CONNECT_RETRY_DELAY = 5
+
+OBSERVE_RETRY_DELAY = 30
+
 
 @callback
 def async_running_entry(hass: HomeAssistant, host: str) -> ConfigEntry | None:
@@ -65,6 +72,8 @@ class Coordinator:
         self._task: Task | None = None
 
         self._reconnect_task: Task | None = None
+        self._reconnect_failed = False
+        self._observe_failed = False
         self._timeout: int = 60
 
         self._timer_disconnected = Timer(
@@ -119,11 +128,11 @@ class Coordinator:
             self._timer_disconnected.setAutoRestart(False)
             self._timer_disconnected.cancel(msg="SHUTDOWN", force=True)
 
+        await self._async_stop_observing()
+
         if self.client is not None:
-            # The client may already be (partially) shut down, e.g. after a
-            # _reconnect() whose CoAPClient.create() timed out. Shutting an
-            # aiocoap context down a second time raises AttributeError, which
-            # would propagate out of async_unload_entry and strand the config
+            # Shutting down a broken aiocoap context can raise, which would
+            # propagate out of async_unload_entry and strand the config
             # entry in FAILED_UNLOAD - a state that neither a reload nor
             # re-enabling recovers from, only restarting Home Assistant.
             with contextlib.suppress(Exception):
@@ -151,28 +160,39 @@ class Coordinator:
             _LOGGER.exception("Exception on starting reconnect!")
 
     async def _reconnect(self):
-        """Reconnect to the API connection."""
+        """Replace the connection with a new one."""
 
-        try:
+        # Keep the old connection until the new one is there. If the device does
+        # not answer, close it anyway, so that commands fail instead of hanging.
+        client = await self._async_connect()
+        old_client, self.client = self.client, client
+        await self._async_stop_observing()
+        if old_client is not None:
             with contextlib.suppress(Exception):
-                await self.client.shutdown()
+                await old_client.shutdown()
 
-            # Drop the reference to the client we just shut down before
-            # reconnecting. If create() below fails - which it does whenever
-            # the device is still unreachable - self.client must not keep
-            # pointing at a dead aiocoap context for shutdown() to trip over.
-            self.client = None
+        if client is None:
+            if not self._reconnect_failed:
+                _LOGGER.warning("Could not reconnect to host %s, will keep trying", self.host)
+            self._reconnect_failed = True
+            return
 
-            self.client = await CoAPClient.create(self.host)
-            self._start_observing()
+        if self._reconnect_failed:
+            _LOGGER.info("Reconnected to host %s", self.host)
+        self._reconnect_failed = False
+        self._start_observing()
 
-        except asyncio.CancelledError:
-            # Silently drop this exception, because we are responsible for it.
-            # Reconnect took to long
-            pass
+    async def _async_connect(self) -> CoAPClient | None:
+        """Connect to the device, return None if it does not answer."""
 
-        except Exception:
-            _LOGGER.exception("_reconnect error")
+        for attempt in range(1, CONNECT_ATTEMPTS + 1):
+            try:
+                return await asyncio.wait_for(CoAPClient.create(self.host), CONNECT_TIMEOUT)
+            except Exception as ex:
+                _LOGGER.debug("Attempt %s to connect to host %s failed: %r", attempt, self.host, ex)
+            if attempt < CONNECT_ATTEMPTS:
+                await asyncio.sleep(CONNECT_RETRY_DELAY)
+        return None
 
     async def async_first_refresh(self) -> None:
         """Refresh the data for the first time."""
@@ -217,22 +237,41 @@ class Coordinator:
         self._listeners.remove(update_callback)
 
         if not self._listeners and self._task:
+            # Keep the task, so that shutdown() can wait until it has ended.
             self._task.cancel()
-            self._task = None
 
     async def _async_observe_status(self) -> None:
         """Observe the status of the device."""
 
-        async for status in self.client.observe_status():
-            self._set_wrong_device(self._is_wrong_device(status))
-            if self.wrong_device:
-                # Stop listening. The timer looks again later if our device is back.
-                self._notify_listeners()
-                return
-            self.status = status
-            self._last_report = self.hass.loop.time()
-            self._timer_disconnected.reset()
-            self._notify_listeners()
+        while True:
+            try:
+                async for status in self.client.observe_status():
+                    self._set_wrong_device(self._is_wrong_device(status))
+                    if self.wrong_device:
+                        # Stop listening. The timer looks again later if our device is back.
+                        self._notify_listeners()
+                        return
+                    self.status = status
+                    self._observe_failed = False
+                    self._last_report = self.hass.loop.time()
+                    self._timer_disconnected.reset()
+                    self._notify_listeners()
+                _LOGGER.debug("Host %s ended the status updates", self.host)
+            except Exception as ex:
+                # For example a status that cannot be decoded.
+                if not self._observe_failed:
+                    _LOGGER.warning("Status updates of host %s failed, starting them again: %r", self.host, ex)
+                self._observe_failed = True
+
+            await asyncio.sleep(OBSERVE_RETRY_DELAY)
+
+    async def _async_stop_observing(self) -> None:
+        """Stop the state observation and wait until it has ended."""
+
+        task, self._task = self._task, None
+        if task is not None:
+            task.cancel()
+            await asyncio.gather(task, return_exceptions=True)
 
     def _start_observing(self) -> None:
         """Schedule state observation."""

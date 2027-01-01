@@ -55,6 +55,18 @@ light.test_device_display_backlight
   > turn_on effect="auto" sends {"D03105": 101}
   > turn_on brightness=255 effect="off" (restored by a scene) sends {"D03105": 123}
 
+select.test_device_ambient_light_mode
+  unique_id: "AC4220-test-device-id-d03137"
+  translation_key: "ambient_light_mode"
+  entity_category: "config"
+  state: "unknown"
+  friendly_name: "Test device Ambient light mode"
+  options: ["warm", "dawn", "calm", "breath"]
+  > select_option option="warm" sends {"D03137": 1}
+  > select_option option="dawn" sends {"D03137": 2}
+  > select_option option="calm" sends {"D03137": 3}
+  > select_option option="breath" sends {"D03137": 4}
+
 select.test_device_lamp_mode
   unique_id: "AC4220-test-device-id-d03135#1"
   translation_key: "lamp_mode"

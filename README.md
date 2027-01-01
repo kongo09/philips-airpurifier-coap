@@ -1,9 +1,9 @@
-[![HACS Default][hacs_shield]][hacs]
+[![Home Assistant Marketplace][marketplace_shield]][marketplace]
 [![GitHub Latest Release][releases_shield]][latest_release]
 [![Community Forum][community_forum_shield]][community_forum]
 
-[hacs_shield]: https://img.shields.io/static/v1.svg?label=HACS&message=Default&style=popout&color=green&labelColor=41bdf5&logo=HomeAssistantCommunityStore&logoColor=white
-[hacs]: https://hacs.xyz/docs/default_repositories
+[marketplace_shield]: https://img.shields.io/static/v1.svg?label=Marketplace&message=Listed&style=popout&color=green&labelColor=41bdf5&logo=HomeAssistant&logoColor=white
+[marketplace]: https://www.home-assistant.io/integrations/marketplace/
 
 [latest_release]: https://github.com/kongo09/philips-airpurifier-coap/releases/latest
 [releases_shield]: https://img.shields.io/github/release/kongo09/philips-airpurifier-coap.svg?style=popout
@@ -37,7 +37,23 @@ Philips has recently introduced a proper API to remote control the devices. Howe
 
 ## Install
 
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=kongo09&repository=philips-airpurifier-coap&category=integration)
+You find this integration in the Marketplace of Home Assistant. This button opens it there:
+
+[![Open this integration in the Marketplace of your Home Assistant.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=kongo09&repository=philips-airpurifier-coap&category=integration)
+
+* Or go to Settings > Marketplace and search for `Philips AirPurifier`
+* Select `Install`
+* Restart Home Assistant, if it asks you to
+
+Before Home Assistant 2026.11, there is no Marketplace. There, you need [HACS](https://hacs.xyz), and the same button opens the integration in HACS.
+
+### Install a beta version
+
+* Open the integration in the Marketplace
+* Select `Install another version` in the menu with the three dots
+* Select the beta version and restart Home Assistant
+
+In HACS, the menu entry is called `Redownload`.
 
 ## Configuration
 
@@ -61,73 +77,59 @@ Note: `configuration.yaml` is no longer supported and your configuration is not 
 
 Note: Some of these models seem to have a newer firmware that does not allow local connections anymore. If you buy the device with the intention to manage it via Home Assistant, make sure you can return it, if the integration doesn't work for you.
 
-- AC0850/11 AWS_Philips_AIR
-- AC0850/11 AWS_Philips_AIR_Combo
-- AC0850/20 AWS_Philips_AIR
-- AC0850/20 AWS_Philips_AIR_Combo
-- AC0850/31 AWS_Philips_AIR
-- AC0850/31 AWS_Philips_AIR_Combo
-- AC0850/41 AWS_Philips_AIR
-- AC0850/41 AWS_Philips_AIR_Combo
-- AC0850/70 AWS_Philips_AIR
-- AC0850/70 AWS_Philips_AIR_Combo
-- AC0850/81
-- AC0850/85
-- AC0950
-- AC0951
-- AC1214
-- AC1715
-- AC2210
-- AC2220
-- AC2221
-- AC2729
-- AC2889
-- AC2936
-- AC2939
-- AC2958
-- AC2959
-- AC3021
-- AC3033
-- AC3036
-- AC3039
-- AC3055
-- AC3059
-- AC3210
-- AC3220
-- AC3221
-- AC3360
-- AC3420
-- AC3421
-- AC3259
-- AC3737
-- AC3829
-- AC3836
-- AC3854/50
-- AC3854/51
-- AC3858/50
-- AC3858/51
-- AC3858/83
-- AC3858/86
-- AC4220
-- AC4221
-- AC4231
-- AC4236
-- AC4550
-- AC4558
-- AC5660
-- AC5659
-- AMF765
-- AMF870
-- CX3120
-- CX5120
-- CX3550
-- CX7550
-- HU1509
-- HU1510
-- HU4209
-- HU4210
-- HU5710
+| Type | Philips series | Models |
+|---|---|---|
+| Air purifier | 800i Series | AC0850/11, /20, /31, /41, /70, /81, /85 |
+| | PureProtect Mini 900 Series | AC0950, AC0951 |
+| | 1000i Series | AC1214, AC1715 |
+| | 2000i Series | AC2889, AC2936, AC2939, AC2958, AC2959 |
+| | PureProtect Quiet 2200 Series | AC2210, AC2220, AC2221 |
+| | 3000i Series | AC3021, AC3033, AC3036, AC3039, AC3055, AC3059, AC3259 |
+| | PureProtect Pet 3000 Series | AC3360 |
+| | PureProtect 3200 Series | AC3210, AC3220, AC3221 |
+| | 4000i Series | AC3836, AC3854/25, /50, /51, AC3858/50, /51, /83, /86, AC4231, AC4236 |
+| | PureProtect Pro 4200 Series | AC4220, AC4221 |
+| | 4500i Series | AC4550, AC4558 |
+| | 5000i Series | AC5659, AC5660 |
+| Air purifier and humidifier | 2000i Series | AC2729 |
+| | 3000 Series | AC3737 |
+| | 3000i Series | AC3829 |
+| | PureProtect Water 3400 Series | AC3420, AC3421 |
+| Air purifier and fan | Air Performer 7000 Series | AMF765 |
+| Air purifier, fan and heater | Air Performer 8000 Series | AMF870 |
+| Air purifier, fan, heater and humidifier | Air Performer 9000 Series | AMF970 (tested with AMF970/10) |
+| Humidifier | 1000 Series | HU1509, HU1510 |
+| | 4000 Series | HU4209, HU4210 |
+| | 5000 Series | HU5710 |
+| Fan | 3000 Series | CX3550 |
+| | 7000 Series | CX7550 |
+| Heater | 3000 Series | CX3120 |
+| | 5000 Series | CX5120 |
 
+Philips may use a different series name in your country, so look for the model number. If a model is listed without a number after the slash, all its variants are accepted, for example AC3829/10 and AC3829/50. The AC0850/11 to AC0850/70 work with both kinds of WiFi firmware, `AWS_Philips_AIR` and `AWS_Philips_AIR_Combo`.
+
+### Models that don't work
+
+This integration needs a device that answers on the local network with encrypted CoAP. Owners have confirmed that these devices don't do that:
+
+| Type | Philips series | Models | Why it doesn't work |
+|---|---|---|---|
+| Air purifier | 600 and 600i Series | AC0650, AC0651 | Only works through the Philips cloud ([#101](https://github.com/kongo09/philips-airpurifier-coap/issues/101), [#180](https://github.com/kongo09/philips-airpurifier-coap/issues/180)) |
+| | 1000i Series | AC1214/10 (older devices) | Uses HTTP ([#86](https://github.com/kongo09/philips-airpurifier-coap/issues/86)) |
+| | 2000i Series | AC2889/10 (older devices) | Uses HTTP ([#130](https://github.com/kongo09/philips-airpurifier-coap/issues/130)) |
+| | 3000i Series | AC3259/10 (older devices) | Uses HTTP ([py-air-control #100](https://github.com/rgerganov/py-air-control/issues/100)) |
+| | 4500i Series | AC4558/31 (older devices) | Uses CoAP without encryption ([py-air-control #50](https://github.com/rgerganov/py-air-control/issues/50)) |
+| | 5000i Series | AC5659/10 (older devices) | Uses HTTP ([#90](https://github.com/kongo09/philips-airpurifier-coap/issues/90)) |
+| Air purifier and humidifier | 2000i Series | AC2729/10 (older devices) | Uses HTTP ([py-air-control #43](https://github.com/rgerganov/py-air-control/issues/43)) |
+| | 3000i Series | AC3829/10 (older devices) | Uses HTTP ([#86](https://github.com/kongo09/philips-airpurifier-coap/issues/86)) |
+
+The older devices have the same model numbers as devices in the list of supported models, but they run different firmware. On the AC2889/10, you can see the difference in the Philips app: the WiFi firmware is `14` on the older devices and starts with `AWS_Philips_AIR` on the newer ones. Two owners of older devices reported that they didn't get an update.
+
+These projects may help you instead:
+
+- Devices that use HTTP: [Philips AirPurifier HTTP](https://github.com/GeorgeSG/philips_airpurifier_http) for Home Assistant
+- Devices that use CoAP without encryption: [py-air-control](https://github.com/rgerganov/py-air-control) on the command line
+- AC0650 and AC0651: [Philips HomeID](https://github.com/renaudallard/homeassistant_philips_homeid) for Home Assistant, which uses the cloud
 
 ## Is your model not supported yet?
 
@@ -188,7 +190,7 @@ logs should now be available in `home-assistant.log`
 
 The integration provides `fan` entities for your devices which are [documented here](https://www.home-assistant.io/integrations/fan/). In addition, if your device is a humidifier or a 2-in-1 device, the integration will also provide a `humidifier` entity which is [documented here](https://www.home-assistant.io/integrations/humidifier/). The two entities work together, i.e. the `fan` controls power and settings for the fan operation while the `humidifier` adds extra capabilities.
 
-It also provides a number of `sensor` entities for the air quality and other data measured by the device, as well as some diagnostic `sensor` entities with information about the filter or water fill level for humidifiers. A `switch` entity allows you to control the child lock function, should your device have one, or a set of other capabilities depending on your model. Finally, there are some `light` entities to control the display backlight and the brightness of the air quality display and some `select` entities to set other functions like timers. Few devices also have `number` entities to set certain values. Some devices also have `button` entities to reset the filter counters after a filter change.
+It also provides a number of `sensor` entities for the air quality and other data measured by the device, as well as some diagnostic `sensor` entities with information about the filter or water fill level for humidifiers. The `Warning` sensor shows the latest warning of the device, for example that the pre-filter needs cleaning. If there are several, its attribute `warnings` lists all of them. Humidifiers have a separate `Humidifier warning` sensor for the water and the wick, which you can disable if you don't use this function. The simpler `Water tank` sensor is disabled by default for new devices. A `switch` entity allows you to control the child lock function, should your device have one, or a set of other capabilities depending on your model. Finally, there are some `light` entities to control the display backlight and the brightness of the air quality display and some `select` entities to set other functions like timers. Few devices also have `number` entities to set certain values. Some devices also have `button` entities to reset the filter counters after a filter change.
 
 The goal is, to offer all existing functionality that is also available both, on the device itself but also in the official app.
 

@@ -218,7 +218,7 @@ async def test_configured_device_found_by_id_updates_host(hass: HomeAssistant, s
     ):
         result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": source}, data=data)
 
-    assert result["reason"] == "already_configured"
+    assert result["reason"] == "address_updated"
     assert {**entry.data, **entry.options}[CONF_HOST] == NEW_HOST
     reload.assert_called_once_with(entry.entry_id)
 

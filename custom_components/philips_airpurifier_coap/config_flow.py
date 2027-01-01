@@ -23,6 +23,7 @@ from homeassistant.helpers.service_info.dhcp import DhcpServiceInfo
 from homeassistant.util.timeout import TimeoutManager
 
 from .const import CONF_DEVICE_ID, CONF_MODEL, CONF_STATUS, DOMAIN, PhilipsApi
+from .coordinator import async_running_entry
 from .helpers import extract_model, extract_name, normalize_connection_mac
 from .philips import model_to_class
 
@@ -64,7 +65,33 @@ def host_valid(host: str) -> bool:
     except ValueError:
         pass
     disallowed = re.compile(r"[^a-zA-Z\d\-]")
-    return all(x and not disallowed.search(x) for x in host.split("."))
+    parts = host.split(".")
+    # A hostname doesn't end with a number, so this is an incomplete or wrong IP address.
+    # Don't try it: "192.16" is a short form of 192.0.0.16, and we would wait for an answer.
+    if parts[-1].isdigit():
+        return False
+    return all(x and not disallowed.search(x) for x in parts)
+
+
+async def async_get_status(host: str) -> dict[str, Any]:
+    """Connect to a device, return its status and disconnect again."""
+    timeout = TimeoutManager()
+
+    # try for 30s to get a valid client
+    async with timeout.async_timeout(30):
+        client = await CoAPClient.create(host)
+        _LOGGER.debug("got a valid client for host %s", host)
+
+    try:
+        # we give it 30s to get a status, otherwise we abort
+        async with timeout.async_timeout(30):
+            _LOGGER.debug("trying to get status")
+            status, _ = await client.get_status()
+            _LOGGER.debug("got status")
+    finally:
+        await client.shutdown()
+
+    return status
 
 
 class PhilipsAirPurifierConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
@@ -112,31 +139,14 @@ class PhilipsAirPurifierConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             elif entry.state is ConfigEntryState.SETUP_RETRY:
                 # The device is online again, so don't wait for the next retry.
                 self.hass.config_entries.async_schedule_reload(entry.entry_id)
-            return self.async_abort(reason="already_configured")
+            return self.async_abort(reason="already_configured", description_placeholders={"name": entry.title})
 
         self._host = discovery_info.ip
         _LOGGER.debug("trying to configure host: %s", self._host)
 
         # let's try and connect to an AirPurifier
         try:
-            client = None
-            timeout = TimeoutManager()
-
-            # try for 30s to get a valid client
-            async with timeout.async_timeout(30):
-                client = await CoAPClient.create(self._host)
-                _LOGGER.debug("got a valid client for host %s", self._host)
-
-            # we give it 30s to get a status, otherwise we abort
-            async with timeout.async_timeout(30):
-                _LOGGER.debug("trying to get status")
-                status, _ = await client.get_status()
-                _LOGGER.debug("got status")
-
-            if client is not None:
-                await client.shutdown()
-
-            # get the status out of the queue
+            status = await async_get_status(self._host)
             _LOGGER.debug("status for host %s is: %s", self._host, status)
 
         except TimeoutError:
@@ -238,9 +248,41 @@ class PhilipsAirPurifierConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     async def _async_abort_if_configured(self, unique_id: str, host: str) -> None:
         """Abort if the device is already configured, and point its entry at the host."""
         entry = await self.async_set_unique_id(unique_id)
-        if entry is not None and entry.source != SOURCE_IGNORE and async_set_entry_host(self.hass, entry, host):
-            raise AbortFlow("already_configured")
-        self._abort_if_unique_id_configured()
+        if entry is None or entry.source == SOURCE_IGNORE:
+            # The user can still add an ignored device, but it isn't discovered again.
+            self._abort_if_unique_id_configured()
+            return
+
+        placeholders = {"name": entry.title, "old_host": entry_host(entry), "new_host": host}
+        if not async_set_entry_host(self.hass, entry, host):
+            if entry.state is ConfigEntryState.SETUP_RETRY:
+                # The device has just answered, so don't wait for the next retry.
+                self.hass.config_entries.async_schedule_reload(entry.entry_id)
+            raise AbortFlow(reason="already_configured", description_placeholders=placeholders)
+        if (other := self._async_other_entry(host)) is not None:
+            placeholders["other"] = other.title
+            raise AbortFlow(reason="address_updated_taken", description_placeholders=placeholders)
+        raise AbortFlow(reason="address_updated", description_placeholders=placeholders)
+
+    @callback
+    def _async_other_entry(self, host: str) -> ConfigEntry | None:
+        """Find another device that is still configured with the address of this one."""
+        for entry in self._async_current_entries(include_ignore=False):
+            if entry_host(entry) == host and entry.unique_id != self.unique_id:
+                return entry
+        return None
+
+    @callback
+    def _async_create_device(self, title: str, data: dict[str, Any]) -> ConfigFlowResult:
+        """Create the entry, and tell the user if its address used to belong to another device."""
+        if (other := self._async_other_entry(data[CONF_HOST])) is None:
+            return self.async_create_entry(title=title, data=data)
+        return self.async_create_entry(
+            title=title,
+            data=data,
+            description="address_taken",
+            description_placeholders={"other": other.title},
+        )
 
     async def async_step_confirm(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Confirm the dhcp discovered data."""
@@ -262,7 +304,7 @@ class PhilipsAirPurifierConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
             config_entry_name = f"{self._model} {self._name}"
 
-            return self.async_create_entry(title=config_entry_name, data=user_input)
+            return self._async_create_device(config_entry_name, user_input)
 
         _LOGGER.debug("showing confirmation form")
         # show the form to the user
@@ -278,38 +320,27 @@ class PhilipsAirPurifierConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         errors = {}
         config_entry_data = user_input
 
-        # user input was provided, so check and save it
-        if config_entry_data is not None:
-            # first some sanitycheck on the host input
-            if not host_valid(config_entry_data[CONF_HOST]):
-                raise InvalidHost
+        # first some sanitycheck on the host input
+        if config_entry_data is not None and not host_valid(config_entry_data[CONF_HOST]):
+            errors[CONF_HOST] = "host"
 
+        # A probe takes the updates away from a running device, so don't ask it again.
+        elif config_entry_data is not None and (entry := async_running_entry(self.hass, config_entry_data[CONF_HOST])):
+            return self.async_abort(reason="already_configured", description_placeholders={"name": entry.title})
+
+        # user input was provided, so check and save it
+        elif config_entry_data is not None:
             try:
                 self._host = config_entry_data[CONF_HOST]
                 _LOGGER.debug("trying to configure host: %s", self._host)
 
                 # let's try and connect to an AirPurifier
                 try:
-                    client = None
-                    timeout = TimeoutManager()
-
-                    # try for 30s to get a valid client
-                    async with timeout.async_timeout(30):
-                        client = await CoAPClient.create(self._host)
-                        _LOGGER.debug("got a valid client")
-
-                    # we give it 30s to get a status, otherwise we abort
-                    async with timeout.async_timeout(30):
-                        _LOGGER.debug("trying to get status")
-                        status, _ = await client.get_status()
-                        _LOGGER.debug("got status")
-
-                    if client is not None:
-                        await client.shutdown()
+                    status = await async_get_status(self._host)
 
                 except TimeoutError:
-                    _LOGGER.warning(r"Timeout, host %s doesn't answer, aborting", self._host)
-                    return self.async_abort(reason="timeout")
+                    _LOGGER.warning(r"Timeout, host %s doesn't answer", self._host)
+                    raise
 
                 except Exception as ex:
                     _LOGGER.warning(r"Failed to connect: %s", ex)
@@ -367,10 +398,10 @@ class PhilipsAirPurifierConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 await self._async_abort_if_configured(config_entry_unique_id, self._host)
 
                 # compile a name and return the config entry
-                return self.async_create_entry(title=config_entry_name, data=config_entry_data)
+                return self._async_create_device(config_entry_name, config_entry_data)
 
-            except InvalidHost:
-                errors[CONF_HOST] = "host"
+            except TimeoutError:
+                errors[CONF_HOST] = "timeout"
             except exceptions.ConfigEntryNotReady:
                 errors[CONF_HOST] = "connect"
 
@@ -399,20 +430,7 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
             else:
                 _LOGGER.debug("options flow: trying to connect to new host %s", new_host)
                 try:
-                    client = None
-                    timeout = TimeoutManager()
-
-                    async with timeout.async_timeout(30):
-                        client = await CoAPClient.create(new_host)
-                        _LOGGER.debug("options flow: got a valid client for host %s", new_host)
-
-                    async with timeout.async_timeout(30):
-                        status, _ = await client.get_status()
-                        _LOGGER.debug("options flow: got status from host %s", new_host)
-
-                    if client is not None:
-                        await client.shutdown()
-
+                    status = await async_get_status(new_host)
                     device_id = status[PhilipsApi.DEVICE_ID]
                     _LOGGER.debug(
                         "options flow: found device_id %s at %s, expected %s",
@@ -451,7 +469,3 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
             data_schema=vol.Schema({vol.Required(CONF_HOST, default=current_host): cv.string}),
             errors=errors,
         )
-
-
-class InvalidHost(exceptions.HomeAssistantError):
-    """Error to indicate that hostname/IP address is invalid."""

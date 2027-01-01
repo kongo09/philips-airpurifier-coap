@@ -114,10 +114,12 @@ class PhilipsHumidifier(PhilipsGenericControlBase, HumidifierEntity):
 
     @property
     def action(self) -> str:
-        """Return the current action."""
-        function_status = self._device_status.get(self._function_key)
-
-        if function_status == self._description[FanAttributes.HUMIDIFYING]:
+        """Return what the device is set to. Other sensors tell if there is no water."""
+        # some models share a description but use different values
+        humidifying = self._description[FanAttributes.HUMIDIFYING]
+        if not isinstance(humidifying, tuple):
+            humidifying = (humidifying,)
+        if self._device_status.get(self._function_key) in humidifying:
             return HumidifierAction.HUMIDIFYING
 
         return HumidifierAction.IDLE

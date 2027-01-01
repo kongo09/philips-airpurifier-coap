@@ -2,9 +2,13 @@
   "title": "Philips AirPurifier",
   "config": {
     "abort": {
-      "already_configured": "Appareil déjà configuré",
-      "model_unsupported": "Modèle non pris en charge",
-      "timeout": "Délai dépassé, impossible de se connecter à l'appareil"
+      "already_configured": "{name} est déjà configuré à cette adresse.",
+      "address_updated": "{name} est déjà configuré. L'adresse {old_host} a été remplacée par {new_host}.",
+      "address_updated_taken": "{name} est déjà configuré. L'adresse {old_host} a été remplacée par {new_host}.\n\nCette adresse appartenait auparavant à {other}. Ajoutez à nouveau {other} avec sa nouvelle adresse, ou supprimez-le si vous ne l'utilisez plus.",
+      "model_unsupported": "Modèle non pris en charge"
+    },
+    "create_entry": {
+      "address_taken": "Cette adresse appartenait auparavant à {other}. Ajoutez à nouveau {other} avec sa nouvelle adresse, ou supprimez-le si vous ne l'utilisez plus."
     },
     "step": {
       "user": {
@@ -18,8 +22,9 @@
       }
     },
     "error": {
-      "host": "L'adresse de l'appareil est obligatoire",
-      "connect": "Impossible de se connecter à l'appareil"
+      "host": "Nom d'hôte ou adresse IP non valide",
+      "connect": "Impossible de se connecter à l'appareil",
+      "timeout": "Délai dépassé, impossible de se connecter à l'appareil"
     }
   },
   "options": {
@@ -32,7 +37,7 @@
       }
     },
     "error": {
-      "host": "L'adresse de l'appareil est obligatoire",
+      "host": "Nom d'hôte ou adresse IP non valide",
       "connect": "Impossible de se connecter à l'appareil",
       "timeout": "Délai dépassé, impossible de se connecter à l'appareil",
       "different_device": "L'appareil à cette adresse n'est pas l'appareil configuré"
@@ -50,7 +55,7 @@
               "auto_plus": "Auto+",
               "bacteria": "Bactéries",
               "allergen": "Allergènes",
-              "gentle": "Doux",
+              "gentle": "Calme",
               "night": "Nuit",
               "sleep": "Veille",
               "sleep_allergy": "Veille anti-allergie",
@@ -64,9 +69,9 @@
               "ventilation": "Ventilation",
               "natural": "Brise naturelle",
               "eco": "Eco",
-              "fur_capture_boost": "Boost poils d'animaux",
+              "fur_capture_boost": "Mode renforcé pour poils d'animaux",
               "speed_1": "Vitesse 1",
-              "gentle_speed_1": "Doux/Vitesse 1",
+              "gentle_speed_1": "Calme/Vitesse 1",
               "speed_2": "Vitesse 2",
               "speed_3": "Vitesse 3",
               "speed_4": "Vitesse 4",
@@ -185,7 +190,7 @@
         "name": "Niveau de gaz"
       },
       "total_volatile_organic_compounds": {
-        "name": "Niveau de composés organiques volatils"
+        "name": "Niveau de composés organiques volatils totaux (COVT)"
       },
       "humidity": {
         "name": "Humidité"
@@ -216,6 +221,54 @@
       },
       "nanoprotect_filter": {
         "name": "Filtre NanoProtect"
+      },
+      "warning": {
+        "name": "Avertissement",
+        "state": {
+          "none": "Aucun",
+          "unknown_warning": "Avertissement inconnu",
+          "clean_pre_filter": "Nettoyer le préfiltre",
+          "replace_active_carbon_filter": "Remplacer le filtre à charbon actif",
+          "replace_hepa_filter": "Remplacer le filtre HEPA",
+          "replace_nanoprotect_filter": "Remplacer le filtre NanoProtect"
+        },
+        "state_attributes": {
+          "warnings": {
+            "name": "Avertissements en cours",
+            "state": {
+              "unknown_warning": "Avertissement inconnu",
+              "clean_pre_filter": "Nettoyer le préfiltre",
+              "replace_active_carbon_filter": "Remplacer le filtre à charbon actif",
+              "replace_hepa_filter": "Remplacer le filtre HEPA",
+              "replace_nanoprotect_filter": "Remplacer le filtre NanoProtect"
+            }
+          },
+          "error_code": {
+            "name": "Code d'erreur"
+          }
+        }
+      },
+      "humidifier_warning": {
+        "name": "Avertissement de l'humidificateur",
+        "state": {
+          "none": "Aucun",
+          "no_water": "Pas d'eau",
+          "water_tank_missing": "Réservoir d'eau absent",
+          "replace_wick": "Remplacer la mèche d'humidification"
+        },
+        "state_attributes": {
+          "warnings": {
+            "name": "Avertissements en cours",
+            "state": {
+              "no_water": "Pas d'eau",
+              "water_tank_missing": "Réservoir d'eau absent",
+              "replace_wick": "Remplacer la mèche d'humidification"
+            }
+          },
+          "error_code": {
+            "name": "Code d'erreur"
+          }
+        }
       }
     },
     "switch": {
@@ -226,7 +279,7 @@
         "name": "Bip"
       },
       "standby_sensors": {
-        "name": "Capteurs en veille"
+        "name": "Capteurs actifs en veille"
       },
       "auto_plus": {
         "name": "Auto+"
@@ -262,13 +315,21 @@
       }
     },
     "select": {
+      "display_backlight": {
+        "name": "Rétroéclairage de l'écran",
+        "state": {
+          "off": "Arrêt",
+          "bright": "Lumineux",
+          "auto": "Auto"
+        }
+      },
       "function": {
         "name": "Fonction",
         "state": {
           "purification": "Purification",
           "purification_humidification": "Purification et humidification",
           "fan": "Ventilateur",
-          "circulation": "Ventilation",
+          "circulation": "Circulation de l'air",
           "heating": "Chauffage"
         }
       },
@@ -308,7 +369,7 @@
         }
       },
       "display_indicator": {
-        "name": "Indicateur de l'écran",
+        "name": "Information affichée",
         "state": {
           "temperature": "Température (toujours)",
           "fan_speed": "Vitesse du ventilateur (manuel)"

@@ -2,9 +2,13 @@
   "title": "Philips AirPurifier",
   "config": {
     "abort": {
-      "already_configured": "Gerät is bereits konfiguriert",
-      "model_unsupported": "Modell nicht unterstützt",
-      "timeout": "Timeout, Verbindung zum Gerät nicht möglich"
+      "already_configured": "{name} ist unter dieser Adresse bereits eingerichtet.",
+      "address_updated": "{name} ist bereits eingerichtet. Die Adresse wurde von {old_host} auf {new_host} geändert.",
+      "address_updated_taken": "{name} ist bereits eingerichtet. Die Adresse wurde von {old_host} auf {new_host} geändert.\n\nDiese Adresse gehörte vorher zu {other}. Füge {other} mit der neuen Adresse noch einmal hinzu oder lösche den Eintrag, wenn du das Gerät nicht mehr verwendest.",
+      "model_unsupported": "Modell nicht unterstützt"
+    },
+    "create_entry": {
+      "address_taken": "Diese Adresse gehörte vorher zu {other}. Füge {other} mit der neuen Adresse noch einmal hinzu oder lösche den Eintrag, wenn du das Gerät nicht mehr verwendest."
     },
     "step": {
       "user": {
@@ -18,8 +22,9 @@
       }
     },
     "error": {
-      "host": "Adresse des Gerätes ist erforderlich",
-      "connect": "Verbindung zum Gerät nicht möglich"
+      "host": "Kein gültiger Hostname und keine gültige IP-Adresse",
+      "connect": "Verbindung zum Gerät nicht möglich",
+      "timeout": "Timeout, Verbindung zum Gerät nicht möglich"
     }
   },
   "options": {
@@ -32,7 +37,7 @@
       }
     },
     "error": {
-      "host": "Adresse des Gerätes ist erforderlich",
+      "host": "Kein gültiger Hostname und keine gültige IP-Adresse",
       "connect": "Verbindung zum Gerät nicht möglich",
       "timeout": "Timeout, Verbindung zum Gerät nicht möglich",
       "different_device": "Das Gerät unter dieser Adresse ist nicht das konfigurierte Gerät"
@@ -216,6 +221,54 @@
       },
       "nanoprotect_filter": {
         "name": "NanoProtect-Filter"
+      },
+      "warning": {
+        "name": "Warnung",
+        "state": {
+          "none": "Keine",
+          "unknown_warning": "Unbekannte Warnung",
+          "clean_pre_filter": "Vorfilter reinigen",
+          "replace_active_carbon_filter": "Aktivkohle-Filter ersetzen",
+          "replace_hepa_filter": "HEPA-Filter ersetzen",
+          "replace_nanoprotect_filter": "NanoProtect-Filter ersetzen"
+        },
+        "state_attributes": {
+          "warnings": {
+            "name": "Aktuelle Warnungen",
+            "state": {
+              "unknown_warning": "Unbekannte Warnung",
+              "clean_pre_filter": "Vorfilter reinigen",
+              "replace_active_carbon_filter": "Aktivkohle-Filter ersetzen",
+              "replace_hepa_filter": "HEPA-Filter ersetzen",
+              "replace_nanoprotect_filter": "NanoProtect-Filter ersetzen"
+            }
+          },
+          "error_code": {
+            "name": "Fehlercode"
+          }
+        }
+      },
+      "humidifier_warning": {
+        "name": "Warnung Luftbefeuchter",
+        "state": {
+          "none": "Keine",
+          "no_water": "Kein Wasser",
+          "water_tank_missing": "Wassertank fehlt",
+          "replace_wick": "Befeuchtungselement ersetzen"
+        },
+        "state_attributes": {
+          "warnings": {
+            "name": "Aktuelle Warnungen",
+            "state": {
+              "no_water": "Kein Wasser",
+              "water_tank_missing": "Wassertank fehlt",
+              "replace_wick": "Befeuchtungselement ersetzen"
+            }
+          },
+          "error_code": {
+            "name": "Fehlercode"
+          }
+        }
       }
     },
     "switch": {
@@ -262,6 +315,14 @@
       }
     },
     "select": {
+      "display_backlight": {
+        "name": "Hintergrundbeleuchtung",
+        "state": {
+          "off": "Aus",
+          "bright": "Hell",
+          "auto": "Auto"
+        }
+      },
       "function": {
         "name": "Funktion",
         "state": {

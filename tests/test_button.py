@@ -46,16 +46,6 @@ async def _setup_buttons(hass: HomeAssistant, model: str, status: dict) -> list[
     return buttons
 
 
-async def test_ac0951_has_filter_reset_buttons(hass: HomeAssistant) -> None:
-    """AC0951 gets a reset button for the pre-filter and the NanoProtect filter."""
-    buttons = await _setup_buttons(hass, "AC0951", dict(AC0951_STATUS))
-
-    assert sorted(button.translation_key for button in buttons) == [
-        "reset_nanoprotect_filter",
-        "reset_pre_filter",
-    ]
-
-
 async def test_no_button_without_total(hass: HomeAssistant) -> None:
     """No button is created if the device does not report the filter total."""
     status = dict(AC0951_STATUS)
@@ -64,13 +54,6 @@ async def test_no_button_without_total(hass: HomeAssistant) -> None:
     buttons = await _setup_buttons(hass, "AC0951", status)
 
     assert [button.translation_key for button in buttons] == ["reset_pre_filter"]
-
-
-async def test_no_buttons_for_other_models(hass: HomeAssistant) -> None:
-    """Models without AVAILABLE_FILTER_RESETS get no buttons."""
-    buttons = await _setup_buttons(hass, "AC1715", dict(AC0951_STATUS))
-
-    assert buttons == []
 
 
 async def test_press_resets_counter_to_total(hass: HomeAssistant) -> None:

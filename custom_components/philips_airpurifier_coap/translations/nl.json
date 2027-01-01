@@ -2,9 +2,13 @@
   "title": "Philips Luchtreiniger",
   "config": {
     "abort": {
-      "already_configured": "Apparaat is al geconfigureerd",
-      "model_unsupported": "Model wordt niet ondersteund",
-      "timeout": "Time-out, kan geen verbinding maken met het apparaat"
+      "already_configured": "{name} is al ingesteld op dit adres.",
+      "address_updated": "{name} is al ingesteld. Het adres is gewijzigd van {old_host} naar {new_host}.",
+      "address_updated_taken": "{name} is al ingesteld. Het adres is gewijzigd van {old_host} naar {new_host}.\n\nDit adres was eerder van {other}. Voeg {other} opnieuw toe met het nieuwe adres, of verwijder het als je het niet meer gebruikt.",
+      "model_unsupported": "Model wordt niet ondersteund"
+    },
+    "create_entry": {
+      "address_taken": "Dit adres was eerder van {other}. Voeg {other} opnieuw toe met het nieuwe adres, of verwijder het als je het niet meer gebruikt."
     },
     "step": {
       "user": {
@@ -18,8 +22,9 @@
       }
     },
     "error": {
-      "host": "Apparaatadres is vereist",
-      "connect": "Kan geen verbinding maken met het apparaat"
+      "host": "Geen geldige hostnaam of geldig IP-adres",
+      "connect": "Kan geen verbinding maken met het apparaat",
+      "timeout": "Time-out, kan geen verbinding maken met het apparaat"
     }
   },
   "entity": {
@@ -157,6 +162,54 @@
       },
       "nanoprotect_filter": {
         "name": "NanoProtect-filter"
+      },
+      "warning": {
+        "name": "Waarschuwing",
+        "state": {
+          "none": "Geen",
+          "unknown_warning": "Onbekende waarschuwing",
+          "clean_pre_filter": "Voorfilter reinigen",
+          "replace_active_carbon_filter": "Actieve koolstoffilter vervangen",
+          "replace_hepa_filter": "HEPA-filter vervangen",
+          "replace_nanoprotect_filter": "NanoProtect-filter vervangen"
+        },
+        "state_attributes": {
+          "warnings": {
+            "name": "Huidige waarschuwingen",
+            "state": {
+              "unknown_warning": "Onbekende waarschuwing",
+              "clean_pre_filter": "Voorfilter reinigen",
+              "replace_active_carbon_filter": "Actieve koolstoffilter vervangen",
+              "replace_hepa_filter": "HEPA-filter vervangen",
+              "replace_nanoprotect_filter": "NanoProtect-filter vervangen"
+            }
+          },
+          "error_code": {
+            "name": "Foutcode"
+          }
+        }
+      },
+      "humidifier_warning": {
+        "name": "Waarschuwing luchtbevochtiger",
+        "state": {
+          "none": "Geen",
+          "no_water": "Geen water",
+          "water_tank_missing": "Watertank ontbreekt",
+          "replace_wick": "Lont vervangen"
+        },
+        "state_attributes": {
+          "warnings": {
+            "name": "Huidige waarschuwingen",
+            "state": {
+              "no_water": "Geen water",
+              "water_tank_missing": "Watertank ontbreekt",
+              "replace_wick": "Lont vervangen"
+            }
+          },
+          "error_code": {
+            "name": "Foutcode"
+          }
+        }
       }
     },
     "switch": {

@@ -2,9 +2,13 @@
   "title": "Philips Hava Temizleyici",
   "config": {
     "abort": {
-      "already_configured": "Cihaz zaten yapılandırılmış",
-      "model_unsupported": "Bu model desteklenmiyor",
-      "timeout": "Zaman aşımı: cihaza bağlanılamıyor"
+      "already_configured": "{name} bu adreste zaten kurulu.",
+      "address_updated": "{name} zaten kurulu. Adresi {old_host} yerine {new_host} olarak değiştirildi.",
+      "address_updated_taken": "{name} zaten kurulu. Adresi {old_host} yerine {new_host} olarak değiştirildi.\n\nBu adres daha önce {other} cihazına aitti. {other} cihazını yeni adresiyle tekrar ekleyin veya artık kullanmıyorsanız silin.",
+      "model_unsupported": "Bu model desteklenmiyor"
+    },
+    "create_entry": {
+      "address_taken": "Bu adres daha önce {other} cihazına aitti. {other} cihazını yeni adresiyle tekrar ekleyin veya artık kullanmıyorsanız silin."
     },
     "step": {
       "user": {
@@ -18,8 +22,9 @@
       }
     },
     "error": {
-      "host": "Cihaz adresi gerekli",
-      "connect": "Cihaza bağlanılamıyor"
+      "host": "Geçerli bir ana bilgisayar adı veya IP adresi değil",
+      "connect": "Cihaza bağlanılamıyor",
+      "timeout": "Zaman aşımı: cihaza bağlanılamıyor"
     }
   },
   "options": {
@@ -32,7 +37,7 @@
       }
     },
     "error": {
-      "host": "Cihaz adresi gerekli",
+      "host": "Geçerli bir ana bilgisayar adı veya IP adresi değil",
       "connect": "Cihaza bağlanılamıyor",
       "timeout": "Zaman aşımı: cihaza bağlanılamıyor",
       "different_device": "Bu adresteki cihaz, yapılandırılmış cihazla aynı değil"
@@ -216,6 +221,54 @@
       },
       "nanoprotect_filter": {
         "name": "NanoProtect filtre"
+      },
+      "warning": {
+        "name": "Uyarı",
+        "state": {
+          "none": "Yok",
+          "unknown_warning": "Bilinmeyen uyarı",
+          "clean_pre_filter": "Ön filtreyi temizleyin",
+          "replace_active_carbon_filter": "Aktif karbon filtreyi değiştirin",
+          "replace_hepa_filter": "HEPA filtreyi değiştirin",
+          "replace_nanoprotect_filter": "NanoProtect filtreyi değiştirin"
+        },
+        "state_attributes": {
+          "warnings": {
+            "name": "Geçerli uyarılar",
+            "state": {
+              "unknown_warning": "Bilinmeyen uyarı",
+              "clean_pre_filter": "Ön filtreyi temizleyin",
+              "replace_active_carbon_filter": "Aktif karbon filtreyi değiştirin",
+              "replace_hepa_filter": "HEPA filtreyi değiştirin",
+              "replace_nanoprotect_filter": "NanoProtect filtreyi değiştirin"
+            }
+          },
+          "error_code": {
+            "name": "Hata kodu"
+          }
+        }
+      },
+      "humidifier_warning": {
+        "name": "Nemlendirici uyarısı",
+        "state": {
+          "none": "Yok",
+          "no_water": "Su yok",
+          "water_tank_missing": "Su haznesi yok",
+          "replace_wick": "Nemlendirme filtresini değiştirin"
+        },
+        "state_attributes": {
+          "warnings": {
+            "name": "Geçerli uyarılar",
+            "state": {
+              "no_water": "Su yok",
+              "water_tank_missing": "Su haznesi yok",
+              "replace_wick": "Nemlendirme filtresini değiştirin"
+            }
+          },
+          "error_code": {
+            "name": "Hata kodu"
+          }
+        }
       }
     },
     "switch": {
@@ -262,6 +315,14 @@
       }
     },
     "select": {
+      "display_backlight": {
+        "name": "Ekran aydınlatması",
+        "state": {
+          "off": "Kapalı",
+          "bright": "Parlak",
+          "auto": "Otomatik"
+        }
+      },
       "function": {
         "name": "İşlev",
         "state": {

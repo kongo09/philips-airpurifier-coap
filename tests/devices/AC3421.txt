@@ -11,6 +11,14 @@ binary_sensor.test_device_water_tank
   device_class: "moisture"
   friendly_name: "Test device Water tank"
 
+button.test_device_reset_pre_filter
+  unique_id: "AC3421-test-device-id-reset_pre_filter"
+  translation_key: "reset_pre_filter"
+  entity_category: "config"
+  state: "unknown"
+  friendly_name: "Test device Reset pre-filter"
+  > press sends {"D0520D": 720}
+
 fan.test_device
   unique_id: "AC3421-test-device-id"
   translation_key: "pap"
